@@ -1,0 +1,112 @@
+services:
+    odiseo_theme_editor.catalog:
+        class: Odiseo\SyliusThemeEditorPlugin\Catalog\SectionCatalog
+        arguments:
+            - '%odiseo_theme_editor.pages%'
+            - '%odiseo_theme_editor.section_types%'
+            - '%odiseo_theme_editor.core_sections%'
+
+    odiseo_theme_editor.layout.stats:
+        class: Odiseo\SyliusThemeEditorPlugin\Layout\LayoutStats
+        tags: [{ name: kernel.reset, method: reset }]
+
+    odiseo_theme_editor.preview.token:
+        class: Odiseo\SyliusThemeEditorPlugin\Preview\PreviewToken
+        arguments: ['%kernel.secret%']
+
+    odiseo_theme_editor.layout.preview_context:
+        class: Odiseo\SyliusThemeEditorPlugin\Layout\PreviewContext
+        arguments: ['@request_stack', '@odiseo_theme_editor.preview.token']
+
+    odiseo_theme_editor.layout.provider:
+        class: Odiseo\SyliusThemeEditorPlugin\Layout\DbalLayoutProvider
+        arguments:
+            - '@doctrine.dbal.default_connection'
+            - '@odiseo_theme_editor.layout.preview_context'
+            - '@odiseo_theme_editor.layout.stats'
+            - '@logger'
+        tags: [{ name: kernel.reset, method: reset }]
+
+    odiseo_theme_editor.layout.repository:
+        class: Odiseo\SyliusThemeEditorPlugin\Layout\LayoutRepository
+        arguments: ['@doctrine.dbal.default_connection']
+
+    odiseo_theme_editor.layout.applier:
+        class: Odiseo\SyliusThemeEditorPlugin\Layout\LayoutApplier
+        arguments: ['%odiseo_theme_editor.section_templates%']
+
+    odiseo_theme_editor.preview.hook_renderer:
+        class: Odiseo\SyliusThemeEditorPlugin\Preview\PreviewHookRenderer
+        decorates: sylius_twig_hooks.renderer.hook
+        decoration_priority: 128
+        arguments:
+            - '@.inner'
+            - '@odiseo_theme_editor.layout.preview_context'
+            - '@odiseo_theme_editor.catalog'
+
+    odiseo_theme_editor.preview.hookable_renderer:
+        class: Odiseo\SyliusThemeEditorPlugin\Preview\PreviewHookableRenderer
+        decorates: sylius_twig_hooks.renderer.hookable
+        decoration_priority: 128
+        arguments:
+            - '@.inner'
+            - '@odiseo_theme_editor.layout.preview_context'
+            - '@odiseo_theme_editor.catalog'
+
+    odiseo_theme_editor.preview.url_generator:
+        class: Odiseo\SyliusThemeEditorPlugin\Preview\PreviewUrlGenerator
+        arguments:
+            - '@router'
+            - '@odiseo_theme_editor.preview.token'
+            - '@sylius.repository.channel'
+            - '@sylius.repository.product'
+
+    odiseo_theme_editor.editor.state_builder:
+        class: Odiseo\SyliusThemeEditorPlugin\Editor\EditorStateBuilder
+        arguments:
+            - '@sylius_twig_hooks.registry.hookables'
+            - '@odiseo_theme_editor.layout.repository'
+            - '@odiseo_theme_editor.catalog'
+            - '@translator'
+
+    odiseo_theme_editor.editor.draft_normalizer:
+        class: Odiseo\SyliusThemeEditorPlugin\Editor\DraftNormalizer
+        arguments:
+            - '@sylius_twig_hooks.registry.hookables'
+            - '@odiseo_theme_editor.catalog'
+
+    odiseo_theme_editor.controller.admin.editor:
+        class: Odiseo\SyliusThemeEditorPlugin\Controller\Admin\EditorController
+        public: true
+        arguments:
+            - '@twig'
+            - '@router'
+            - '@security.csrf.token_manager'
+            - '@odiseo_theme_editor.catalog'
+            - '@odiseo_theme_editor.editor.state_builder'
+            - '@odiseo_theme_editor.editor.draft_normalizer'
+            - '@odiseo_theme_editor.layout.repository'
+            - '@odiseo_theme_editor.preview.url_generator'
+
+    odiseo_theme_editor.controller.render_hook:
+        class: Odiseo\SyliusThemeEditorPlugin\Controller\RenderHookAction
+        public: true
+        arguments:
+            - '@twig'
+            - '@sylius.context.channel'
+            - '@sylius.context.locale'
+            - '@sylius.repository.product'
+
+    odiseo_theme_editor.menu.admin:
+        class: Odiseo\SyliusThemeEditorPlugin\Menu\AdminMenuListener
+        tags: [{ name: kernel.event_listener, event: sylius.menu.admin.main }]
+
+    odiseo_theme_editor.console.create_schema:
+        class: Odiseo\SyliusThemeEditorPlugin\Console\CreateSchemaCommand
+        arguments: ['@doctrine.dbal.default_connection']
+        tags: ['console.command']
+
+    odiseo_theme_editor.event_listener.layout_stats_header:
+        class: Odiseo\SyliusThemeEditorPlugin\EventListener\LayoutStatsHeaderListener
+        arguments: ['@odiseo_theme_editor.layout.stats']
+        tags: [{ name: kernel.event_listener, event: kernel.response }]

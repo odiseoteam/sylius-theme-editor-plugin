@@ -1,0 +1,55 @@
+{% extends '@SyliusAdmin/shared/layout/base.html.twig' %}
+
+{% block title %}Editor visual | {{ parent() }}{% endblock %}
+
+{% block body_class %}te-body{% endblock %}
+
+{% block body %}
+    <div class="te" data-theme-editor="{{ editor_config|json_encode|e('html_attr') }}">
+        <header class="te-topbar">
+            <a class="btn btn-ghost-secondary btn-sm" href="{{ path('sylius_admin_dashboard') }}">
+                {{ ux_icon('tabler:arrow-left', {class: 'icon'}) }} Admin
+            </a>
+            <select class="form-select form-select-sm te-page-select" data-te-page-select aria-label="Página">
+                {% for code, page in pages %}
+                    <option value="{{ path('odiseo_theme_editor_admin_edit', {page: code}) }}" {{ code == current_page ? 'selected' }}>{{ page.label }}</option>
+                {% endfor %}
+            </select>
+            <div class="btn-group" role="group" aria-label="Dispositivo">
+                <button type="button" class="btn btn-sm active" data-te-device="desktop" title="Escritorio">{{ ux_icon('tabler:device-desktop', {class: 'icon m-0'}) }}</button>
+                <button type="button" class="btn btn-sm" data-te-device="mobile" title="Celular">{{ ux_icon('tabler:device-mobile', {class: 'icon m-0'}) }}</button>
+            </div>
+            <span class="te-status" data-te-status role="status"></span>
+            <span class="te-spacer"></span>
+            <button type="button" class="btn btn-sm" data-te-discard>Descartar borrador</button>
+            <button type="button" class="btn btn-primary btn-sm" data-te-publish>Publicar</button>
+        </header>
+
+        <aside class="te-sidebar">
+            <h2 class="te-panel-title">Secciones</h2>
+            <ol class="te-sections" data-te-sections></ol>
+            <div class="te-add">
+                <select class="form-select form-select-sm" data-te-add-type aria-label="Tipo de sección"></select>
+                <button type="button" class="btn btn-sm" data-te-add>{{ ux_icon('tabler:plus', {class: 'icon'}) }} Agregar</button>
+            </div>
+            <div class="te-form" data-te-form></div>
+        </aside>
+
+        <main class="te-stage">
+            <div class="te-frame-wrap" data-te-frame-wrap>
+                <iframe data-te-frame title="Preview de la tienda"></iframe>
+            </div>
+        </main>
+
+        {% for name, icon in {grip: 'tabler:grip-vertical', up: 'tabler:chevron-up', down: 'tabler:chevron-down', eye: 'tabler:eye', 'eye-off': 'tabler:eye-off', trash: 'tabler:trash'} %}
+            <template data-te-icon="{{ name }}">{{ ux_icon(icon) }}</template>
+        {% endfor %}
+    </div>
+
+    <style>{{ source('@OdiseoSyliusThemeEditorAssets/admin/editor.css') }}</style>
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script type="module">{{ source('@OdiseoSyliusThemeEditorAssets/admin/editor.js') }}</script>
+{% endblock %}

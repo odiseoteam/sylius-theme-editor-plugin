@@ -1,0 +1,7 @@
+[data-te-section] { position: relative; cursor: pointer; }
+[data-te-section].te-hover { outline: 2px dashed #206bc4; outline-offset: -2px; }
+[data-te-section].te-selected { outline: 2px solid #206bc4; outline-offset: -2px; }
+[data-te-section].te-selected::before {
+    content: attr(data-te-label); position: absolute; top: 0; left: 0; z-index: 1000;
+    background: #206bc4; color: #fff; font: 600 12px/1 system-ui, sans-serif; padding: 4px 8px; border-bottom-right-radius: 4px;
+}

@@ -1,0 +1,47 @@
+odiseo_sylius_theme_editor:
+    pages:
+        home:
+            label: 'Home'
+            hook: 'sylius_shop.homepage.index'
+            route: 'sylius_shop_homepage'
+        product:
+            label: 'Ficha de producto'
+            hook: 'sylius_shop.product.show.content'
+            route: 'sylius_shop_product_show'
+            resource: product
+
+    section_types:
+        hero:
+            label: 'Hero'
+            template: '@OdiseoSyliusThemeEditorPlugin/shop/section/hero.html.twig'
+            fields:
+                title: { label: 'Título', type: text, default: 'Nuevo hero' }
+                text: { label: 'Texto', type: textarea }
+                button_label: { label: 'Texto del botón', type: text }
+                button_url: { label: 'Link del botón', type: text }
+                background: { label: 'Color de fondo', type: color, default: '#f1f3f5' }
+        text:
+            label: 'Texto'
+            template: '@OdiseoSyliusThemeEditorPlugin/shop/section/text.html.twig'
+            fields:
+                title: { label: 'Título', type: text }
+                body: { label: 'Texto', type: textarea, default: 'Escribí el contenido de la sección.' }
+
+    core_sections:
+        sylius_shop.homepage.index:
+            banner: { label: 'Banner principal' }
+            latest_deals:
+                label: 'Ofertas'
+                fields:
+                    title: { label: 'Título', type: text, target: settings }
+                    limit: { label: 'Cantidad de productos', type: number, target: props, min: 1, max: 12 }
+            new_collection: { label: 'Nueva colección' }
+            latest_products:
+                label: 'Últimos productos'
+                fields:
+                    title: { label: 'Título', type: text, target: settings }
+                    limit: { label: 'Cantidad de productos', type: number, target: props, min: 1, max: 24 }
+        sylius_shop.product.show.content:
+            header: { label: 'Encabezado' }
+            info: { label: 'Imágenes, precio y compra' }
+            product_listing: { label: 'Productos relacionados' }

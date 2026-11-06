@@ -1,0 +1,6 @@
+imports:
+    - { resource: "@OdiseoSyliusThemeEditorPlugin/config/config.yaml" }
+
+framework:
+    router:
+        default_uri: '%env(DEFAULT_URI)%'
