@@ -7,6 +7,7 @@ namespace Odiseo\SyliusThemeEditorPlugin\Hook;
 use Odiseo\SyliusThemeEditorPlugin\Layout\LayoutApplier;
 use Odiseo\SyliusThemeEditorPlugin\Layout\LayoutProviderInterface;
 use Odiseo\SyliusThemeEditorPlugin\Layout\LayoutStats;
+use Odiseo\SyliusThemeEditorPlugin\Layout\PreviewContext;
 use Sylius\TwigHooks\Hookable\AbstractHookable;
 use Sylius\TwigHooks\Registry\HookablesRegistry;
 
@@ -21,8 +22,11 @@ final class LayoutAwareHookablesRegistry extends HookablesRegistry
 
     private ?LayoutStats $stats = null;
 
-    public function setLayout(LayoutProviderInterface $layoutProvider, LayoutApplier $layoutApplier, LayoutStats $stats): void
+    private ?PreviewContext $previewContext = null;
+
+    public function setLayout(LayoutProviderInterface $layoutProvider, LayoutApplier $layoutApplier, LayoutStats $stats, PreviewContext $previewContext): void
     {
+        $this->previewContext = $previewContext;
         $this->layoutProvider = $layoutProvider;
         $this->layoutApplier = $layoutApplier;
         $this->stats = $stats;
@@ -38,7 +42,7 @@ final class LayoutAwareHookablesRegistry extends HookablesRegistry
         }
 
         $start = hrtime(true);
-        $hookables = $this->layoutApplier->apply($hookables, $hooksNames, $this->layoutProvider->getOverrides());
+        $hookables = $this->layoutApplier->apply($hookables, $hooksNames, $this->layoutProvider->getOverrides(), true === $this->previewContext?->isPreview());
         $this->stats?->addHook(hrtime(true) - $start);
 
         return $hookables;

@@ -1,0 +1,3 @@
+{% for block in blocks %}
+    {{ block.open|raw }}{% include block.template with { settings: block.settings } only %}{{ block.close|raw }}
+{% endfor %}

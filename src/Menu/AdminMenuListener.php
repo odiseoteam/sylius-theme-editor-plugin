@@ -12,7 +12,7 @@ final class AdminMenuListener
     {
         $design = $event->getMenu()
             ->addChild('theme_editor')
-            ->setLabel('Diseño de la tienda')
+            ->setLabel('odiseo_theme_editor.menu.header')
             ->setLabelAttribute('icon', 'tabler:layout-dashboard')
         ;
 
@@ -20,7 +20,7 @@ final class AdminMenuListener
             ->addChild('editor', ['route' => 'odiseo_theme_editor_admin_index', 'extras' => ['routes' => [
                 ['route' => 'odiseo_theme_editor_admin_edit'],
             ]]])
-            ->setLabel('Editor visual')
+            ->setLabel('odiseo_theme_editor.menu.editor')
             ->setLabelAttribute('icon', 'tabler:brush')
         ;
     }

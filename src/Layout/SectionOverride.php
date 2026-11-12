@@ -6,12 +6,15 @@ namespace Odiseo\SyliusThemeEditorPlugin\Layout;
 
 /**
  * One stored change to a hook: tweaks an existing hookable, or adds a section when it has a type.
+ *
+ * @phpstan-type Block array{id: string, type: string, disabled: bool, settings: array<string, mixed>}
  */
 final class SectionOverride
 {
     /**
      * @param array<string, mixed> $settings merged into the hookable configuration
      * @param array<string, mixed> $props merged into the component props
+     * @param list<Block> $blocks
      */
     public function __construct(
         public readonly string $hookName,
@@ -21,6 +24,7 @@ final class SectionOverride
         public readonly bool $disabled = false,
         public readonly array $settings = [],
         public readonly array $props = [],
+        public readonly array $blocks = [],
     ) {
     }
 }

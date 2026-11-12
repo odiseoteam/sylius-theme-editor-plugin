@@ -1,6 +1,6 @@
-odiseo_theme_editor_shop_render_hook:
-    path: /_theme-editor/hook/{hook}
+odiseo_theme_editor_shop_section_preview:
+    path: /_theme-editor/section-preview/{type}
     methods: [GET]
-    controller: odiseo_theme_editor.controller.render_hook
+    controller: odiseo_theme_editor.controller.section_preview
     requirements:
-        hook: 'sylius_shop\.[a-z0-9_.]+'
+        type: '[a-z0-9_]+'

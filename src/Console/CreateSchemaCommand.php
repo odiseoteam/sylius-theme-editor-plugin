@@ -12,7 +12,7 @@ use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 
 /** POC only: the plugin would ship a Doctrine entity and a migration. */
-#[AsCommand(name: 'odiseo:theme-editor:create-schema', description: 'Creates the table that stores the shop layout')]
+#[AsCommand(name: 'odiseo:theme-editor:create-schema', description: 'Creates or updates the table that stores the shop layout')]
 final class CreateSchemaCommand extends Command
 {
     public function __construct(private readonly Connection $connection)
@@ -32,9 +32,15 @@ final class CreateSchemaCommand extends Command
             disabled TINYINT(1) DEFAULT 0 NOT NULL,
             settings JSON DEFAULT NULL,
             props JSON DEFAULT NULL,
+            blocks JSON DEFAULT NULL,
             UNIQUE INDEX odiseo_theme_editor_section_unique (stage, hook_name, name),
             PRIMARY KEY (id)
         ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci');
+
+        $columns = $this->connection->createSchemaManager()->listTableColumns(DbalLayoutProvider::TABLE);
+        if (!isset($columns['blocks'])) {
+            $this->connection->executeStatement('ALTER TABLE ' . DbalLayoutProvider::TABLE . ' ADD blocks JSON DEFAULT NULL');
+        }
 
         $output->writeln('Table ' . DbalLayoutProvider::TABLE . ' is ready.');
 

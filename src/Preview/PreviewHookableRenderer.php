@@ -10,7 +10,7 @@ use Sylius\TwigHooks\Hookable\AbstractHookable;
 use Sylius\TwigHooks\Hookable\Metadata\HookableMetadata;
 use Sylius\TwigHooks\Hookable\Renderer\HookableRendererInterface;
 
-/** In preview, wraps every section of an editable page hook so it can be selected in the iframe. */
+/** In preview, marks every section the editor reaches so it can be selected in the iframe. */
 final class PreviewHookableRenderer implements HookableRendererInterface
 {
     public function __construct(
@@ -23,10 +23,10 @@ final class PreviewHookableRenderer implements HookableRendererInterface
     public function render(AbstractHookable $hookable, HookableMetadata $metadata): string
     {
         $html = $this->inner->render($hookable, $metadata);
-        if (!$this->catalog->isPageHook($hookable->hookName) || !$this->previewContext->isPreview()) {
+        if (null === $this->catalog->depthOf($hookable->hookName) || !$this->previewContext->isPreview()) {
             return $html;
         }
 
-        return sprintf('<div data-te-section="%s">%s</div>', htmlspecialchars($hookable->name, \ENT_QUOTES), $html);
+        return Marker::wrapNode(Marker::nodeKey($hookable->hookName, $hookable->name), $html);
     }
 }

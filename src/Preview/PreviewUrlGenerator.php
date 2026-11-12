@@ -13,13 +13,15 @@ use Sylius\Component\Core\Repository\ProductRepositoryInterface;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
 /**
- * Signed shop URLs the editor loads: the whole page in the iframe and one hook for partial refreshes.
+ * Shop URLs the editor loads. Preview ones carry a signed token.
  * POC: first enabled channel, its default locale and its latest product as the sample.
  *
  * @phpstan-import-type Page from SectionCatalog
  */
 final class PreviewUrlGenerator
 {
+    public const TYPE_PLACEHOLDER = '__type__';
+
     /**
      * @param ChannelRepositoryInterface<ChannelInterface> $channelRepository
      * @param ProductRepositoryInterface<ProductInterface> $productRepository
@@ -35,7 +37,7 @@ final class PreviewUrlGenerator
     /**
      * @param Page $page
      *
-     * @return array{previewUrl: string, hookUrl: string}|null null when there is nothing to preview
+     * @return array{previewUrl: string, storeUrl: string, sectionPreviewUrl: string}|null null when there is nothing to preview
      */
     public function generate(array $page): ?array
     {
@@ -45,23 +47,22 @@ final class PreviewUrlGenerator
             return null;
         }
 
-        $token = $this->previewToken->create();
-        $pageParameters = ['_locale' => $locale, PreviewContext::QUERY_PARAMETER => $token];
-        $hookParameters = ['_locale' => $locale, 'hook' => $page['hook'], PreviewContext::QUERY_PARAMETER => $token];
-
+        $parameters = ['_locale' => $locale];
         if ('product' === $page['resource']) {
             $product = $this->productRepository->findLatestByChannel($channel, $locale, 1)[0] ?? null;
             $slug = $product instanceof ProductInterface ? $product->getTranslation($locale)->getSlug() : null;
             if (null === $slug) {
                 return null;
             }
-            $pageParameters['slug'] = $slug;
-            $hookParameters['product'] = $slug;
+            $parameters['slug'] = $slug;
         }
 
+        $token = [PreviewContext::QUERY_PARAMETER => $this->previewToken->create()];
+
         return [
-            'previewUrl' => $this->urlGenerator->generate($page['route'], $pageParameters),
-            'hookUrl' => $this->urlGenerator->generate('odiseo_theme_editor_shop_render_hook', $hookParameters),
+            'previewUrl' => $this->urlGenerator->generate($page['route'], $parameters + $token),
+            'storeUrl' => $this->urlGenerator->generate($page['route'], $parameters),
+            'sectionPreviewUrl' => $this->urlGenerator->generate('odiseo_theme_editor_shop_section_preview', ['_locale' => $locale, 'type' => self::TYPE_PLACEHOLDER] + $token),
         ];
     }
 }

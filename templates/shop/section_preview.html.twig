@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html lang="{{ app.request.locale|slice(0, 2) }}">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        {% hook 'sylius_shop.base#stylesheets' %}
+    </head>
+    <body class="pt-4">
+        {% hook hook_name %}
+    </body>
+</html>

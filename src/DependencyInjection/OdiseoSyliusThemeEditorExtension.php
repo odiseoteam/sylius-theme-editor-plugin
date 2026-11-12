@@ -14,16 +14,12 @@ final class OdiseoSyliusThemeEditorExtension extends Extension implements Prepen
 {
     public function load(array $configs, ContainerBuilder $container): void
     {
-        /** @var array{pages: array<string, mixed>, section_types: array<string, array{template: string}>, core_sections: array<string, mixed>} $config */
+        /** @var array<string, array<string, mixed>> $config */
         $config = $this->processConfiguration(new Configuration(), $configs);
 
-        $container->setParameter('odiseo_theme_editor.pages', $config['pages']);
-        $container->setParameter('odiseo_theme_editor.section_types', $config['section_types']);
-        $container->setParameter('odiseo_theme_editor.core_sections', $config['core_sections']);
-        $container->setParameter(
-            'odiseo_theme_editor.section_templates',
-            array_map(static fn (array $type): string => $type['template'], $config['section_types']),
-        );
+        foreach (['groups', 'pages', 'block_types', 'section_types', 'core_sections', 'theme_settings'] as $key) {
+            $container->setParameter('odiseo_theme_editor.' . $key, $config[$key] ?? []);
+        }
 
         $loader = new YamlFileLoader($container, new FileLocator(__DIR__ . '/../../config'));
         $loader->load('services.yaml');

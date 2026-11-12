@@ -2,9 +2,12 @@ services:
     odiseo_theme_editor.catalog:
         class: Odiseo\SyliusThemeEditorPlugin\Catalog\SectionCatalog
         arguments:
+            - '%odiseo_theme_editor.groups%'
             - '%odiseo_theme_editor.pages%'
+            - '%odiseo_theme_editor.block_types%'
             - '%odiseo_theme_editor.section_types%'
             - '%odiseo_theme_editor.core_sections%'
+            - '%odiseo_theme_editor.theme_settings%'
 
     odiseo_theme_editor.layout.stats:
         class: Odiseo\SyliusThemeEditorPlugin\Layout\LayoutStats
@@ -33,16 +36,21 @@ services:
 
     odiseo_theme_editor.layout.applier:
         class: Odiseo\SyliusThemeEditorPlugin\Layout\LayoutApplier
-        arguments: ['%odiseo_theme_editor.section_templates%']
+        arguments: ['@odiseo_theme_editor.catalog']
+
+    odiseo_theme_editor.theme.css_builder:
+        class: Odiseo\SyliusThemeEditorPlugin\Theme\ThemeCssBuilder
 
     odiseo_theme_editor.preview.hook_renderer:
-        class: Odiseo\SyliusThemeEditorPlugin\Preview\PreviewHookRenderer
+        class: Odiseo\SyliusThemeEditorPlugin\Preview\EditorHookRenderer
         decorates: sylius_twig_hooks.renderer.hook
         decoration_priority: 128
         arguments:
             - '@.inner'
             - '@odiseo_theme_editor.layout.preview_context'
             - '@odiseo_theme_editor.catalog'
+            - '@odiseo_theme_editor.layout.provider'
+            - '@odiseo_theme_editor.theme.css_builder'
 
     odiseo_theme_editor.preview.hookable_renderer:
         class: Odiseo\SyliusThemeEditorPlugin\Preview\PreviewHookableRenderer
@@ -61,19 +69,32 @@ services:
             - '@sylius.repository.channel'
             - '@sylius.repository.product'
 
+    odiseo_theme_editor.editor.code_layout:
+        class: Odiseo\SyliusThemeEditorPlugin\Editor\CodeLayout
+        arguments: ['@sylius_twig_hooks.registry.hookables']
+
+    odiseo_theme_editor.editor.field_cleaner:
+        class: Odiseo\SyliusThemeEditorPlugin\Editor\FieldCleaner
+
+    odiseo_theme_editor.editor.presets:
+        class: Odiseo\SyliusThemeEditorPlugin\Editor\Presets
+        arguments: ['@odiseo_theme_editor.catalog', '@translator']
+
     odiseo_theme_editor.editor.state_builder:
         class: Odiseo\SyliusThemeEditorPlugin\Editor\EditorStateBuilder
         arguments:
-            - '@sylius_twig_hooks.registry.hookables'
+            - '@odiseo_theme_editor.editor.code_layout'
             - '@odiseo_theme_editor.layout.repository'
             - '@odiseo_theme_editor.catalog'
+            - '@odiseo_theme_editor.editor.presets'
             - '@translator'
 
     odiseo_theme_editor.editor.draft_normalizer:
         class: Odiseo\SyliusThemeEditorPlugin\Editor\DraftNormalizer
         arguments:
-            - '@sylius_twig_hooks.registry.hookables'
+            - '@odiseo_theme_editor.editor.code_layout'
             - '@odiseo_theme_editor.catalog'
+            - '@odiseo_theme_editor.editor.field_cleaner'
 
     odiseo_theme_editor.controller.admin.editor:
         class: Odiseo\SyliusThemeEditorPlugin\Controller\Admin\EditorController
@@ -87,15 +108,17 @@ services:
             - '@odiseo_theme_editor.editor.draft_normalizer'
             - '@odiseo_theme_editor.layout.repository'
             - '@odiseo_theme_editor.preview.url_generator'
+            - '@translator'
 
-    odiseo_theme_editor.controller.render_hook:
-        class: Odiseo\SyliusThemeEditorPlugin\Controller\RenderHookAction
+    odiseo_theme_editor.controller.section_preview:
+        class: Odiseo\SyliusThemeEditorPlugin\Controller\SectionPreviewAction
         public: true
         arguments:
             - '@twig'
-            - '@sylius.context.channel'
-            - '@sylius.context.locale'
-            - '@sylius.repository.product'
+            - '@odiseo_theme_editor.layout.preview_context'
+            - '@odiseo_theme_editor.catalog'
+            - '@odiseo_theme_editor.layout.provider'
+            - '@odiseo_theme_editor.editor.presets'
 
     odiseo_theme_editor.menu.admin:
         class: Odiseo\SyliusThemeEditorPlugin\Menu\AdminMenuListener

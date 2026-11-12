@@ -19,6 +19,8 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Security\Csrf\CsrfToken;
 use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
+use Symfony\Component\Translation\TranslatorBagInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
 use Twig\Environment;
 
 /** @phpstan-import-type Page from SectionCatalog */
@@ -27,6 +29,20 @@ final class EditorController
     private const CSRF_ID = 'odiseo_theme_editor';
 
     private const CSRF_HEADER = 'X-CSRF-Token';
+
+    /** Keys under this prefix are the editor's own texts; they are sent to its script without the prefix. */
+    private const UI_PREFIX = 'odiseo_theme_editor.ui.';
+
+    private const UI_SOURCE_LOCALE = 'en';
+
+    /** Icons of the editor chrome; sections and blocks add their own. */
+    private const ICONS = [
+        'tabler:arrow-left', 'tabler:layout-list', 'tabler:palette', 'tabler:chevron-right', 'tabler:chevron-down',
+        'tabler:device-desktop', 'tabler:device-mobile', 'tabler:arrow-back-up', 'tabler:arrow-forward-up', 'tabler:dots',
+        'tabler:circle-plus', 'tabler:eye', 'tabler:eye-off', 'tabler:trash', 'tabler:copy', 'tabler:grip-vertical',
+        'tabler:x', 'tabler:search', 'tabler:section', 'tabler:square', 'tabler:external-link', 'tabler:keyboard',
+        'tabler:pointer', 'tabler:rotate', 'tabler:file',
+    ];
 
     public function __construct(
         private readonly Environment $twig,
@@ -37,6 +53,7 @@ final class EditorController
         private readonly DraftNormalizer $draftNormalizer,
         private readonly LayoutRepository $repository,
         private readonly PreviewUrlGenerator $previewUrlGenerator,
+        private readonly TranslatorInterface&TranslatorBagInterface $translator,
     ) {
     }
 
@@ -51,15 +68,22 @@ final class EditorController
     {
         $this->page($page);
 
-        $urls = [];
+        $config = ['csrf' => $this->csrfTokenManager->getToken(self::CSRF_ID)->getValue(), 'page' => $page, 'pages' => [], 'translations' => $this->uiTranslations()];
         foreach (['state', 'draft', 'publish', 'discard'] as $action) {
-            $urls[$action] = $this->urlGenerator->generate('odiseo_theme_editor_admin_' . $action, ['page' => $page]);
+            $config[$action] = $this->urlGenerator->generate('odiseo_theme_editor_admin_' . $action, ['page' => $page]);
+        }
+        foreach ($this->catalog->getPages() as $code => $definition) {
+            $config['pages'][] = [
+                'code' => $code,
+                'label' => $this->translator->trans($definition['label']),
+                'icon' => $definition['icon'],
+                'url' => $this->urlGenerator->generate('odiseo_theme_editor_admin_edit', ['page' => $code]),
+            ];
         }
 
         return new Response($this->twig->render('@OdiseoSyliusThemeEditorPlugin/admin/editor.html.twig', [
-            'current_page' => $page,
-            'pages' => $this->catalog->getPages(),
-            'editor_config' => $urls + ['csrf' => $this->csrfTokenManager->getToken(self::CSRF_ID)->getValue()],
+            'editor_config' => $config,
+            'icons' => array_values(array_unique([...self::ICONS, ...$this->catalog->getIcons()])),
         ]));
     }
 
@@ -68,12 +92,12 @@ final class EditorController
         $definition = $this->page($page);
         $urls = $this->previewUrlGenerator->generate($definition) ?? throw new NotFoundHttpException('There is nothing to preview for this page.');
 
-        return new JsonResponse(['page' => ['code' => $page, 'hook' => $definition['hook']]] + $urls + $this->stateBuilder->build($definition['hook']));
+        return new JsonResponse(['page' => ['code' => $page, 'label' => $this->translator->trans($definition['label'])]] + $urls + $this->stateBuilder->build($page));
     }
 
     public function saveDraft(Request $request, string $page): JsonResponse
     {
-        $hook = $this->page($page)['hook'];
+        $this->page($page);
         $this->checkCsrf($request);
 
         try {
@@ -82,27 +106,41 @@ final class EditorController
             throw new BadRequestHttpException('The draft must be a JSON object.');
         }
 
-        $this->repository->replaceDraft($hook, $this->draftNormalizer->normalize($hook, $payload));
+        $this->repository->replaceDrafts($this->draftNormalizer->normalize($page, $payload));
 
         return new JsonResponse(['hasDraft' => true]);
     }
 
+    /** Publishes the whole theme draft, whichever page it was edited from. */
     public function publish(Request $request, string $page): JsonResponse
     {
-        $hook = $this->page($page)['hook'];
+        $this->page($page);
         $this->checkCsrf($request);
-        $this->repository->publish($hook);
+        $this->repository->publish($this->repository->draftHooks());
 
         return new JsonResponse(['hasDraft' => false]);
     }
 
     public function discard(Request $request, string $page): JsonResponse
     {
-        $hook = $this->page($page)['hook'];
+        $this->page($page);
         $this->checkCsrf($request);
-        $this->repository->discardDraft($hook);
+        $this->repository->discard($this->repository->draftHooks());
 
         return new JsonResponse(['hasDraft' => false]);
+    }
+
+    /** @return array<string, string> the editor's texts in the current locale, by short key */
+    private function uiTranslations(): array
+    {
+        $translations = [];
+        foreach (array_keys($this->translator->getCatalogue(self::UI_SOURCE_LOCALE)->all('messages')) as $key) {
+            if (str_starts_with($key, self::UI_PREFIX)) {
+                $translations[substr($key, strlen(self::UI_PREFIX))] = $this->translator->trans($key);
+            }
+        }
+
+        return $translations;
     }
 
     /** @return Page */
