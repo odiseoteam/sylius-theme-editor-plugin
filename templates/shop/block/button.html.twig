@@ -1,0 +1,5 @@
+{% if settings.label|default('') is not empty %}
+    <p class="mb-3">
+        <a class="btn btn-lg {{ settings.style|default('primary') == 'outline' ? 'btn-outline-primary' : 'btn-primary' }}" href="{{ settings.url|default('#') }}">{{ settings.label }}</a>
+    </p>
+{% endif %}

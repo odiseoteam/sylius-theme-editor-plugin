@@ -1,47 +1,196 @@
+# Every label, option and text default below is a translation key (see translations/). Plain text works
+# too: a string without a translation is shown as written.
 odiseo_sylius_theme_editor:
+    groups:
+        header: { label: 'odiseo_theme_editor.group.header', hook: 'sylius_shop.base.header' }
+        footer: { label: 'odiseo_theme_editor.group.footer', hook: 'sylius_shop.base.footer' }
+
     pages:
         home:
-            label: 'Home'
+            label: 'odiseo_theme_editor.page.home'
+            icon: 'tabler:home'
             hook: 'sylius_shop.homepage.index'
             route: 'sylius_shop_homepage'
         product:
-            label: 'Ficha de producto'
+            label: 'odiseo_theme_editor.page.product'
+            icon: 'tabler:tag'
             hook: 'sylius_shop.product.show.content'
             route: 'sylius_shop_product_show'
             resource: product
 
+    block_types:
+        heading:
+            label: 'odiseo_theme_editor.block.heading'
+            icon: 'tabler:heading'
+            template: '@OdiseoSyliusThemeEditorPlugin/shop/block/heading.html.twig'
+            fields:
+                text: { label: 'odiseo_theme_editor.field.text', type: text, default: 'odiseo_theme_editor.default.heading' }
+                size: { label: 'odiseo_theme_editor.field.size', type: select, default: h2, options: { display: 'odiseo_theme_editor.option.size.display', h2: 'odiseo_theme_editor.option.size.h2', h3: 'odiseo_theme_editor.option.size.h3' } }
+        text:
+            label: 'odiseo_theme_editor.block.text'
+            icon: 'tabler:align-left'
+            template: '@OdiseoSyliusThemeEditorPlugin/shop/block/text.html.twig'
+            fields:
+                text: { label: 'odiseo_theme_editor.field.text', type: textarea, default: 'odiseo_theme_editor.default.text' }
+        button:
+            label: 'odiseo_theme_editor.block.button'
+            icon: 'tabler:click'
+            template: '@OdiseoSyliusThemeEditorPlugin/shop/block/button.html.twig'
+            fields:
+                label: { label: 'odiseo_theme_editor.field.label', type: text, default: 'odiseo_theme_editor.default.button' }
+                url: { label: 'odiseo_theme_editor.field.link', type: url, default: '/' }
+                style: { label: 'odiseo_theme_editor.field.style', type: segmented, default: primary, options: { primary: 'odiseo_theme_editor.option.button.primary', outline: 'odiseo_theme_editor.option.button.outline' } }
+
     section_types:
         hero:
-            label: 'Hero'
+            label: 'odiseo_theme_editor.section.hero'
+            category: 'odiseo_theme_editor.category.banners'
+            icon: 'tabler:photo'
             template: '@OdiseoSyliusThemeEditorPlugin/shop/section/hero.html.twig'
+            blocks: [heading, text, button]
+            preset_blocks:
+                - { type: heading, values: { text: 'odiseo_theme_editor.preset.hero.heading', size: display } }
+                - { type: text, values: { text: 'odiseo_theme_editor.preset.hero.text' } }
+                - { type: button, values: { label: 'odiseo_theme_editor.preset.hero.button', url: '/', style: primary } }
             fields:
-                title: { label: 'Título', type: text, default: 'Nuevo hero' }
-                text: { label: 'Texto', type: textarea }
-                button_label: { label: 'Texto del botón', type: text }
-                button_url: { label: 'Link del botón', type: text }
-                background: { label: 'Color de fondo', type: color, default: '#f1f3f5' }
-        text:
-            label: 'Texto'
-            template: '@OdiseoSyliusThemeEditorPlugin/shop/section/text.html.twig'
+                h_media: { label: 'odiseo_theme_editor.heading.media', type: header }
+                image_url: { label: 'odiseo_theme_editor.field.image_url', type: url }
+                h_layout: { label: 'odiseo_theme_editor.heading.layout', type: header }
+                height: { label: 'odiseo_theme_editor.field.height', type: segmented, default: medium, options: { small: 'odiseo_theme_editor.option.height.small', medium: 'odiseo_theme_editor.option.height.medium', large: 'odiseo_theme_editor.option.height.large' } }
+                alignment: { label: 'odiseo_theme_editor.field.alignment', type: segmented, default: center, options: { left: 'odiseo_theme_editor.option.side.left', center: 'odiseo_theme_editor.option.side.center', right: 'odiseo_theme_editor.option.side.right' } }
+                full_width: { label: 'odiseo_theme_editor.field.full_width', type: toggle, default: false }
+                h_look: { label: 'odiseo_theme_editor.heading.appearance', type: header }
+                background: { label: 'odiseo_theme_editor.field.background', type: color, default: '#e7f5ff' }
+                text_color: { label: 'odiseo_theme_editor.field.text_color', type: segmented, default: dark, options: { dark: 'odiseo_theme_editor.option.text_color.dark', light: 'odiseo_theme_editor.option.text_color.light' } }
+        rich_text:
+            label: 'odiseo_theme_editor.section.rich_text'
+            category: 'odiseo_theme_editor.category.text'
+            icon: 'tabler:align-center'
+            template: '@OdiseoSyliusThemeEditorPlugin/shop/section/rich_text.html.twig'
+            blocks: [heading, text, button]
+            preset_blocks:
+                - { type: heading, values: { text: 'odiseo_theme_editor.preset.rich_text.heading', size: h2 } }
+                - { type: text, values: { text: 'odiseo_theme_editor.preset.rich_text.text' } }
             fields:
-                title: { label: 'Título', type: text }
-                body: { label: 'Texto', type: textarea, default: 'Escribí el contenido de la sección.' }
+                h_layout: { label: 'odiseo_theme_editor.heading.layout', type: header }
+                alignment: { label: 'odiseo_theme_editor.field.alignment', type: segmented, default: center, options: { left: 'odiseo_theme_editor.option.side.left', center: 'odiseo_theme_editor.option.side.center', right: 'odiseo_theme_editor.option.side.right' } }
+                width: { label: 'odiseo_theme_editor.field.width', type: segmented, default: normal, options: { narrow: 'odiseo_theme_editor.option.width.narrow', normal: 'odiseo_theme_editor.option.width.normal', wide: 'odiseo_theme_editor.option.width.wide' } }
+                padding: { label: 'odiseo_theme_editor.field.padding', type: range, default: 32, min: 0, max: 120, step: 4, unit: px }
+                h_look: { label: 'odiseo_theme_editor.heading.appearance', type: header }
+                background: { label: 'odiseo_theme_editor.field.background', type: color }
+        image_with_text:
+            label: 'odiseo_theme_editor.section.image_with_text'
+            category: 'odiseo_theme_editor.category.image'
+            icon: 'tabler:layout-sidebar'
+            template: '@OdiseoSyliusThemeEditorPlugin/shop/section/image_with_text.html.twig'
+            blocks: [heading, text, button]
+            preset_blocks:
+                - { type: heading, values: { text: 'odiseo_theme_editor.preset.image_with_text.heading', size: h2 } }
+                - { type: text, values: { text: 'odiseo_theme_editor.preset.image_with_text.text' } }
+                - { type: button, values: { label: 'odiseo_theme_editor.preset.image_with_text.button', url: '/', style: outline } }
+            fields:
+                image_url: { label: 'odiseo_theme_editor.field.image_url', type: url }
+                image_position: { label: 'odiseo_theme_editor.field.image_position', type: segmented, default: left, options: { left: 'odiseo_theme_editor.option.side.left', right: 'odiseo_theme_editor.option.side.right' } }
+        product_list:
+            label: 'odiseo_theme_editor.section.product_list'
+            category: 'odiseo_theme_editor.category.products'
+            icon: 'tabler:layout-grid'
+            component: 'sylius_shop:product:list'
+            props: { template: '@SyliusShop/product/common/list.html.twig' }
+            fields:
+                title: { label: 'odiseo_theme_editor.field.title', type: text, default: 'odiseo_theme_editor.default.product_list_title' }
+                limit: { label: 'odiseo_theme_editor.field.limit', type: range, target: props, default: 4, min: 1, max: 12, step: 1 }
+        spacer:
+            label: 'odiseo_theme_editor.section.spacer'
+            category: 'odiseo_theme_editor.category.layout'
+            icon: 'tabler:separator-horizontal'
+            template: '@OdiseoSyliusThemeEditorPlugin/shop/section/spacer.html.twig'
+            nested: true
+            fields:
+                height: { label: 'odiseo_theme_editor.field.height', type: range, default: 48, min: 8, max: 160, step: 4, unit: px }
+        note:
+            label: 'odiseo_theme_editor.section.note'
+            category: 'odiseo_theme_editor.category.text'
+            icon: 'tabler:align-left'
+            template: '@OdiseoSyliusThemeEditorPlugin/shop/section/note.html.twig'
+            root: false
+            nested: true
+            fields:
+                text: { label: 'odiseo_theme_editor.field.text', type: textarea, default: 'odiseo_theme_editor.default.note' }
+                style: { label: 'odiseo_theme_editor.field.style', type: segmented, default: normal, options: { normal: 'odiseo_theme_editor.option.note.normal', muted: 'odiseo_theme_editor.option.note.muted', highlight: 'odiseo_theme_editor.option.note.highlight' } }
 
     core_sections:
+        sylius_shop.base.header:
+            top_bar: { label: 'odiseo_theme_editor.core.announcement_bar', icon: 'tabler:speakerphone' }
+            content: { label: 'odiseo_theme_editor.core.header', icon: 'tabler:layout-navbar' }
+            navbar: { label: 'odiseo_theme_editor.core.navigation', icon: 'tabler:menu-2' }
+            flashes: { label: 'odiseo_theme_editor.core.flashes', icon: 'tabler:message' }
+        sylius_shop.base.header.top_bar:
+            info_message: { label: 'odiseo_theme_editor.core.message' }
+            currency_switcher: { label: 'odiseo_theme_editor.core.currency_switcher' }
+            locale_switcher: { label: 'odiseo_theme_editor.core.locale_switcher' }
+        sylius_shop.base.header.content:
+            logo: { label: 'odiseo_theme_editor.core.logo' }
+            security: { label: 'odiseo_theme_editor.core.account' }
+            cart: { label: 'odiseo_theme_editor.core.cart' }
+            taxon_hamburger: { label: 'odiseo_theme_editor.core.mobile_menu' }
+        sylius_shop.base.footer:
+            content: { label: 'odiseo_theme_editor.core.footer', icon: 'tabler:layout-bottombar' }
+        sylius_shop.base.footer.content:
+            menu: { label: 'odiseo_theme_editor.core.link_menu' }
+            payment_methods: { label: 'odiseo_theme_editor.core.payments' }
+            copy: { label: 'odiseo_theme_editor.core.copyright' }
         sylius_shop.homepage.index:
-            banner: { label: 'Banner principal' }
+            banner: { label: 'odiseo_theme_editor.core.main_banner', icon: 'tabler:photo' }
             latest_deals:
-                label: 'Ofertas'
+                label: 'odiseo_theme_editor.core.deals'
+                icon: 'tabler:layout-grid'
                 fields:
-                    title: { label: 'Título', type: text, target: settings }
-                    limit: { label: 'Cantidad de productos', type: number, target: props, min: 1, max: 12 }
-            new_collection: { label: 'Nueva colección' }
+                    title: { label: 'odiseo_theme_editor.field.title', type: text, target: settings }
+                    limit: { label: 'odiseo_theme_editor.field.limit', type: range, target: props, min: 1, max: 12, step: 1 }
+            new_collection: { label: 'odiseo_theme_editor.core.new_collection', icon: 'tabler:photo' }
             latest_products:
-                label: 'Últimos productos'
+                label: 'odiseo_theme_editor.core.latest_products'
+                icon: 'tabler:layout-grid'
                 fields:
-                    title: { label: 'Título', type: text, target: settings }
-                    limit: { label: 'Cantidad de productos', type: number, target: props, min: 1, max: 24 }
+                    title: { label: 'odiseo_theme_editor.field.title', type: text, target: settings }
+                    limit: { label: 'odiseo_theme_editor.field.limit', type: range, target: props, min: 1, max: 24, step: 1 }
         sylius_shop.product.show.content:
-            header: { label: 'Encabezado' }
-            info: { label: 'Imágenes, precio y compra' }
-            product_listing: { label: 'Productos relacionados' }
+            header: { label: 'odiseo_theme_editor.core.breadcrumbs' }
+            info: { label: 'odiseo_theme_editor.core.product_info', icon: 'tabler:tag' }
+            product_listing: { label: 'odiseo_theme_editor.core.related_products', icon: 'tabler:layout-grid' }
+        sylius_shop.product.show.content.info:
+            overview: { label: 'odiseo_theme_editor.core.overview', icon: 'tabler:photo' }
+            summary: { label: 'odiseo_theme_editor.core.summary', icon: 'tabler:shopping-cart', accepts_sections: true }
+        sylius_shop.product.show.content.info.summary:
+            header: { label: 'odiseo_theme_editor.core.product_name' }
+            average_rating: { label: 'odiseo_theme_editor.core.ratings' }
+            prices: { label: 'odiseo_theme_editor.core.price' }
+            catalog_promotions: { label: 'odiseo_theme_editor.core.promotions' }
+            add_to_cart: { label: 'odiseo_theme_editor.core.buy_button' }
+            short_description: { label: 'odiseo_theme_editor.core.short_description' }
+        sylius_shop.product.show.content.info.overview:
+            images: { label: 'odiseo_theme_editor.core.image_gallery' }
+            accordion: { label: 'odiseo_theme_editor.core.details' }
+
+    theme_settings:
+        colors:
+            label: 'odiseo_theme_editor.theme.colors'
+            fields:
+                primary: { label: 'odiseo_theme_editor.theme.primary', type: color }
+                background: { label: 'odiseo_theme_editor.theme.background', type: color }
+                text: { label: 'odiseo_theme_editor.theme.text', type: color }
+        typography:
+            label: 'odiseo_theme_editor.theme.typography'
+            fields:
+                font_body: { label: 'odiseo_theme_editor.theme.font', type: select, default: theme, options: { theme: 'odiseo_theme_editor.option.font.theme', system: 'odiseo_theme_editor.option.font.system', serif: 'odiseo_theme_editor.option.font.serif', mono: 'odiseo_theme_editor.option.font.mono' } }
+                base_size: { label: 'odiseo_theme_editor.theme.base_size', type: range, min: 14, max: 20, step: 1, unit: px }
+                heading_weight: { label: 'odiseo_theme_editor.theme.heading_weight', type: segmented, default: theme, options: { theme: 'odiseo_theme_editor.option.weight.theme', normal: 'odiseo_theme_editor.option.weight.normal', bold: 'odiseo_theme_editor.option.weight.bold' } }
+        buttons:
+            label: 'odiseo_theme_editor.theme.buttons'
+            fields:
+                radius: { label: 'odiseo_theme_editor.theme.radius', type: range, min: 0, max: 24, step: 1, unit: px }
+        layout:
+            label: 'odiseo_theme_editor.theme.page'
+            fields:
+                page_width: { label: 'odiseo_theme_editor.theme.page_width', type: range, min: 960, max: 1600, step: 20, unit: px }

@@ -1,15 +1,15 @@
 {% set settings = hookable_metadata.configuration %}
 {# Only hex colors reach the style attribute. #}
-{% set background = settings.background|default('') matches '/^#[0-9a-fA-F]{3,8}$/' ? settings.background : '#f1f3f5' %}
+{% set background = settings.background|default('') matches '/^#[0-9a-fA-F]{6}$/' ? settings.background : '#f1f3f5' %}
+{% set height = { small: 240, medium: 400, large: 560 }[settings.height|default('medium')]|default(400) %}
+{% set alignment = { left: 'text-start align-items-start', right: 'text-end align-items-end' }[settings.alignment|default('center')]|default('text-center align-items-center') %}
+{% set full_width = settings.full_width|default(false) %}
 
-<section class="container mb-6" data-theme-editor-section="hero">
-    <div class="p-5 rounded-3 text-center" style="background: {{ background }}">
-        <h2 class="display-5 fw-bold">{{ settings.title|default('') }}</h2>
-        {% if settings.text|default('') is not empty %}
-            <p class="lead mb-4">{{ settings.text }}</p>
-        {% endif %}
-        {% if settings.button_label|default('') is not empty %}
-            <a class="btn btn-primary btn-lg" href="{{ settings.button_url|default('#') }}">{{ settings.button_label }}</a>
-        {% endif %}
+<section class="mb-6 {{ full_width ? '' : 'container' }}">
+    <div
+        class="d-flex flex-column justify-content-center p-5 {{ alignment }} {{ full_width ? '' : 'rounded-3' }} {{ settings.text_color|default('dark') == 'light' ? 'text-white' }}"
+        style="min-height: {{ height }}px; background-color: {{ background }};{% if settings.image_url|default('') is not empty %} background-image: url('{{ settings.image_url|e('css') }}'); background-size: cover; background-position: center;{% endif %}"
+    >
+        {% include '@OdiseoSyliusThemeEditorPlugin/shop/section/_blocks.html.twig' with { blocks: settings.blocks|default([]) } only %}
     </div>
 </section>

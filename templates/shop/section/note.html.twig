@@ -1,0 +1,6 @@
+{% set settings = hookable_metadata.configuration %}
+{% set style = { muted: 'text-body-secondary small', highlight: 'alert alert-info mb-0' }[settings.style|default('normal')]|default('') %}
+
+{% if settings.text|default('') is not empty %}
+    <div class="my-3 {{ style }}">{{ settings.text|nl2br }}</div>
+{% endif %}

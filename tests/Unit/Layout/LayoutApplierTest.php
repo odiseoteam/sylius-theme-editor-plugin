@@ -10,16 +10,17 @@ use PHPUnit\Framework\TestCase;
 use Sylius\TwigHooks\Hookable\AbstractHookable;
 use Sylius\TwigHooks\Hookable\HookableComponent;
 use Sylius\TwigHooks\Hookable\HookableTemplate;
+use Tests\Odiseo\SyliusThemeEditorPlugin\Unit\CatalogFactory;
 
 final class LayoutApplierTest extends TestCase
 {
-    private const HOOK = 'sylius_shop.homepage.index';
+    private const HOOK = CatalogFactory::HOME;
 
     private LayoutApplier $applier;
 
     protected function setUp(): void
     {
-        $this->applier = new LayoutApplier(['hero' => '@Plugin/hero.html.twig']);
+        $this->applier = new LayoutApplier(CatalogFactory::create());
     }
 
     public function testItKeepsTheCodeOrderWithoutOverrides(): void
@@ -39,8 +40,8 @@ final class LayoutApplierTest extends TestCase
 
         self::assertSame(['latest_products', 'promo', 'banner', 'latest_deals'], $this->names($result));
         self::assertInstanceOf(HookableTemplate::class, $result[1]);
-        self::assertSame('@Plugin/hero.html.twig', $result[1]->template);
-        self::assertSame(['title' => 'Promo'], $result[1]->configuration);
+        self::assertSame('hero.html.twig', $result[1]->template);
+        self::assertSame(['title' => 'Promo', 'blocks' => []], $result[1]->configuration);
     }
 
     public function testItMergesSettingsAndPropsIntoACoreComponent(): void
@@ -63,6 +64,34 @@ final class LayoutApplierTest extends TestCase
         ]]);
 
         self::assertNotContains('evil', $this->names($result));
+    }
+
+    public function testItRendersEnabledBlocksAndMarksThemOnlyInPreview(): void
+    {
+        $override = new SectionOverride(self::HOOK, 'promo', type: 'hero', blocks: [
+            ['id' => 'a', 'type' => 'heading', 'disabled' => false, 'settings' => ['text' => 'Hello']],
+            ['id' => 'b', 'type' => 'heading', 'disabled' => true, 'settings' => []],
+            ['id' => 'c', 'type' => 'not_a_block', 'disabled' => false, 'settings' => []],
+        ]);
+
+        $live = $this->applier->create(self::HOOK, $override);
+        $preview = $this->applier->create(self::HOOK, $override, true);
+
+        self::assertNotNull($live);
+        self::assertNotNull($preview);
+        self::assertSame([['id' => 'a', 'type' => 'heading', 'template' => 'heading.html.twig', 'settings' => ['text' => 'Hello'], 'open' => '', 'close' => '']], $live->configuration['blocks']);
+        /** @var list<array{open: string}> $blocks */
+        $blocks = $preview->configuration['blocks'];
+        self::assertSame('<!--te-node:sylius_shop.homepage.index|promo|a-->', $blocks[0]['open']);
+    }
+
+    public function testItBuildsAComponentForComponentSectionTypes(): void
+    {
+        $section = $this->applier->create(self::HOOK, new SectionOverride(self::HOOK, 'grid', type: 'products', props: ['limit' => 6]));
+
+        self::assertInstanceOf(HookableComponent::class, $section);
+        self::assertSame('sylius_shop:product:list', $section->component);
+        self::assertSame(['template' => 'list.html.twig', 'limit' => 6], $section->props);
     }
 
     /** @return list<AbstractHookable> */
