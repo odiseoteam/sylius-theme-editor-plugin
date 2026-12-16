@@ -15,6 +15,7 @@
     },
     "require-dev": {
         "behat/behat": "^3.16",
+        "dama/doctrine-test-bundle": "^8.2",
         "dbrekelmans/bdi": "^1.4",
         "deptrac/deptrac": "^3.0",
         "dmore/behat-chrome-extension": "^1.4",
