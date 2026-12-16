@@ -30,8 +30,26 @@ export class Sidebar {
     }
 
     render() {
-        const panel = 'theme' === this.editor.ui.tab ? this.#themePanel() : this.#treePanel();
-        this.element.replaceChildren(...panel.filter(Boolean));
+        const { state, ui } = this.editor;
+        const panel = 'theme' === ui.tab ? () => this.#themePanel() : () => this.#treePanel();
+        this.element.replaceChildren(...[this.#channelSelector(), ...(state ? panel() : [])].filter(Boolean));
+    }
+
+    /** Each channel has its own design. Nothing to choose when the shop has one. */
+    #channelSelector() {
+        const { editor } = this;
+        const { channel, channels } = editor.config;
+        if (channels.length < 2) {
+            return null;
+        }
+        const select = h('select', { class: 'form-select form-select-sm' }, ...channels.map(({ code, name }) => h('option', { value: code, selected: code === channel }, name)));
+        select.addEventListener('change', async () => {
+            if (!await editor.leaveTo(channels.find(({ code }) => code === select.value).url)) {
+                select.value = channel;
+            }
+        });
+
+        return h('label', { class: 'te-channel' }, h('span', {}, editor.t('channel')), select);
     }
 
     showSelected() {
@@ -292,4 +310,4 @@ export class Sidebar {
     }
 }
 
-export const rememberResource = (page, code) => storage(sessionStorage, `odiseo-theme-editor:resource:${page}`, code);
+export const rememberResource = ({ channel, page }, code) => storage(sessionStorage, `odiseo-theme-editor:resource:${channel}:${page}`, code);

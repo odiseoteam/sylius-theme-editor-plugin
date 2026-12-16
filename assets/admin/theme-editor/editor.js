@@ -28,7 +28,7 @@ export class Editor {
         this.config = config;
         this.state = null;
         this.history = null;
-        this.ui = { tab: 'sections', selected: null, expanded: new Set(), openTheme: new Set(), inspecting: true, resource: rememberResource(config.page) };
+        this.ui = { tab: 'sections', selected: null, expanded: new Set(), openTheme: new Set(), inspecting: true, resource: rememberResource(config) };
         // Aborted on disconnect: it removes every listener set outside the editor's own elements.
         this.lifetime = new AbortController();
 
@@ -52,14 +52,16 @@ export class Editor {
             send: () => this.#save(),
             onStatus: (status) => this.setStatus(this.t(status)),
             onSaved: (answer, hooks) => {
-                this.state.hasDraft = answer.hasDraft;
+                Object.assign(this.state, { hasDraft: answer.hasDraft }, answer.preview);
                 this.#renderChrome();
-                this.preview.post({ type: 'te:refresh', hooks });
+                this.preview.refresh(hooks, this.state.previewUrl);
             },
             onError: (error) => (error instanceof ConflictError ? this.#resolveConflict(error) : this.report(error, 'save_failed')),
         });
         this.sidebar = new Sidebar(this);
         this.inspector = new Inspector(this);
+        this.els.pageLabel.textContent = this.page.label;
+        this.els.pageIcon.innerHTML = this.icon(this.page.icon);
         this.#listen();
     }
 
@@ -94,6 +96,7 @@ export class Editor {
             state = await this.api.state(this.ui.resource);
         } catch (error) {
             this.report(error, 404 === error.status ? 'nothing_to_preview' : 'load_failed');
+            this.sidebar.render();
 
             return;
         }
@@ -111,7 +114,7 @@ export class Editor {
         if (!changes) {
             return { hasDraft: this.state.hasDraft };
         }
-        const answer = await this.api.saveDraft(changes);
+        const answer = await this.api.saveDraft(changes, this.ui.resource);
         this.tracker.saved(changes, answer.revisions);
 
         return answer;
@@ -178,14 +181,18 @@ export class Editor {
             return;
         }
         this.ui.resource = resource;
-        rememberResource(this.config.page, resource);
+        rememberResource(this.config, resource);
         await this.load();
     }
 
-    async #leaveTo(url) {
-        if (await this.saver.flush()) {
+    /** Opens another page or channel. False when a change could not be saved. */
+    async leaveTo(url) {
+        const saved = await this.saver.flush();
+        if (saved) {
             window.location.href = url;
         }
+
+        return saved;
     }
 
     disconnect() {
@@ -392,14 +399,12 @@ export class Editor {
         els.save.disabled = !state.hasDraft;
         els.badge.textContent = this.t(state.hasDraft ? 'unpublished' : 'published');
         els.badge.className = `badge ${state.hasDraft ? 'bg-yellow-lt' : 'bg-green-lt'}`;
-        els.pageLabel.textContent = this.page.label;
-        els.pageIcon.innerHTML = this.icon(this.page.icon);
     }
 
     #openPagePicker() {
         this.popover.toggle(this.els.pageBtn, () => picker(this, this.config.pages, {
             placeholder: this.t('search_pages'),
-            onPick: (code) => code !== this.config.page && this.#leaveTo(this.config.pages.find((page) => page.code === code).url),
+            onPick: (code) => code !== this.config.page && this.leaveTo(this.config.pages.find((page) => page.code === code).url),
         }));
     }
 
@@ -535,7 +540,8 @@ export class Editor {
         els.redo.addEventListener('click', ready(() => this.redo()));
         els.save.addEventListener('click', ready(() => this.publish()));
         els.more.addEventListener('click', ready(() => this.#openMoreMenu()));
-        els.pageBtn.addEventListener('click', ready(() => this.#openPagePicker()));
+        // Works without a state too: it is the way out of a page with nothing to preview.
+        els.pageBtn.addEventListener('click', () => this.#openPagePicker());
 
         document.addEventListener('mousedown', (event) => {
             if (!this.popover.contains(event.target) && !event.target.closest('[data-te-opener]')) {

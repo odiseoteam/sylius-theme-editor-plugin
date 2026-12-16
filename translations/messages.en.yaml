@@ -109,6 +109,7 @@ odiseo_theme_editor:
         conflict_text: "While you were editing, someone saved changes to the same part of the theme. Which version do you want to keep?"
         conflict_theirs: "Load their version"
         conflict_mine: "Keep mine"
+        channel: "Channel"
     group:
         header: "Header"
         template: "Template"

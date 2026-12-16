@@ -10,6 +10,7 @@ services:
             - '@odiseo_theme_editor.content.link_catalog'
             - '@odiseo_theme_editor.content.media_library'
             - '@odiseo_theme_editor.controller.admin.csrf'
+            - '@odiseo_theme_editor.editor.channel_provider'
 
     odiseo_theme_editor.controller.page_show:
         class: Odiseo\SyliusThemeEditorPlugin\Controller\PageShowAction
@@ -28,7 +29,7 @@ services:
             - '@odiseo_theme_editor.controller.admin.csrf'
             - '@odiseo_theme_editor.catalog.provider'
             - '@odiseo_theme_editor.scope.resolver'
-            - '@odiseo_theme_editor.content.shop_context'
+            - '@odiseo_theme_editor.editor.channel_provider'
             - '@odiseo_theme_editor.editor.state_builder'
             - '@odiseo_theme_editor.editor.draft_normalizer'
             - '@odiseo_theme_editor.layout.storage'

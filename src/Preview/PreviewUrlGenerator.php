@@ -6,7 +6,6 @@ namespace Odiseo\SyliusThemeEditorPlugin\Preview;
 
 use Odiseo\SyliusThemeEditorPlugin\Catalog\SectionCatalog;
 use Odiseo\SyliusThemeEditorPlugin\Content\LinkCatalog;
-use Odiseo\SyliusThemeEditorPlugin\Content\ShopContext;
 use Odiseo\SyliusThemeEditorPlugin\Entity\PageInterface;
 use Odiseo\SyliusThemeEditorPlugin\Layout\PreviewContext;
 use Odiseo\SyliusThemeEditorPlugin\Repository\PageRepositoryInterface;
@@ -30,7 +29,6 @@ final class PreviewUrlGenerator
     public function __construct(
         private readonly UrlGeneratorInterface $urlGenerator,
         private readonly PreviewToken $previewToken,
-        private readonly ShopContext $shopContext,
         private readonly LinkCatalog $linkCatalog,
         private readonly ProductRepositoryInterface $productRepository,
         private readonly PageRepositoryInterface $pageRepository,
@@ -42,11 +40,10 @@ final class PreviewUrlGenerator
      *
      * @return array{previewUrl: string, storeUrl: string, sectionPreviewUrl: string, previewResource: array{type: string, code: string, label: string}|null}|null null when there is nothing to preview
      */
-    public function generate(array $page, ?string $resourceCode = null): ?array
+    public function generate(ChannelInterface $channel, array $page, ?string $resourceCode = null): ?array
     {
-        $channel = $this->shopContext->getChannel();
-        $locale = $this->shopContext->getLocale();
-        if (null === $channel || null === $locale) {
+        $locale = $channel->getDefaultLocale()?->getCode();
+        if (null === $locale) {
             return null;
         }
 
@@ -60,23 +57,31 @@ final class PreviewUrlGenerator
             }
             $parameters['slug'] = $slug;
             $reference = $page['resource'] . ':' . $resource->getCode();
-            $previewResource = ['type' => $page['resource'], 'code' => (string) $resource->getCode(), 'label' => $this->linkCatalog->label($reference) ?? $slug];
+            $previewResource = ['type' => $page['resource'], 'code' => (string) $resource->getCode(), 'label' => $this->linkCatalog->label($reference, $locale) ?? $slug];
         }
 
-        $token = [PreviewContext::QUERY_PARAMETER => $this->previewToken->create()];
+        $token = [PreviewContext::QUERY_PARAMETER => $this->previewToken->create((string) $channel->getCode())];
 
         return [
             'previewUrl' => $this->urlGenerator->generate($page['route'], $parameters + $token),
-            'storeUrl' => $this->urlGenerator->generate($page['route'], $parameters),
+            'storeUrl' => $this->host($channel) . $this->urlGenerator->generate($page['route'], $parameters),
             'sectionPreviewUrl' => $this->urlGenerator->generate('odiseo_theme_editor_shop_section_preview', ['_locale' => $locale, 'type' => self::TYPE_PLACEHOLDER] + $token),
             'previewResource' => $previewResource,
         ];
     }
 
+    /** Empty when the channel answers on the host of the editor. */
+    private function host(ChannelInterface $channel): string
+    {
+        $hostname = (string) $channel->getHostname();
+
+        return in_array($hostname, ['', $this->urlGenerator->getContext()->getHost()], true) ? '' : '//' . $hostname;
+    }
+
     private function resource(string $type, ?string $code, ChannelInterface $channel, string $locale): ProductInterface|TaxonInterface|PageInterface|null
     {
         $picked = null === $code ? null : $this->linkCatalog->find($type . ':' . $code);
-        if (null !== $picked) {
+        if (null !== $picked && (!$picked instanceof ProductInterface || $picked->hasChannel($channel))) {
             return $picked;
         }
 

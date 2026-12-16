@@ -25,6 +25,9 @@ abstract class ThemeEditorTestCase extends WebTestCase
 
     protected KernelBrowser $client;
 
+    /** The channel to edit; the first one when null. */
+    protected ?string $channel = null;
+
     protected function setUp(): void
     {
         $this->client = static::createClient();
@@ -45,7 +48,7 @@ abstract class ThemeEditorTestCase extends WebTestCase
     /** @return array<string, mixed> what the editor page hands to its script */
     protected function editorConfig(string $page = 'home'): array
     {
-        $crawler = $this->client->request('GET', '/admin/theme-editor/' . $page);
+        $crawler = $this->client->request('GET', $this->editorUrl($page));
         self::assertResponseIsSuccessful();
 
         return self::decode((string) $crawler->filter('[data-controller="theme-editor"]')->attr('data-theme-editor-config-value'));
@@ -54,7 +57,7 @@ abstract class ThemeEditorTestCase extends WebTestCase
     /** @return array<string, mixed> */
     protected function state(string $page): array
     {
-        $this->client->request('GET', sprintf('/admin/theme-editor/%s/state', $page));
+        $this->client->request('GET', $this->editorUrl($page . '/state'));
         self::assertResponseIsSuccessful();
 
         return self::decode((string) $this->client->getResponse()->getContent());
@@ -167,6 +170,11 @@ abstract class ThemeEditorTestCase extends WebTestCase
         return $this->entityManager()->getConnection();
     }
 
+    private function editorUrl(string $path): string
+    {
+        return '/admin/theme-editor/' . $path . (null === $this->channel ? '' : '?channel=' . $this->channel);
+    }
+
     /** @param array<string, mixed>|null $body */
     private function send(string $method, string $page, string $action, ?array $body = null, ?string $csrf = null): Response
     {
@@ -175,7 +183,7 @@ abstract class ThemeEditorTestCase extends WebTestCase
 
         $this->client->request(
             $method,
-            sprintf('/admin/theme-editor/%s/%s', $page, $action),
+            $this->editorUrl($page . '/' . $action),
             server: ['HTTP_X_CSRF_TOKEN' => $csrf, 'CONTENT_TYPE' => 'application/json', 'HTTP_ACCEPT' => 'application/json'],
             content: null === $body ? null : json_encode($body, \JSON_THROW_ON_ERROR),
         );

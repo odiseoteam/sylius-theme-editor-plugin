@@ -6,15 +6,15 @@ namespace Odiseo\SyliusThemeEditorPlugin\Controller\Admin;
 
 use Odiseo\SyliusThemeEditorPlugin\Catalog\SectionCatalog;
 use Odiseo\SyliusThemeEditorPlugin\Catalog\SectionCatalogProviderInterface;
-use Odiseo\SyliusThemeEditorPlugin\Content\ShopContext;
 use Odiseo\SyliusThemeEditorPlugin\Editor\DraftNormalizer;
+use Odiseo\SyliusThemeEditorPlugin\Editor\EditorChannelProvider;
 use Odiseo\SyliusThemeEditorPlugin\Editor\EditorStateBuilder;
 use Odiseo\SyliusThemeEditorPlugin\Layout\DocumentRevision;
 use Odiseo\SyliusThemeEditorPlugin\Layout\LayoutConflictException;
 use Odiseo\SyliusThemeEditorPlugin\Layout\LayoutStorageInterface;
 use Odiseo\SyliusThemeEditorPlugin\Preview\PreviewUrlGenerator;
-use Odiseo\SyliusThemeEditorPlugin\Scope\LayoutScope;
 use Odiseo\SyliusThemeEditorPlugin\Scope\LayoutScopeResolverInterface;
+use Sylius\Component\Core\Model\ChannelInterface;
 use Symfony\Component\HttpFoundation\Exception\JsonException;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\RedirectResponse;
@@ -53,7 +53,7 @@ final class EditorController
         private readonly EditorCsrf $csrf,
         private readonly SectionCatalogProviderInterface $catalogs,
         private readonly LayoutScopeResolverInterface $scopes,
-        private readonly ShopContext $shopContext,
+        private readonly EditorChannelProvider $channels,
         private readonly EditorStateBuilder $stateBuilder,
         private readonly DraftNormalizer $draftNormalizer,
         private readonly LayoutStorageInterface $storage,
@@ -62,54 +62,75 @@ final class EditorController
     ) {
     }
 
-    public function index(): RedirectResponse
+    public function index(Request $request): RedirectResponse
     {
-        $page = array_key_first($this->catalog()->getPages()) ?? throw new NotFoundHttpException('No editable pages are configured.');
+        $channel = $this->channel($request);
+        $page = array_key_first($this->catalog($channel)->getPages()) ?? throw new NotFoundHttpException('No editable pages are configured.');
 
-        return new RedirectResponse($this->urlGenerator->generate('odiseo_theme_editor_admin_edit', ['page' => $page]));
+        return new RedirectResponse($this->url('edit', $channel, ['page' => $page]));
     }
 
-    public function edit(string $page): Response
+    public function edit(Request $request, string $page): Response
     {
-        $this->page($page);
+        $channel = $this->channel($request);
+        $catalog = $this->catalog($channel);
+        $this->page($catalog, $page);
 
-        $config = ['csrf' => $this->csrf->token(), 'page' => $page, 'pages' => [], 'translations' => $this->uiTranslations()];
-        $config['login'] = $this->urlGenerator->generate('sylius_admin_login');
+        $config = [
+            'csrf' => $this->csrf->token(),
+            'page' => $page,
+            'pages' => [],
+            'channel' => $channel->getCode(),
+            'channels' => [],
+            'translations' => $this->uiTranslations(),
+            'login' => $this->urlGenerator->generate('sylius_admin_login'),
+        ];
         foreach (['links', 'media'] as $action) {
-            $config[$action] = $this->urlGenerator->generate('odiseo_theme_editor_admin_' . $action);
+            $config[$action] = $this->url($action, $channel);
         }
         foreach (['state', 'draft', 'publish', 'discard'] as $action) {
-            $config[$action] = $this->urlGenerator->generate('odiseo_theme_editor_admin_' . $action, ['page' => $page]);
+            $config[$action] = $this->url($action, $channel, ['page' => $page]);
         }
-        foreach ($this->catalog()->getPages() as $code => $definition) {
+        foreach ($catalog->getPages() as $code => $definition) {
             $config['pages'][] = [
                 'code' => $code,
                 'label' => $this->translator->trans($definition['label']),
                 'icon' => $definition['icon'],
-                'url' => $this->urlGenerator->generate('odiseo_theme_editor_admin_edit', ['page' => $code]),
+                'url' => $this->url('edit', $channel, ['page' => $code]),
+            ];
+        }
+        foreach ($this->channels->all() as $other) {
+            $config['channels'][] = [
+                'code' => $other->getCode(),
+                'name' => $other->getName() ?? $other->getCode(),
+                'url' => $this->url('edit', $other, ['page' => $page]),
             ];
         }
 
         return new Response($this->twig->render('@OdiseoSyliusThemeEditorPlugin/admin/editor.html.twig', [
             'editor_config' => $config,
-            'icons' => array_values(array_unique([...self::ICONS, ...$this->catalog()->getIcons()])),
+            'icons' => array_values(array_unique([...self::ICONS, ...$catalog->getIcons()])),
         ]));
     }
 
     public function state(Request $request, string $page): JsonResponse
     {
-        $definition = $this->page($page);
-        $resource = $request->query->getString('resource');
-        $preview = $this->previewUrlGenerator->generate($definition, '' === $resource ? null : $resource)
-            ?? throw new NotFoundHttpException('There is nothing to preview for this page.');
+        $channel = $this->channel($request);
+        $definition = $this->page($this->catalog($channel), $page);
+        $preview = $this->preview($request, $channel, $definition) ?? throw new NotFoundHttpException('There is nothing to preview for this page.');
 
-        return new JsonResponse(['csrf' => $this->csrf->token(), 'page' => ['code' => $page, 'label' => $this->translator->trans($definition['label']), 'resource' => $definition['resource']]] + $preview + $this->stateBuilder->build($this->scope(), $page));
+        return new JsonResponse([
+            'csrf' => $this->csrf->token(),
+            'page' => ['code' => $page, 'label' => $this->translator->trans($definition['label']), 'resource' => $definition['resource']],
+        ] + $preview + $this->stateBuilder->build($this->scopes->forChannel($channel), $page));
     }
 
     /** Saves the zones that were sent. Nothing is saved, and the answer is a 409, when someone changed one of them meanwhile. */
     public function saveDraft(Request $request, string $page): JsonResponse
     {
-        $this->page($page);
+        $channel = $this->channel($request);
+        $catalog = $this->catalog($channel);
+        $definition = $this->page($catalog, $page);
         $this->csrf->check($request);
 
         try {
@@ -118,8 +139,8 @@ final class EditorController
             throw new BadRequestHttpException('The draft must be a JSON object.', $exception);
         }
 
-        $scope = $this->scope();
-        $draft = $this->draftNormalizer->normalize($this->catalog(), $page, $payload);
+        $scope = $this->scopes->forChannel($channel);
+        $draft = $this->draftNormalizer->normalize($catalog, $page, $payload);
 
         try {
             $this->storage->saveDraft($scope, $draft->documents, $draft->revisions);
@@ -130,38 +151,58 @@ final class EditorController
         return new JsonResponse([
             'hasDraft' => $this->storage->hasDraft($scope),
             'revisions' => (object) array_map(DocumentRevision::of(...), $draft->documents),
+            // Signed again, so the preview never expires while someone is working.
+            'preview' => array_intersect_key($this->preview($request, $channel, $definition) ?? [], ['previewUrl' => true, 'sectionPreviewUrl' => true]),
         ]);
     }
 
-    /** Publishes the whole theme draft, whichever page it was edited from. */
+    /** Publishes the whole theme draft of the channel, whichever page it was edited from. */
     public function publish(Request $request, string $page): JsonResponse
     {
-        $this->page($page);
+        $channel = $this->channel($request);
+        $this->page($this->catalog($channel), $page);
         $this->csrf->check($request);
-        $this->storage->publish($this->scope());
+        $this->storage->publish($this->scopes->forChannel($channel));
 
         return new JsonResponse(['hasDraft' => false]);
     }
 
     public function discard(Request $request, string $page): JsonResponse
     {
-        $this->page($page);
+        $channel = $this->channel($request);
+        $this->page($this->catalog($channel), $page);
         $this->csrf->check($request);
-        $this->storage->discard($this->scope());
+        $this->storage->discard($this->scopes->forChannel($channel));
 
         return new JsonResponse(['hasDraft' => false]);
     }
 
-    private function scope(): LayoutScope
+    private function channel(Request $request): ChannelInterface
     {
-        $channel = $this->shopContext->getChannel() ?? throw new NotFoundHttpException('There is no enabled channel to edit.');
-
-        return $this->scopes->forChannel($channel);
+        return $this->channels->get($request->query->get('channel')) ?? throw new NotFoundHttpException('There is no such channel to edit.');
     }
 
-    private function catalog(): SectionCatalog
+    private function catalog(ChannelInterface $channel): SectionCatalog
     {
-        return $this->catalogs->forScope($this->scope());
+        return $this->catalogs->forScope($this->scopes->forChannel($channel));
+    }
+
+    /** @param array<string, string> $parameters */
+    private function url(string $action, ChannelInterface $channel, array $parameters = []): string
+    {
+        return $this->urlGenerator->generate('odiseo_theme_editor_admin_' . $action, $parameters + ['channel' => $channel->getCode()]);
+    }
+
+    /**
+     * @param Page $definition
+     *
+     * @return array<string, mixed>|null
+     */
+    private function preview(Request $request, ChannelInterface $channel, array $definition): ?array
+    {
+        $resource = $request->query->getString('resource');
+
+        return $this->previewUrlGenerator->generate($channel, $definition, '' === $resource ? null : $resource);
     }
 
     /** @return array<string, string> the editor's texts in the current locale, by short key */
@@ -178,8 +219,8 @@ final class EditorController
     }
 
     /** @return Page */
-    private function page(string $code): array
+    private function page(SectionCatalog $catalog, string $code): array
     {
-        return $this->catalog()->getPage($code) ?? throw new NotFoundHttpException(sprintf('Page "%s" is not editable.', $code));
+        return $catalog->getPage($code) ?? throw new NotFoundHttpException(sprintf('Page "%s" is not editable.', $code));
     }
 }

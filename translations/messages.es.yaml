@@ -109,6 +109,7 @@ odiseo_theme_editor:
         conflict_text: "Mientras editabas, alguien guardó cambios en la misma parte del tema. ¿Con qué versión te quedás?"
         conflict_theirs: "Cargar la suya"
         conflict_mine: "Quedarme con la mía"
+        channel: "Canal"
     group:
         header: "Encabezado"
         template: "Plantilla"

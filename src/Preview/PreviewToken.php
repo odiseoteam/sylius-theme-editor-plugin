@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Odiseo\SyliusThemeEditorPlugin\Preview;
 
-/** Signed, expiring token that lets the shop render the draft layout. */
+/** Signed, expiring token that lets the shop render the draft layout of a channel. */
 final class PreviewToken
 {
     private const TTL = 7200;
@@ -13,25 +13,27 @@ final class PreviewToken
     {
     }
 
-    public function create(?int $now = null): string
+    public function create(string $channelCode, ?int $now = null): string
     {
-        $expires = ($now ?? time()) + self::TTL;
+        $expires = (string) (($now ?? time()) + self::TTL);
 
-        return $expires . '.' . $this->sign($expires);
+        return implode('.', [$expires, $this->sign($expires, $channelCode), $channelCode]);
     }
 
-    public function isValid(string $token, ?int $now = null): bool
+    /** The channel code of a valid token; null when it is forged or expired. */
+    public function read(string $token, ?int $now = null): ?string
     {
-        [$expires, $signature] = explode('.', $token, 2) + ['', ''];
+        // The code goes last: it may have dots of its own.
+        [$expires, $signature, $channelCode] = explode('.', $token, 3) + ['', '', ''];
         if (!ctype_digit($expires) || (int) $expires < ($now ?? time())) {
-            return false;
+            return null;
         }
 
-        return hash_equals($this->sign((int) $expires), $signature);
+        return hash_equals($this->sign($expires, $channelCode), $signature) ? $channelCode : null;
     }
 
-    private function sign(int $expires): string
+    private function sign(string $expires, string $channelCode): string
     {
-        return hash_hmac('sha256', 'odiseo_theme_editor_preview|' . $expires, $this->secret);
+        return hash_hmac('sha256', implode('|', ['odiseo_theme_editor_preview', $expires, $channelCode]), $this->secret);
     }
 }

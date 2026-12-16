@@ -1,4 +1,8 @@
 services:
+    odiseo_theme_editor.editor.channel_provider:
+        class: Odiseo\SyliusThemeEditorPlugin\Editor\EditorChannelProvider
+        arguments: ['@sylius.repository.channel']
+
     odiseo_theme_editor.editor.code_layout:
         class: Odiseo\SyliusThemeEditorPlugin\Editor\CodeLayout
         arguments: ['@sylius_twig_hooks.registry.hookables']

@@ -14,12 +14,17 @@ export class PreviewFrame {
         this.wrap = wrap;
         this.onScale = onScale;
         this.device = 'desktop';
+        this.url = null;
         this.scale = 1;
 
         window.addEventListener('message', (event) => {
             if (event.origin === window.location.origin && event.source === frame.contentWindow && event.data) {
                 this.#answered = true;
-                onMessage(event.data);
+                if ('te:refresh-failed' === event.data.type) {
+                    this.load(this.url);
+                } else {
+                    onMessage(event.data);
+                }
             }
         }, { signal });
 
@@ -38,7 +43,14 @@ export class PreviewFrame {
 
     load(url) {
         this.#answered = false;
+        this.url = url;
         this.frame.src = url;
+    }
+
+    /** Swaps the hooks that changed, without loading the page again. */
+    refresh(hooks, url) {
+        this.url = url;
+        this.post({ type: 'te:refresh', hooks, url });
     }
 
     post(message) {
@@ -48,6 +60,8 @@ export class PreviewFrame {
     setDevice(device) {
         this.device = device;
         this.wrap.classList.toggle('is-mobile', 'mobile' === device);
+        // The stage may already be this narrow: no resize would follow.
+        this.fit();
     }
 
     /** Full size when the stage is wide enough, scaled down otherwise. */

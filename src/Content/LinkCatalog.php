@@ -34,18 +34,12 @@ final class LinkCatalog
         private readonly ProductRepositoryInterface $productRepository,
         private readonly TaxonRepositoryInterface $taxonRepository,
         private readonly PageRepositoryInterface $pageRepository,
-        private readonly ShopContext $shopContext,
     ) {
     }
 
     /** @return list<array{value: string, label: string}> */
-    public function search(string $type, string $query): array
+    public function search(string $type, string $query, string $locale): array
     {
-        $locale = $this->shopContext->getLocale();
-        if (null === $locale) {
-            return [];
-        }
-
         $items = match ($type) {
             'product' => $this->productRepository->findByNamePart($query, $locale, self::LIMIT),
             'taxon' => $this->taxonRepository->findByNamePart($query, $locale, self::LIMIT),
@@ -65,12 +59,11 @@ final class LinkCatalog
     }
 
     /** The name of what a reference points to; null when it is not a reference or the resource is gone. */
-    public function label(string $reference): ?string
+    public function label(string $reference, string $locale): ?string
     {
-        $locale = $this->shopContext->getLocale();
         $resource = $this->find($reference);
 
-        return null === $resource || null === $locale ? null : ($this->name($resource, $locale) ?? $resource->getCode());
+        return null === $resource ? null : ($this->name($resource, $locale) ?? $resource->getCode());
     }
 
     public function find(string $reference): ProductInterface|TaxonInterface|PageInterface|null

@@ -7,6 +7,11 @@ services:
         class: Odiseo\SyliusThemeEditorPlugin\Layout\PreviewContext
         arguments: ['@request_stack', '@odiseo_theme_editor.preview.token']
 
+    odiseo_theme_editor.preview.channel_context:
+        class: Odiseo\SyliusThemeEditorPlugin\Preview\PreviewChannelContext
+        arguments: ['@odiseo_theme_editor.layout.preview_context', '@sylius.repository.channel']
+        tags: [{ name: sylius.context.channel, priority: 256 }]
+
     odiseo_theme_editor.preview.hook_renderer:
         class: Odiseo\SyliusThemeEditorPlugin\Preview\EditorHookRenderer
         decorates: sylius_twig_hooks.renderer.hook
@@ -32,7 +37,6 @@ services:
         arguments:
             - '@router'
             - '@odiseo_theme_editor.preview.token'
-            - '@odiseo_theme_editor.content.shop_context'
             - '@odiseo_theme_editor.content.link_catalog'
             - '@sylius.repository.product'
             - '@odiseo_theme_editor.repository.page'

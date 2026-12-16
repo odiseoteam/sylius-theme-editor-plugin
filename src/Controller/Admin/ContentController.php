@@ -6,10 +6,12 @@ namespace Odiseo\SyliusThemeEditorPlugin\Controller\Admin;
 
 use Odiseo\SyliusThemeEditorPlugin\Content\LinkCatalog;
 use Odiseo\SyliusThemeEditorPlugin\Content\MediaLibrary;
+use Odiseo\SyliusThemeEditorPlugin\Editor\EditorChannelProvider;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /** What the link and image fields of the editor ask the server. */
 final class ContentController
@@ -18,17 +20,21 @@ final class ContentController
         private readonly LinkCatalog $linkCatalog,
         private readonly MediaLibrary $mediaLibrary,
         private readonly EditorCsrf $csrf,
+        private readonly EditorChannelProvider $channels,
     ) {
     }
 
     /** With "value", the name of what a reference points to; otherwise the resources of a type that match "q". */
     public function links(Request $request): JsonResponse
     {
+        $locale = $this->channels->get($request->query->get('channel'))?->getDefaultLocale()?->getCode()
+            ?? throw new NotFoundHttpException('There is no such channel to edit.');
+
         if ($request->query->has('value')) {
-            return new JsonResponse(['label' => $this->linkCatalog->label($request->query->getString('value'))]);
+            return new JsonResponse(['label' => $this->linkCatalog->label($request->query->getString('value'), $locale)]);
         }
 
-        return new JsonResponse(['items' => $this->linkCatalog->search($request->query->getString('type'), trim($request->query->getString('q')))]);
+        return new JsonResponse(['items' => $this->linkCatalog->search($request->query->getString('type'), trim($request->query->getString('q')), $locale)]);
     }
 
     public function media(): JsonResponse

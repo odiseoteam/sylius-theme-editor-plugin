@@ -1,8 +1,4 @@
 services:
-    odiseo_theme_editor.content.shop_context:
-        class: Odiseo\SyliusThemeEditorPlugin\Content\ShopContext
-        arguments: ['@sylius.repository.channel']
-
     odiseo_theme_editor.content.rich_text_sanitizer:
         class: Odiseo\SyliusThemeEditorPlugin\Content\RichTextSanitizer
 
@@ -12,7 +8,6 @@ services:
             - '@sylius.repository.product'
             - '@sylius.repository.taxon'
             - '@odiseo_theme_editor.repository.page'
-            - '@odiseo_theme_editor.content.shop_context'
 
     odiseo_theme_editor.content.link_resolver:
         class: Odiseo\SyliusThemeEditorPlugin\Content\LinkResolver

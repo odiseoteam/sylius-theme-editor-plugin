@@ -19,6 +19,7 @@ export default class extends Controller {
         this.overlay = new Overlay((key) => this.#rectOf(key));
         this.#readMarkers();
         this.#listen();
+        this.#watch();
         document.documentElement.classList.add('te-inspecting');
         this.#send({ type: 'te:ready' });
     }
@@ -54,20 +55,20 @@ export default class extends Controller {
         }
     }
 
-    async #refresh(hooks) {
+    async #refresh(hooks, url) {
         const current = ++this.refreshes;
         try {
-            if (await refreshPage(window.location.href, hooks, this.hooks, () => current === this.refreshes)) {
+            if (await refreshPage(url, hooks, this.hooks, () => current === this.refreshes)) {
                 this.#readMarkers();
                 this.#send({ type: 'te:refreshed' });
             }
         } catch (error) {
             console.error(error);
-            window.location.reload();
+            this.#send({ type: 'te:refresh-failed' });
         }
     }
 
-    #receive({ type, key, on, scroll, hooks, ...rest }) {
+    #receive({ type, key, on, scroll, hooks, url, ...rest }) {
         switch (type) {
             case 'te:meta':
                 this.overlay.update(rest);
@@ -84,9 +85,27 @@ export default class extends Controller {
                 document.documentElement.classList.toggle('te-inspecting', on);
                 break;
             case 'te:refresh':
-                this.#refresh(hooks);
+                this.#refresh(hooks, url);
                 break;
         }
+    }
+
+    /** A live component that renders again brings its own markers. */
+    #watch() {
+        let frame = null;
+        const observer = new MutationObserver((mutations) => {
+            if (null === frame && mutations.some(({ target }) => !this.overlay.element.contains(target))) {
+                frame = requestAnimationFrame(() => {
+                    frame = null;
+                    this.#readMarkers();
+                });
+            }
+        });
+        observer.observe(document.body, { childList: true, subtree: true });
+        this.lifetime.signal.addEventListener('abort', () => {
+            observer.disconnect();
+            cancelAnimationFrame(frame);
+        });
     }
 
     #listen() {

@@ -17,6 +17,12 @@ export class ConflictError extends RequestError {
 /** The administrator was signed out: the request ended in the login page. */
 export class SessionExpiredError extends Error {}
 
+const withQuery = (url, parameters) => {
+    const query = new URLSearchParams(Object.entries(parameters).filter(([, value]) => null !== value && undefined !== value)).toString();
+
+    return '' === query ? url : `${url}${url.includes('?') ? '&' : '?'}${query}`;
+};
+
 /** The requests of the editor. The addresses and the token come in its configuration. */
 export class Api {
     constructor(config) {
@@ -28,8 +34,9 @@ export class Api {
         return this.#get(this.config.state, { resource });
     }
 
-    saveDraft(body) {
-        return this.#write('PUT', this.config.draft, body);
+    /** @param resource what the page is previewed with: the answer brings its address, signed again */
+    saveDraft(body, resource = null) {
+        return this.#write('PUT', withQuery(this.config.draft, { resource }), body);
     }
 
     publish() {
@@ -62,9 +69,7 @@ export class Api {
     }
 
     #get(url, parameters = {}) {
-        const query = new URLSearchParams(Object.entries(parameters).filter(([, value]) => null !== value && undefined !== value)).toString();
-
-        return this.#request('' === query ? url : `${url}${url.includes('?') ? '&' : '?'}${query}`, { method: 'GET' });
+        return this.#request(withQuery(url, parameters), { method: 'GET' });
     }
 
     async #write(method, url, body) {

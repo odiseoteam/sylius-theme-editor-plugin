@@ -44,4 +44,38 @@ describe('preview frame', () => {
 
         expect(onSilence).not.toHaveBeenCalled();
     });
+
+    it('switching to mobile applies even when the stage is narrower than a phone', () => {
+        Object.defineProperty(wrap, 'clientWidth', { value: 300 });
+        Object.defineProperty(wrap, 'clientHeight', { value: 600 });
+        const preview = create();
+        preview.fit();
+        expect(frame.style.transform).toBe('scale(0.25)');
+
+        preview.setDevice('mobile');
+
+        expect(frame.style.transform).toBe('');
+        expect(frame.style.width).toBe('300px');
+    });
+
+    it('a refresh uses the latest preview address', () => {
+        const preview = create();
+        preview.load('about:blank#old');
+        const post = vi.spyOn(preview, 'post');
+
+        preview.refresh(['page'], 'about:blank#new');
+
+        expect(post).toHaveBeenCalledWith({ type: 'te:refresh', hooks: ['page'], url: 'about:blank#new' });
+    });
+
+    it('a refresh that fails reloads the frame with the latest address, not its own', () => {
+        const preview = create();
+        preview.load('about:blank#old');
+        preview.refresh(['page'], 'about:blank#new');
+        expect(frame.src).toBe('about:blank#old');
+
+        window.dispatchEvent(new MessageEvent('message', { origin: window.location.origin, source: frame.contentWindow, data: { type: 'te:refresh-failed' } }));
+
+        expect(frame.src).toBe('about:blank#new');
+    });
 });

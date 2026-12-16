@@ -27,6 +27,9 @@ html:has(.te-body), .te-body { overflow: hidden; }
 .te-sidebar { margin: 8px 0 8px 8px; border: 1px solid var(--te-line); border-radius: 12px; }
 .te-inspector { margin: 8px 8px 8px 0; border: 1px solid var(--te-line); border-radius: 12px; }
 .te-inspector[hidden] { display: none; }
+.te-channel { display: flex; align-items: center; gap: 12px; padding: 10px 16px; border-bottom: 1px solid var(--te-line); }
+.te-channel span { color: var(--te-muted); }
+.te-channel select { flex: 1; min-width: 0; }
 .te-panel-title { position: sticky; top: 0; z-index: 2; margin: 0; padding: 14px 16px 10px; font-size: 14px; font-weight: 600; background: var(--te-surface); }
 .te-group { padding: 6px 8px 10px; border-top: 1px solid var(--te-line); }
 .te-group:first-of-type { border-top: 0; }

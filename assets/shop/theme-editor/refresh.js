@@ -28,6 +28,9 @@ export async function refreshPage(url, hookNames, hooks, isCurrent) {
         current.insertNode(document.importNode(next.cloneContents(), true));
     }
 
+    // The page's own requests take the token from its address: keep it the latest.
+    window.history.replaceState(window.history.state, '', url);
+
     const style = document.getElementById(STYLE_ID);
     const freshStyle = fresh.getElementById(STYLE_ID);
     if (style && freshStyle) {
