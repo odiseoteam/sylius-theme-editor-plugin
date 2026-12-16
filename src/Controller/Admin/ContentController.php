@@ -31,7 +31,7 @@ final class ContentController
     /** With "value", the name of what a reference points to; otherwise the resources of a type that match "q". */
     public function links(Request $request): JsonResponse
     {
-        $locale = $this->channels->get($request->query->get('channel'))?->getDefaultLocale()?->getCode()
+        $locale = $this->channels->get($request->query->getString('channel'))?->getDefaultLocale()?->getCode()
             ?? throw new NotFoundHttpException('There is no such channel to edit.');
 
         if ($request->query->has('value')) {

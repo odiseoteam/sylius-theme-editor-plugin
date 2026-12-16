@@ -182,7 +182,7 @@ final class EditorController
 
     private function channel(Request $request): ChannelInterface
     {
-        return $this->channels->get($request->query->get('channel')) ?? throw new NotFoundHttpException('There is no such channel to edit.');
+        return $this->channels->get($request->query->getString('channel')) ?? throw new NotFoundHttpException('There is no such channel to edit.');
     }
 
     private function catalog(ChannelInterface $channel): SectionCatalog

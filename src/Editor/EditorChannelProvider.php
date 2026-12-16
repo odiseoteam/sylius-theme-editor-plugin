@@ -15,17 +15,17 @@ final class EditorChannelProvider
     {
     }
 
-    /** @return list<ChannelInterface> the enabled ones */
+    /** @return array<ChannelInterface> the enabled ones */
     public function all(): array
     {
         return $this->channelRepository->findBy(['enabled' => true], ['id' => 'ASC']);
     }
 
     /** The first one without a code. Never another one than asked: a draft would end up in the wrong shop. */
-    public function get(?string $code): ?ChannelInterface
+    public function get(string $code): ?ChannelInterface
     {
         foreach ($this->all() as $channel) {
-            if (null === $code || $code === $channel->getCode()) {
+            if ('' === $code || $code === $channel->getCode()) {
                 return $channel;
             }
         }

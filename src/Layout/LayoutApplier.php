@@ -108,31 +108,30 @@ final class LayoutApplier
         return $result;
     }
 
+    /**
+     * The same hookable with other settings. Its own array has the constructor arguments of the
+     * installed Twig Hooks version: 0.9 has no conditions.
+     */
     private function override(AbstractHookable $hookable, SectionOverride $override): AbstractHookable
     {
         $configuration = array_replace($hookable->configuration, $override->settings);
 
-        return match (true) {
-            $hookable instanceof HookableTemplate => new HookableTemplate(
-                $hookable->hookName,
-                $hookable->name,
-                $hookable->template,
-                $hookable->context,
-                $configuration,
-                $hookable->priority(),
-                $hookable->condition,
-            ),
-            $hookable instanceof HookableComponent => new HookableComponent(
-                $hookable->hookName,
-                $hookable->name,
-                $hookable->component,
-                array_replace($hookable->props, $override->props),
-                $hookable->context,
-                $configuration,
-                $hookable->priority(),
-                $hookable->condition,
-            ),
-            default => $hookable,
-        };
+        if ($hookable instanceof HookableTemplate) {
+            /** @var array{hookName: string, name: string, template: string, context: array<string, mixed>, configuration: array<string, mixed>, priority: int} $arguments */
+            $arguments = array_replace($hookable->toArray(), ['configuration' => $configuration]);
+
+            return new HookableTemplate(...$arguments);
+        }
+        if ($hookable instanceof HookableComponent) {
+            /** @var array{hookName: string, name: string, component: string, props: array<string, mixed>, context: array<string, mixed>, configuration: array<string, mixed>, priority: int} $arguments */
+            $arguments = array_replace($hookable->toArray(), [
+                'configuration' => $configuration,
+                'props' => array_replace($hookable->props, $override->props),
+            ]);
+
+            return new HookableComponent(...$arguments);
+        }
+
+        return $hookable;
     }
 }

@@ -18,10 +18,6 @@ final class CodeLayout
     /** @return array<AbstractHookable> in render order */
     public function hookables(string $hook): array
     {
-        if (!in_array($hook, $this->registry->getHookNames(), true)) {
-            return [];
-        }
-
         return $this->registry instanceof LayoutAwareHookablesRegistry
             ? $this->registry->getCodeEnabledFor($hook)
             : $this->registry->getEnabledFor($hook);

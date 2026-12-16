@@ -1,5 +1,6 @@
 imports:
     - { resource: "@OdiseoSyliusThemeEditorPlugin/config/config.yaml" }
+    - { resource: "doctrine_test.php" }
 
 framework:
     router:

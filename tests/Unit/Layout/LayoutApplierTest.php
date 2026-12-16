@@ -58,6 +58,24 @@ final class LayoutApplierTest extends TestCase
         self::assertSame(200, $deals->priority());
     }
 
+    public function testWhatTheMerchantDidNotChangeStaysAsInCode(): void
+    {
+        // Twig Hooks 0.9 has no conditions.
+        $condition = property_exists(AbstractHookable::class, 'condition') ? ['condition' => 'context.product.enabled'] : [];
+        $code = [
+            new HookableTemplate(self::HOOK, 'banner', 'banner.html.twig', ['a' => 1], [], 300, ...$condition),
+            new HookableComponent(self::HOOK, 'latest_deals', 'sylius_shop:product:list', ['limit' => 8], ['a' => 1], [], 200, ...$condition),
+        ];
+
+        $result = $this->apply(new ZoneLayout(sections: [
+            'banner' => new SectionOverride('banner', settings: ['title' => 'New']),
+            'latest_deals' => new SectionOverride('latest_deals', settings: ['title' => 'New']),
+        ]), $code);
+
+        self::assertSame(array_replace($code[0]->toArray(), ['configuration' => ['title' => 'New']]), $result[0]->toArray());
+        self::assertSame(array_replace($code[1]->toArray(), ['configuration' => ['title' => 'New']]), $result[1]->toArray());
+    }
+
     public function testAnUnknownSectionTypeIsSkipped(): void
     {
         // The plugin that declared it was uninstalled.
