@@ -1,0 +1,4 @@
+services:
+    odiseo_theme_editor.scope.resolver:
+        class: Odiseo\SyliusThemeEditorPlugin\Scope\ChannelLayoutScopeResolver
+        arguments: ['@sylius.context.channel']

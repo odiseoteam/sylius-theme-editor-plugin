@@ -4,3 +4,9 @@ imports:
 framework:
     router:
         default_uri: '%env(DEFAULT_URI)%'
+
+when@test:
+    framework:
+        cache:
+            # Tests are rolled back in the database, so nothing may outlive them elsewhere.
+            app: cache.adapter.array

@@ -1,0 +1,36 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Odiseo\SyliusThemeEditorPlugin\Layout;
+
+use Odiseo\SyliusThemeEditorPlugin\Scope\LayoutScope;
+
+/**
+ * Keeps a document per zone: a hook of the shop, or the theme settings. A document holds only what
+ * differs from the code; an empty one, or none, means "as configured in code".
+ *
+ * @phpstan-type Document array<string, mixed>
+ */
+interface LayoutStorageInterface
+{
+    /** @return array<string, Document> what the shop shows, by zone */
+    public function live(LayoutScope $scope): array;
+
+    /** @return array<string, Document> what is being edited: the draft of each zone, or its live document */
+    public function working(LayoutScope $scope): array;
+
+    public function hasDraft(LayoutScope $scope): bool;
+
+    /**
+     * @param array<string, Document> $documents by zone
+     * @param array<string, string> $baseRevisions the revision each document was edited from; none for a zone nobody had changed
+     *
+     * @throws LayoutConflictException when a zone changed meanwhile; none of them is saved
+     */
+    public function saveDraft(LayoutScope $scope, array $documents, array $baseRevisions): void;
+
+    public function publish(LayoutScope $scope): void;
+
+    public function discard(LayoutScope $scope): void;
+}
