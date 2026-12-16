@@ -46,6 +46,39 @@ final class MediaTest extends ThemeEditorTestCase
         self::assertResponseStatusCodeSame(400);
     }
 
+    public function testTooLargeAnswers413(): void
+    {
+        $path = $this->temporaryFile('png', self::png());
+        $file = fopen($path, 'a');
+        self::assertIsResource($file);
+        ftruncate($file, 6 * 1024 * 1024);
+        fclose($file);
+
+        $this->upload($path, 'photo.png');
+
+        self::assertResponseStatusCodeSame(413);
+    }
+
+    public function testARequestPhpDiscardedForItsSizeAnswers413(): void
+    {
+        $csrf = $this->editorConfig()['csrf'];
+        self::assertIsString($csrf);
+
+        // Over post_max_size PHP runs the request without its files.
+        $this->client->request('POST', '/admin/theme-editor/_media', server: ['HTTP_X_CSRF_TOKEN' => $csrf, 'CONTENT_LENGTH' => (string) (64 * 1024 * 1024)]);
+
+        self::assertResponseStatusCodeSame(413);
+    }
+
+    public function testTheEditorKnowsTheLimit(): void
+    {
+        $limit = $this->editorConfig()['mediaMaxSize'];
+
+        self::assertIsInt($limit);
+        self::assertGreaterThan(0, $limit);
+        self::assertLessThanOrEqual(5 * 1024 * 1024, $limit);
+    }
+
     private function upload(string $path, string $name): void
     {
         $csrf = $this->editorConfig()['csrf'];

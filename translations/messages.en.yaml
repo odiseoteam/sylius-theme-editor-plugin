@@ -82,7 +82,7 @@ odiseo_theme_editor:
         image_library: "Images"
         image_upload: "Upload image"
         image_uploading: "Uploading…"
-        image_upload_failed: "The image could not be uploaded. JPG, PNG, WebP, GIF or AVIF, up to 5 MB."
+        image_upload_failed: "The image could not be uploaded. Try again."
         image_empty: "No images yet. Upload the first one."
         image_search: "Search images"
         image_url: "Or paste the URL of an image"
@@ -110,6 +110,9 @@ odiseo_theme_editor:
         conflict_theirs: "Load their version"
         conflict_mine: "Keep mine"
         channel: "Channel"
+        image_invalid: "This file is not an accepted image. Use JPG, PNG, WebP, GIF or AVIF."
+        image_too_large: "The image is too large. The limit is {limit}."
+        image_server_limit: "The web server rejected the image: its own size limit is lower than {limit}."
     group:
         header: "Header"
         template: "Template"

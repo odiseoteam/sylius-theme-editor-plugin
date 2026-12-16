@@ -34,6 +34,7 @@ services:
             - '@odiseo_theme_editor.editor.draft_normalizer'
             - '@odiseo_theme_editor.layout.storage'
             - '@odiseo_theme_editor.preview.url_generator'
+            - '@odiseo_theme_editor.content.media_library'
             - '@translator'
 
     odiseo_theme_editor.controller.section_preview:

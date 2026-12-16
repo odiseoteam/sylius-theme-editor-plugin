@@ -4,13 +4,17 @@ declare(strict_types=1);
 
 namespace Odiseo\SyliusThemeEditorPlugin\Controller\Admin;
 
+use Odiseo\SyliusThemeEditorPlugin\Content\FileTooLargeException;
+use Odiseo\SyliusThemeEditorPlugin\Content\InvalidImageException;
 use Odiseo\SyliusThemeEditorPlugin\Content\LinkCatalog;
 use Odiseo\SyliusThemeEditorPlugin\Content\MediaLibrary;
 use Odiseo\SyliusThemeEditorPlugin\Editor\EditorChannelProvider;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /** What the link and image fields of the editor ask the server. */
@@ -48,12 +52,19 @@ final class ContentController
 
         $file = $request->files->get('file');
         if (!$file instanceof UploadedFile) {
+            // PHP runs a request over its post_max_size without its files.
+            if ($request->server->getInt('CONTENT_LENGTH') > $this->mediaLibrary->maxSize()) {
+                throw new HttpException(Response::HTTP_REQUEST_ENTITY_TOO_LARGE, 'The file is too large.');
+            }
+
             throw new BadRequestHttpException('An image is expected in "file".');
         }
 
         try {
             return new JsonResponse($this->mediaLibrary->store($file));
-        } catch (\InvalidArgumentException $exception) {
+        } catch (FileTooLargeException $exception) {
+            throw new HttpException(Response::HTTP_REQUEST_ENTITY_TOO_LARGE, $exception->getMessage(), $exception);
+        } catch (InvalidImageException $exception) {
             throw new BadRequestHttpException($exception->getMessage(), $exception);
         }
     }

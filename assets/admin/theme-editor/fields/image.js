@@ -1,8 +1,27 @@
 import { openDialog } from '../dialog.js';
+import { SessionExpiredError } from '../api.js';
 import { h } from '../dom.js';
 
 const URL_PATTERN = /^(https?:\/\/|\/)/i;
 const ACCEPT = 'image/jpeg,image/png,image/webp,image/gif,image/avif';
+
+const MB = 1024 * 1024;
+const readable = (bytes) => (bytes >= MB ? `${Math.round((bytes / MB) * 10) / 10} MB` : `${Math.round(bytes / 1024)} KB`);
+
+/** What to tell the merchant about a file of that size: before sending it (no error), or after it failed. */
+export function uploadProblem({ t, config }, error, size) {
+    const limit = config.mediaMaxSize;
+    const tell = (key) => t(key).replace('{limit}', readable(limit));
+    if (size > limit) {
+        return tell('image_too_large');
+    }
+    if (!error) {
+        return null;
+    }
+
+    // Too large for the server but under the limit: something before PHP has a lower one.
+    return tell({ 400: 'image_invalid', 413: 'image_server_limit' }[error.status] ?? 'image_upload_failed');
+}
 
 export function image(context) {
     const { editor } = context;
@@ -62,6 +81,13 @@ function openLibrary(editor, current, onPick) {
         if (!chosen) {
             return;
         }
+        const tooLarge = uploadProblem(editor, null, chosen.size);
+        if (tooLarge) {
+            message.textContent = tooLarge;
+            file.value = '';
+
+            return;
+        }
         message.textContent = t('image_uploading');
         try {
             const item = await api.upload(chosen);
@@ -69,8 +95,12 @@ function openLibrary(editor, current, onPick) {
             selected = item.url;
             paint();
         } catch (error) {
-            console.error(error);
-            message.textContent = t('image_upload_failed');
+            if (error instanceof SessionExpiredError) {
+                editor.report(error);
+            } else {
+                console.error(error);
+            }
+            message.textContent = uploadProblem(editor, error, chosen.size);
         }
         file.value = '';
     };

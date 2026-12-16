@@ -10,7 +10,7 @@ use Symfony\Component\String\Slugger\SluggerInterface;
 /** Images uploaded from the editor, kept in a public directory. */
 final class MediaLibrary
 {
-    public const MAX_SIZE = 5 * 1024 * 1024;
+    private const MAX_SIZE = 5 * 1024 * 1024;
 
     private const EXTENSIONS = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp', 'image/gif' => 'gif', 'image/avif' => 'avif'];
 
@@ -19,6 +19,12 @@ final class MediaLibrary
         private readonly string $publicPath,
         private readonly SluggerInterface $slugger,
     ) {
+    }
+
+    /** In bytes: the limit of the editor, or the one of PHP when it is lower. */
+    public function maxSize(): int
+    {
+        return (int) min(self::MAX_SIZE, UploadedFile::getMaxFilesize());
     }
 
     /** @return list<array{url: string, name: string, size: int}> newest first */
@@ -39,13 +45,19 @@ final class MediaLibrary
     /**
      * @return array{url: string, name: string, size: int}
      *
-     * @throws \InvalidArgumentException when the file is not an accepted image
+     * @throws FileTooLargeException
+     * @throws InvalidImageException
      */
     public function store(UploadedFile $file): array
     {
-        $extension = self::EXTENSIONS[(string) $file->getMimeType()] ?? null;
-        if (!$file->isValid() || null === $extension || $file->getSize() > self::MAX_SIZE || false === @getimagesize($file->getPathname())) {
-            throw new \InvalidArgumentException('The file is not an accepted image.');
+        // First what PHP says of the upload: a file it rejected is not there to be read.
+        if (in_array($file->getError(), [\UPLOAD_ERR_INI_SIZE, \UPLOAD_ERR_FORM_SIZE], true) || ($file->isValid() && $file->getSize() > $this->maxSize())) {
+            throw new FileTooLargeException('The file is too large.');
+        }
+
+        $extension = $file->isValid() ? self::EXTENSIONS[(string) $file->getMimeType()] ?? null : null;
+        if (null === $extension || false === @getimagesize($file->getPathname())) {
+            throw new InvalidImageException('The file is not an accepted image.');
         }
 
         $base = strtolower($this->slugger->slug(pathinfo($file->getClientOriginalName(), \PATHINFO_FILENAME))->slice(0, 60)->toString());

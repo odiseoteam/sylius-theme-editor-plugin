@@ -6,6 +6,7 @@ namespace Odiseo\SyliusThemeEditorPlugin\Controller\Admin;
 
 use Odiseo\SyliusThemeEditorPlugin\Catalog\SectionCatalog;
 use Odiseo\SyliusThemeEditorPlugin\Catalog\SectionCatalogProviderInterface;
+use Odiseo\SyliusThemeEditorPlugin\Content\MediaLibrary;
 use Odiseo\SyliusThemeEditorPlugin\Editor\DraftNormalizer;
 use Odiseo\SyliusThemeEditorPlugin\Editor\EditorChannelProvider;
 use Odiseo\SyliusThemeEditorPlugin\Editor\EditorStateBuilder;
@@ -58,6 +59,7 @@ final class EditorController
         private readonly DraftNormalizer $draftNormalizer,
         private readonly LayoutStorageInterface $storage,
         private readonly PreviewUrlGenerator $previewUrlGenerator,
+        private readonly MediaLibrary $mediaLibrary,
         private readonly TranslatorInterface&TranslatorBagInterface $translator,
     ) {
     }
@@ -82,6 +84,7 @@ final class EditorController
             'pages' => [],
             'channel' => $channel->getCode(),
             'channels' => [],
+            'mediaMaxSize' => $this->mediaLibrary->maxSize(),
             'translations' => $this->uiTranslations(),
             'login' => $this->urlGenerator->generate('sylius_admin_login'),
         ];

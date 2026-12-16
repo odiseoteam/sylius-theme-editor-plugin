@@ -82,7 +82,7 @@ odiseo_theme_editor:
         image_library: "Imágenes"
         image_upload: "Subir imagen"
         image_uploading: "Subiendo…"
-        image_upload_failed: "No se pudo subir la imagen. JPG, PNG, WebP, GIF o AVIF, hasta 5 MB."
+        image_upload_failed: "No se pudo subir la imagen. Probá de nuevo."
         image_empty: "Todavía no hay imágenes. Subí la primera."
         image_search: "Buscar imágenes"
         image_url: "O pegá la URL de una imagen"
@@ -110,6 +110,9 @@ odiseo_theme_editor:
         conflict_theirs: "Cargar la suya"
         conflict_mine: "Quedarme con la mía"
         channel: "Canal"
+        image_invalid: "Este archivo no es una imagen aceptada. Usá JPG, PNG, WebP, GIF o AVIF."
+        image_too_large: "La imagen es demasiado grande. El límite es {limit}."
+        image_server_limit: "El servidor web rechazó la imagen: su límite de tamaño es menor que {limit}."
     group:
         header: "Encabezado"
         template: "Plantilla"
