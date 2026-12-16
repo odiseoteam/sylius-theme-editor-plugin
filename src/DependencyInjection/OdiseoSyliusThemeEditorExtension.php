@@ -31,11 +31,6 @@ final class OdiseoSyliusThemeEditorExtension extends Extension implements Prepen
     public function prepend(ContainerBuilder $container): void
     {
         $this->prependDoctrineMigrations($container);
-
-        // POC: the editor scripts are inlined with source(); the plugin would build them with Encore.
-        $container->prependExtensionConfig('twig', [
-            'paths' => [\dirname(__DIR__, 2) . '/assets' => 'OdiseoSyliusThemeEditorAssets'],
-        ]);
     }
 
     protected function getMigrationsNamespace(): string

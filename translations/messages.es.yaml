@@ -101,6 +101,9 @@ odiseo_theme_editor:
         shortcut_duplicate: "Duplicar"
         shortcut_copy: "Copiar"
         shortcut_paste: "Pegar"
+        session_expired: "Tu sesión terminó. Tus cambios siguen acá."
+        session_login: "Volver a ingresar"
+        assets_missing: "El editor no cargó. Revisá que los assets del admin del plugin estén compilados."
     group:
         header: "Encabezado"
         template: "Plantilla"

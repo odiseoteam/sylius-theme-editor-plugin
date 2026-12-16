@@ -1,0 +1,15 @@
+{
+    "name": "sylius-theme-editor-plugin-development",
+    "description": "Test tooling for the plugin's own JavaScript. Not the packages a store installs: those are assets/admin/package.json and assets/shop/package.json.",
+    "private": true,
+    "license": "MIT",
+    "type": "module",
+    "scripts": {
+        "test": "vitest run"
+    },
+    "devDependencies": {
+        "@hotwired/stimulus": "^3.2.2",
+        "jsdom": "^26.1.0",
+        "vitest": "^3.2.4"
+    }
+}

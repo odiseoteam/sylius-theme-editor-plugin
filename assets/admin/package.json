@@ -1,0 +1,30 @@
+{
+    "name": "@odiseoteam/sylius-theme-editor-plugin-admin",
+    "description": "Admin side of the Sylius theme editor: the editor screen.",
+    "license": "MIT",
+    "version": "0.1.0",
+    "type": "module",
+    "symfony": {
+        "controllers": {
+            "theme-editor": {
+                "main": "controllers/theme_editor_controller.js",
+                "name": "theme-editor",
+                "webpackMode": "lazy",
+                "fetch": "lazy",
+                "enabled": true,
+                "autoimport": {
+                    "@odiseoteam/sylius-theme-editor-plugin-admin/styles/theme-editor.css": true
+                }
+            }
+        }
+    },
+    "peerDependencies": {
+        "@hotwired/stimulus": "^3.0.0"
+    },
+    "files": [
+        "./package.json",
+        "./controllers",
+        "./styles",
+        "./theme-editor"
+    ]
+}

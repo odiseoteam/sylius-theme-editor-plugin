@@ -1,0 +1,8 @@
+{
+    "dependencies": {
+        "@odiseoteam/sylius-theme-editor-plugin-admin": "file:../../../assets/admin"
+    },
+    "devDependencies": {
+        "@symfony/stimulus-bridge": "^4.0.2"
+    }
+}

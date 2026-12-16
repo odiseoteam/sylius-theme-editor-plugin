@@ -65,6 +65,7 @@ final class EditorController
         $this->page($page);
 
         $config = ['csrf' => $this->csrf->token(), 'page' => $page, 'pages' => [], 'translations' => $this->uiTranslations()];
+        $config['login'] = $this->urlGenerator->generate('sylius_admin_login');
         foreach (['links', 'media'] as $action) {
             $config[$action] = $this->urlGenerator->generate('odiseo_theme_editor_admin_' . $action);
         }
@@ -93,7 +94,7 @@ final class EditorController
         $preview = $this->previewUrlGenerator->generate($definition, '' === $resource ? null : $resource)
             ?? throw new NotFoundHttpException('There is nothing to preview for this page.');
 
-        return new JsonResponse(['page' => ['code' => $page, 'label' => $this->translator->trans($definition['label']), 'resource' => $definition['resource']]] + $preview + $this->stateBuilder->build($page));
+        return new JsonResponse(['csrf' => $this->csrf->token(), 'page' => ['code' => $page, 'label' => $this->translator->trans($definition['label']), 'resource' => $definition['resource']]] + $preview + $this->stateBuilder->build($page));
     }
 
     public function saveDraft(Request $request, string $page): JsonResponse

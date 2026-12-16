@@ -1,0 +1,36 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { Api, RequestError, SessionExpiredError } from '../../assets/admin/theme-editor/api.js';
+
+const json = (body, status = 200) => ({ ok: status < 400, status, redirected: false, headers: new Headers({ 'Content-Type': 'application/json' }), json: async () => body });
+const config = { csrf: 'old', state: '/state', draft: '/draft', publish: '/publish', discard: '/discard', links: '/links', media: '/media' };
+
+describe('api', () => {
+    afterEach(() => vi.unstubAllGlobals());
+
+    it('a redirect to the login page is a SessionExpiredError', async () => {
+        // A PUT keeps its method through the redirect, and the login page refuses it.
+        vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false, status: 405, redirected: true, headers: new Headers({ 'Content-Type': 'text/html' }) }));
+
+        await expect(new Api(config).saveDraft({})).rejects.toBeInstanceOf(SessionExpiredError);
+    });
+
+    it('an error keeps its status', async () => {
+        vi.stubGlobal('fetch', vi.fn().mockResolvedValue(json({}, 500)));
+
+        await expect(new Api(config).publish()).rejects.toMatchObject({ status: 500 });
+        await expect(new Api(config).publish()).rejects.toBeInstanceOf(RequestError);
+    });
+
+    it('a rejected token is renewed once and the request repeated', async () => {
+        // It happens after signing in again in another tab.
+        const fetch = vi.fn()
+            .mockResolvedValueOnce(json({}, 403))
+            .mockResolvedValueOnce(json({ csrf: 'new' }))
+            .mockResolvedValueOnce(json({ hasDraft: true }));
+        vi.stubGlobal('fetch', fetch);
+
+        expect(await new Api(config).saveDraft({ a: 1 })).toEqual({ hasDraft: true });
+        expect(fetch.mock.calls[2][1].headers['X-CSRF-Token']).toBe('new');
+        expect(fetch.mock.calls[2][1].body).toBe('{"a":1}');
+    });
+});

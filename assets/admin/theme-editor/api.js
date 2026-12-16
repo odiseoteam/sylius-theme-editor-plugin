@@ -1,0 +1,88 @@
+export class RequestError extends Error {
+    constructor(status) {
+        super(`The server answered ${status}`);
+        this.status = status;
+    }
+}
+
+/** The administrator was signed out: the request ended in the login page. */
+export class SessionExpiredError extends Error {}
+
+/** The requests of the editor. The addresses and the token come in its configuration. */
+export class Api {
+    constructor(config) {
+        this.config = config;
+        this.csrf = config.csrf;
+    }
+
+    state(resource = null) {
+        return this.#get(this.config.state, { resource });
+    }
+
+    saveDraft(body) {
+        return this.#write('PUT', this.config.draft, body);
+    }
+
+    publish() {
+        return this.#write('POST', this.config.publish);
+    }
+
+    discard() {
+        return this.#write('POST', this.config.discard);
+    }
+
+    /** The resources of a type that match a text. */
+    async links(type, query) {
+        return (await this.#get(this.config.links, { type, q: query })).items;
+    }
+
+    /** The name of what a stored link points to; null when it is gone. */
+    async linkLabel(value) {
+        return (await this.#get(this.config.links, { value })).label;
+    }
+
+    async media() {
+        return (await this.#get(this.config.media)).items;
+    }
+
+    upload(file) {
+        const body = new FormData();
+        body.append('file', file);
+
+        return this.#write('POST', this.config.media, body);
+    }
+
+    #get(url, parameters = {}) {
+        const query = new URLSearchParams(Object.entries(parameters).filter(([, value]) => null !== value && undefined !== value)).toString();
+
+        return this.#request('' === query ? url : `${url}${url.includes('?') ? '&' : '?'}${query}`, { method: 'GET' });
+    }
+
+    async #write(method, url, body) {
+        const isForm = body instanceof FormData;
+        const options = { method, body: undefined === body || isForm ? body : JSON.stringify(body), headers: isForm ? {} : { 'Content-Type': 'application/json' } };
+        try {
+            return await this.#request(url, options);
+        } catch (error) {
+            if (403 !== error.status) {
+                throw error;
+            }
+            // Signing in again, in another tab, changes the token this page was rendered with.
+            this.csrf = (await this.state()).csrf;
+
+            return this.#request(url, options);
+        }
+    }
+
+    async #request(url, { method, body, headers = {} }) {
+        const response = await fetch(url, { method, body, headers: { Accept: 'application/json', 'X-CSRF-Token': this.csrf, ...headers } });
+        if (response.redirected || (response.ok && !response.headers.get('Content-Type')?.includes('json'))) {
+            throw new SessionExpiredError('The session has ended');
+        }
+        if (!response.ok) {
+            throw new RequestError(response.status);
+        }
+
+        return response.json();
+    }
+}

@@ -5,7 +5,11 @@
 {% block body_class %}te-body{% endblock %}
 
 {% block body %}
-    <div class="te" data-theme-editor="{{ editor_config|json_encode|e('html_attr') }}">
+    {# Shown only when the script never runs: the shell below is revealed by it, once its styles are in. #}
+    <style>@keyframes te-missing { to { visibility: visible; } }</style>
+    <p class="container-xl p-5" style="visibility: hidden; animation: te-missing 0s 5s forwards" data-te-missing>{{ 'odiseo_theme_editor.ui.assets_missing'|trans }}</p>
+
+    <div class="te" hidden data-controller="theme-editor" data-theme-editor-config-value="{{ editor_config|json_encode|e('html_attr') }}">
         <header class="te-topbar">
             <div class="te-topbar-side">
                 <a class="te-icon-btn" href="{{ path('sylius_admin_dashboard') }}" title="{{ 'odiseo_theme_editor.ui.exit'|trans }}" aria-label="{{ 'odiseo_theme_editor.ui.exit'|trans }}">{{ ux_icon('tabler:arrow-left') }}</a>
@@ -54,11 +58,4 @@
             <template data-te-icon="{{ name }}">{{ ux_icon(name) }}</template>
         {% endfor %}
     </div>
-
-    <style>{{ source('@OdiseoSyliusThemeEditorAssets/admin/editor.css') }}</style>
-{% endblock %}
-
-{% block javascripts %}
-    {{ parent() }}
-    <script type="module">{{ source('@OdiseoSyliusThemeEditorAssets/admin/editor.js') }}</script>
 {% endblock %}

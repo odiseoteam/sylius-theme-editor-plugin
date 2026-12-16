@@ -48,7 +48,7 @@ abstract class ThemeEditorTestCase extends WebTestCase
         $crawler = $this->client->request('GET', '/admin/theme-editor/' . $page);
         self::assertResponseIsSuccessful();
 
-        return self::decode((string) $crawler->filter('[data-theme-editor]')->attr('data-theme-editor'));
+        return self::decode((string) $crawler->filter('[data-controller="theme-editor"]')->attr('data-theme-editor-config-value'));
     }
 
     /** @return array<string, mixed> */

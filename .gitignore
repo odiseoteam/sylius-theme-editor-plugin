@@ -11,6 +11,7 @@
 /public/bundles/
 /public/media/
 /yarn.lock
+/package-lock.json
 
 /etc/build/*
 !/etc/build/.gitignore
