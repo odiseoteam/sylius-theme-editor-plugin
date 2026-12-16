@@ -67,7 +67,7 @@ final class Configuration implements ConfigurationInterface
                     ->arrayPrototype()
                         ->children()
                             ->scalarNode('label')->isRequired()->end()
-                            ->scalarNode('category')->defaultValue('Otros')->end()
+                            ->scalarNode('category')->defaultValue('Other')->end()
                             ->scalarNode('icon')->defaultValue('tabler:section')->end()
                             ->scalarNode('template')->defaultNull()->end()
                             ->scalarNode('component')->defaultNull()->end()

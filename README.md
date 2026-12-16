@@ -1,49 +1,49 @@
 # Sylius Theme Editor
 
-Prueba de un editor visual para Sylius 2 al estilo del theme editor de Shopify: el merchant reordena, oculta, configura y agrega secciones y bloques en las páginas del shop, cambia los ajustes globales del tema, ve cada cambio en vivo y lo publica. Sin tocar templates ni limpiar cache.
+A visual theme editor for Sylius 2: the merchant reorders, hides, configures and adds sections and blocks on the shop pages, changes the global theme settings, sees every change live and publishes it. No template editing, no cache clearing.
 
 ![Editor](docs/editor-three-columns.jpg)
 
-La versión anterior (dos columnas, sin bloques) quedó en el tag `v0.1-vanilla-editor`.
+The previous version (two columns, no blocks) is kept in the `v0.1-vanilla-editor` tag.
 
-## Qué hace el editor
+## What the editor does
 
-Admin → Diseño de la tienda → Editor visual.
+Admin → Store design → Theme editor.
 
-- **Tres columnas.** Árbol de secciones a la izquierda, la tienda real en el centro y los ajustes del elemento seleccionado a la derecha.
-- **Ocho páginas.** Inicio, ficha de producto, categoría, carrito, página de contenido, inicio de sesión, registro y contacto. Las que muestran un recurso se previsualizan con el producto, la categoría o la página que se elija arriba del árbol.
-- **Grupos.** Encabezado y pie (compartidos por todas las páginas) más la plantilla de la página.
-- **Secciones de Sylius editables hasta tres niveles.** En la ficha de producto, nombre, precio, botón de compra y descripción se ordenan y se ocultan.
-- **Bloques anidados.** Título, texto, botón, imagen, ícono, video, grupo, acordeón, divisor y espaciador. El grupo es un contenedor (dirección, columnas, separación, fondo, borde) y admite bloques adentro, hasta cuatro niveles.
-- **Secciones nuevas.** Hero, texto enriquecido, imagen con texto, sección personalizada (vacía, para armar con bloques), columnas, preguntas frecuentes, lista de productos y espaciador.
-- **Campos de contenido.** Texto enriquecido (negrita, cursiva, subrayado, links, listas, títulos), imagen con biblioteca y subida de archivos, y link con buscador de productos, categorías y páginas. Los links se guardan como referencia y se resuelven en el idioma de quien visita.
-- **Fuentes dinámicas.** En la plantilla de producto, categoría o página, un texto se conecta a un dato del recurso (nombre, descripción, contenido) en lugar de un valor fijo.
-- **Acciones sobre bloques y secciones.** Duplicar, renombrar, copiar, pegar, ocultar y eliminar, desde el menú ⋯ o con atajos. Arrastrar ordena entre hermanos y mete un bloque dentro de otro contenedor.
-- **Preview.** Resaltado al pasar el mouse, selección con etiqueta, barra flotante y click para seleccionar. En escritorio nunca baja de 1200 px: se escala.
-- **Ajustes del tema.** Colores, tipografía, radio de los botones y ancho de página.
-- **Deshacer y rehacer, atajos de teclado, vista celular, selector de páginas.**
-- **Guardar** publica el borrador de todo el tema; **Descartar cambios** lo borra.
+- **Three columns.** Section tree on the left, the real shop in the middle and the settings of the selected element on the right.
+- **Eight pages.** Home, product, category, cart, content page, login, registration and contact. Pages that show a resource are previewed with the product, category or page picked above the tree.
+- **Groups.** Header and footer (shared by every page) plus the page template.
+- **Sylius sections, editable up to three levels deep.** On the product page, the name, price, buy button and description can be reordered and hidden.
+- **Nested blocks.** Heading, text, button, image, icon, video, group, accordion, divider and spacer. A group is a container (direction, columns, gap, background, border) that holds other blocks, up to four levels deep.
+- **New sections.** Hero, rich text, image with text, custom section (empty, to be built with blocks), columns, FAQ, product list and spacer.
+- **Content fields.** Rich text (bold, italic, underline, links, lists, headings), image with a library and file upload, and link with a search over products, categories and pages. Links are stored as references and resolved in the visitor's locale.
+- **Dynamic sources.** In the product, category or page template, a text can be connected to a piece of data of the resource (name, description, content) instead of a fixed value.
+- **Actions on blocks and sections.** Duplicate, rename, copy, paste, hide and remove, from the ⋯ menu or with shortcuts. Dragging reorders siblings and moves a block into another container.
+- **Preview.** Hover highlight, labelled selection, floating toolbar and click to select. On desktop it never goes below 1200 px: it is scaled down instead.
+- **Theme settings.** Colors, typography, button radius and page width.
+- **Undo and redo, keyboard shortcuts, mobile view, page picker.**
+- **Save** publishes the draft of the whole theme; **Discard changes** deletes it.
 
-## Páginas de contenido
+## Content pages
 
-Admin → Diseño de la tienda → Páginas. Cada página tiene código, título, slug y cuerpo por idioma, y se publica en `/{locale}/pages/{slug}`. Como en Shopify, el texto se escribe en el admin y el diseño (secciones alrededor del título y el cuerpo) se arma en el editor, con una plantilla compartida por todas las páginas.
+Admin → Store design → Pages. Each page has a code, and a title, slug and body per locale, and is published at `/{locale}/pages/{slug}`. The text is written in the admin and the layout (the sections around the title and the body) is built in the editor, with one template shared by all the pages.
 
-## Cómo funciona
+## How it works
 
-- `LayoutAwareHookablesRegistry` reemplaza al `HookablesRegistry` de Twig Hooks y aplica el layout guardado a cada hook `sylius_shop.*`.
-- `DbalLayoutProvider` lee todo en **una** consulta por request. Los ajustes del tema son una fila más (hook `@theme`).
-- `LayoutApplier` cambia prioridad, oculta, mezcla `configuration` y `props`, y crea las secciones agregadas con su árbol de bloques (`Block`).
-- Los bloques reciben sus ajustes con `odiseo_theme_editor_block_settings()`, que completa los campos conectados a una fuente dinámica (`SourceResolver`). Los links pasan por `odiseo_theme_editor_link()` y el texto enriquecido por `RichTextSanitizer`, que solo deja unas pocas etiquetas.
-- `EditorHookRenderer` agrega el CSS del tema al shop. En preview marca hooks y secciones con **comentarios HTML** (`<!--te-node:…-->`), así el DOM no cambia y la página se ve igual que publicada.
-- `assets/preview/bridge.js` dibuja los overlays sobre esos rangos y, tras cada guardado, vuelve a pedir la misma página y reemplaza solo los hooks que cambiaron.
-- El preview exige un token firmado con vencimiento. Los endpoints del admin validan CSRF y el borrador se normaliza del lado servidor (`DraftNormalizer`, `FieldCleaner`).
-- Todo es configuración (`config/config.yaml`): páginas, grupos, fuentes dinámicas, tipos de sección y de bloque (con `blocks: ['*']` un contenedor acepta cualquier bloque), campos, etiquetas de las secciones de Sylius y ajustes del tema.
-- Las imágenes subidas quedan en `public/media/theme-editor`.
-- Los textos salen de `translations/messages.{en,es}.yaml`. El editor usa el idioma del usuario del admin; las etiquetas de la configuración son claves de traducción (un texto sin traducción se muestra tal cual).
+- `LayoutAwareHookablesRegistry` replaces the `HookablesRegistry` of Twig Hooks and applies the stored layout to every `sylius_shop.*` hook.
+- `DbalLayoutProvider` reads everything in **one** query per request. The theme settings are one more row (hook `@theme`).
+- `LayoutApplier` changes the priority, hides, merges `configuration` and `props`, and creates the added sections with their block tree (`Block`).
+- Blocks get their settings through `odiseo_theme_editor_block_settings()`, which fills in the fields connected to a dynamic source (`SourceResolver`). Links go through `odiseo_theme_editor_link()` and rich text through `RichTextSanitizer`, which keeps only a few tags.
+- `EditorHookRenderer` adds the theme CSS to the shop. In preview it marks hooks and sections with **HTML comments** (`<!--te-node:…-->`), so the DOM does not change and the page looks exactly as it does when published.
+- `assets/preview/bridge.js` draws the overlays over those ranges and, after each save, requests the same page again and replaces only the hooks that changed.
+- The preview requires a signed token that expires. The admin endpoints check a CSRF token and the draft is normalized on the server (`DraftNormalizer`, `FieldCleaner`).
+- Everything is configuration (`config/config.yaml`): pages, groups, dynamic sources, section and block types (with `blocks: ['*']` a container accepts any block), fields, labels of the Sylius sections and theme settings.
+- Uploaded images are stored in `public/media/theme-editor`.
+- The texts come from `translations/`. The editor uses the locale of the admin user; the labels in the configuration are translation keys (a text without a translation is shown as written).
 
-## Levantarlo
+## Running it
 
-Usa el vendor copiado de `sylius-brevo-plugin` (Sylius 2.3.0). Shop en http://localhost:8095/en_US/, admin en http://localhost:8095/admin (usuario de los fixtures de Sylius).
+It uses the vendor directory copied from `sylius-brevo-plugin` (Sylius 2.3.0). Shop at http://localhost:8095/en_US/, admin at http://localhost:8095/admin (user from the Sylius fixtures).
 
 ```bash
 export DOCKER_USER="$(id -u):$(id -g)" ENV=dev
@@ -51,32 +51,32 @@ docker compose up -d
 docker compose exec php sh -c 'vendor/bin/console doctrine:database:create -n --if-not-exists && vendor/bin/console doctrine:migrations:migrate -n && vendor/bin/console sylius:fixtures:load -n'
 ```
 
-## Probado (2026-11-17)
+## Tested (2026-11-17)
 
-| Prueba | Resultado |
+| Test | Result |
 | --- | --- |
-| Las ocho páginas cargan en el editor con preview y marcadores | OK |
-| Elegir el producto de preview y conectar un título al nombre del producto | OK |
-| Fuente dinámica de categoría; una fuente de otra página se rechaza | OK |
-| Sección personalizada con grupo horizontal, imagen y texto adentro | OK |
-| Arrastrar un bloque dentro de un grupo | OK |
-| Duplicar, renombrar, copiar y pegar un bloque | OK |
-| Texto enriquecido: negrita y párrafos; `<script>` y `javascript:` filtrados | OK |
-| Subir una imagen, elegirla de la biblioteca; archivo falso y subida sin CSRF rechazados | OK |
-| Link a producto guardado como referencia y resuelto a su URL | OK |
-| Crear una página de contenido en el admin y verla en la tienda | OK |
-| La tienda pública sin bloques del borrador, marcadores ni script del editor | OK |
-| Editor en inglés y en español (todas las claves traducidas) | OK |
-| phpunit (44 tests), phpstan nivel máximo, ecs, lint del contenedor, de Twig y de YAML | OK |
+| The eight pages load in the editor with preview and markers | OK |
+| Picking the preview product and connecting a heading to the product name | OK |
+| Category dynamic source; a source of another page is rejected | OK |
+| Custom section with a horizontal group holding an image and a text | OK |
+| Dragging a block into a group | OK |
+| Duplicating, renaming, copying and pasting a block | OK |
+| Rich text: bold and paragraphs; `<script>` and `javascript:` filtered out | OK |
+| Uploading an image and picking it from the library; fake file and upload without CSRF rejected | OK |
+| Link to a product stored as a reference and resolved to its URL | OK |
+| Creating a content page in the admin and viewing it in the shop | OK |
+| Public shop without draft blocks, markers or editor script | OK |
+| Every editor text translated | OK |
+| phpunit (44 tests), phpstan at max level, ecs, container, Twig and YAML lint | OK |
 
-## Pendiente
+## Pending
 
-- Layout por canal y locale; el contenido de los bloques todavía no es por locale.
-- JS como controllers de Stimulus compilados con Encore (hoy va inline).
-- Varias plantillas por tipo de recurso (asignar una plantilla distinta a cierto producto o página).
-- Imágenes con recorte y variantes de Liip Imagine; borrar imágenes de la biblioteca.
-- Bloques propios de producto (precio, variantes, botones de compra) como bloques sueltos.
-- Los Live Components (carrito, resumen del producto) se re-renderizan sin el token: dentro del preview muestran el layout publicado hasta el próximo refresco.
-- Historial de versiones y programar publicación.
-- Agregar secciones dentro de una sección de Sylius solo donde se habilita (`accepts_sections`), porque depende del markup del padre.
-- La test-application no arranca en `prod`, así que no hay medición en `prod`.
+- Layout per channel and locale; block content is not localized yet.
+- JS as Stimulus controllers built with Encore (it is inlined today).
+- Several templates per resource type (assigning a different template to a given product or page).
+- Images with cropping and Liip Imagine variants; deleting images from the library.
+- Product blocks (price, variants, buy buttons) as standalone blocks.
+- Live Components (cart, product summary) re-render without the token: inside the preview they show the published layout until the next refresh.
+- Version history and scheduled publishing.
+- Sections can be added inside a Sylius section only where it is enabled (`accepts_sections`), because it depends on the markup of the parent.
+- The test application does not boot in `prod`, so there are no `prod` measurements.

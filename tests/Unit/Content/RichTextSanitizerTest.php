@@ -32,7 +32,7 @@ final class RichTextSanitizerTest extends TestCase
         yield 'entities are not decoded into markup' => ['<p>&lt;script&gt;alert(1)&lt;/script&gt;</p>', '<p>&lt;script&gt;alert(1)&lt;/script&gt;</p>'];
         yield 'images and frames go' => ['<p>A<img src=x onerror=alert(1)><iframe src="//evil"></iframe></p>', '<p>A</p>'];
         yield 'only spaces is empty' => ['<p> <br></p>', ''];
-        yield 'unicode survives' => ['<p>Envío rápido — ñandú 🚚</p>', '<p>Envío rápido — ñandú 🚚</p>'];
+        yield 'unicode survives' => ['<p>Café crème — naïve 🚚</p>', '<p>Café crème — naïve 🚚</p>'];
     }
 
     public function testItTurnsRichTextIntoPlainText(): void
