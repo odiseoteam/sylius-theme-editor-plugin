@@ -87,8 +87,8 @@ Every change is saved on its own as a draft. Visitors do not see it.
 **Save** publishes the draft of the channel: all its pages and the theme settings, not only the page
 on screen. **⋯ › Discard changes** throws the draft away and goes back to what is published.
 
-If somebody else saved a change to the same part while you were editing, the editor asks which of the
-two versions stays. Changes in different parts of the shop do not get in each other's way.
+If somebody else changed or discarded the same part while you were editing, the editor asks which of
+the two versions stays. Changes in different parts of the shop do not get in each other's way.
 
 ## Keyboard shortcuts
 

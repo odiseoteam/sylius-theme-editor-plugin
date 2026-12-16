@@ -33,7 +33,14 @@ interface LayoutStorageInterface
      */
     public function saveDraft(LayoutScope $scope, array $documents, array $baseRevisions): void;
 
-    public function publish(LayoutScope $scope): void;
+    /**
+     * Publishes every zone of the draft.
+     *
+     * @param array<string, string> $revisions the revision of each zone the person publishing is looking at
+     *
+     * @throws LayoutConflictException when one of those changed meanwhile; nothing is published
+     */
+    public function publish(LayoutScope $scope, array $revisions): void;
 
     public function discard(LayoutScope $scope): void;
 }

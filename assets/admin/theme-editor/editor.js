@@ -54,9 +54,12 @@ export class Editor {
             onSaved: (answer, hooks) => {
                 Object.assign(this.state, { hasDraft: answer.hasDraft }, answer.preview);
                 this.#renderChrome();
+                if (!this.saver.dirty) {
+                    this.setStatus('');
+                }
                 this.preview.refresh(hooks, this.state.previewUrl);
             },
-            onError: (error) => (error instanceof ConflictError ? this.#resolveConflict(error) : this.report(error, 'save_failed')),
+            onError: (error) => this.#reportSave(error),
         });
         this.sidebar = new Sidebar(this);
         this.inspector = new Inspector(this);
@@ -89,7 +92,22 @@ export class Editor {
 
     // --- loading and publishing --------------------------------------------------------------
 
-    async load() {
+    /** Nothing can be changed while the whole state is about to be replaced: the change would be lost. */
+    async #locked(task) {
+        const { inert } = this.root;
+        this.root.inert = true;
+        try {
+            return await task();
+        } finally {
+            this.root.inert = inert;
+        }
+    }
+
+    load() {
+        return this.#locked(() => this.#load());
+    }
+
+    async #load() {
         this.setStatus(this.t('loading'));
         let state;
         try {
@@ -110,18 +128,31 @@ export class Editor {
     }
 
     async #save() {
-        const changes = this.tracker.changes();
+        const { tracker } = this;
+        const changes = tracker.changes();
         if (!changes) {
             return { hasDraft: this.state.hasDraft };
         }
         const answer = await this.api.saveDraft(changes, this.ui.resource);
-        this.tracker.saved(changes, answer.revisions);
+        tracker.saved(changes, answer.revisions);
 
         return answer;
     }
 
-    /** Someone else saved the same part: the merchant decides which version stays. */
-    #resolveConflict({ revisions }) {
+    #reportSave(error) {
+        if (error instanceof ConflictError) {
+            this.#resolveConflict(error);
+        } else {
+            this.report(error, 'save_failed');
+        }
+    }
+
+    /**
+     * Someone else changed the same part: the merchant decides which version stays.
+     *
+     * @param afterMine what was being done, once the merchant's version is saved
+     */
+    #resolveConflict({ revisions }, afterMine = null) {
         this.saver.pause();
         this.setStatus(this.t('conflict_title'));
         const choice = (label, className, action) => h('button', {
@@ -136,43 +167,54 @@ export class Editor {
         const close = openDialog(this, this.t('conflict_title'), [
             h('p', { class: 'te-dialog-text' }, this.t('conflict_text')),
             h('div', { class: 'te-dialog-foot' },
-                choice('conflict_theirs', '', async () => {
+                choice('conflict_theirs', '', () => this.#locked(async () => {
                     await this.saver.reset();
                     this.saver.resume();
                     await this.load();
-                }),
-                choice('conflict_mine', 'btn-primary', () => {
+                })),
+                choice('conflict_mine', 'btn-primary', async () => {
                     this.tracker.rebase(revisions);
-                    this.saver.resume();
+                    this.saver.change();
+                    if (await this.saver.resume()) {
+                        await afterMine?.();
+                    }
                 }),
             ),
         ], { dismissible: false });
     }
 
     async publish() {
-        if (!this.state || (!this.state.hasDraft && !this.saver.dirty) || !await this.saver.flush()) {
+        if (!this.state || (!this.state.hasDraft && !this.saver.dirty)) {
             return;
         }
-        this.setStatus(this.t('publishing'));
         try {
-            this.state.hasDraft = (await this.api.publish()).hasDraft;
-            this.#renderChrome();
-            this.setStatus(this.t('saved_published'));
+            await this.saver.flush(async () => {
+                this.setStatus(this.t('publishing'));
+                this.state.hasDraft = (await this.api.publish(this.tracker.revisions)).hasDraft;
+                this.#renderChrome();
+                this.setStatus(this.t('saved_published'));
+            });
         } catch (error) {
-            this.report(error, 'publish_failed');
+            if (error instanceof ConflictError) {
+                this.#resolveConflict(error, () => this.publish());
+            } else {
+                this.report(error, 'publish_failed');
+            }
         }
     }
 
-    async discard() {
-        await this.saver.reset();
-        try {
-            await this.api.discard();
-        } catch (error) {
-            this.report(error, 'save_failed');
+    discard() {
+        return this.#locked(async () => {
+            await this.saver.reset();
+            try {
+                await this.api.discard();
+            } catch (error) {
+                this.report(error, 'save_failed');
 
-            return;
-        }
-        await this.load();
+                return;
+            }
+            await this.load();
+        });
     }
 
     async previewWith(resource) {
@@ -468,7 +510,8 @@ export class Editor {
     }
 
     #receive({ type, key, action, shift }) {
-        if (!this.state) {
+        // Locked, it still has to answer the page that is loading.
+        if (!this.state || (this.root.inert && 'te:ready' !== type)) {
             return;
         }
         const { selected } = this.ui;
@@ -483,9 +526,6 @@ export class Editor {
                 this.#syncPreview();
                 this.preview.post({ type: 'te:select', key: selected, scroll: null !== this.#scrollAfterRefresh && this.#scrollAfterRefresh === selected });
                 this.#scrollAfterRefresh = null;
-                if (!this.saver.dirty) {
-                    this.setStatus('');
-                }
                 break;
             case 'te:select':
                 this.popover.close();
@@ -519,7 +559,7 @@ export class Editor {
     #listen() {
         const { els, root, ui } = this;
         const { signal } = this.lifetime;
-        const ready = (callback) => (event) => this.state && callback(event);
+        const ready = (callback) => (event) => this.state && !root.inert && callback(event);
 
         root.querySelectorAll('[data-te-tab]').forEach((tab) => tab.addEventListener('click', ready(() => {
             ui.tab = tab.dataset.teTab;

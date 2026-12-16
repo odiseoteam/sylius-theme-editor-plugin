@@ -24,8 +24,12 @@ services:
             - '@odiseo_theme_editor.editor.presets'
             - '@translator'
 
+    odiseo_theme_editor.editor.unavailable_content:
+        class: Odiseo\SyliusThemeEditorPlugin\Editor\UnavailableContent
+
     odiseo_theme_editor.editor.draft_normalizer:
         class: Odiseo\SyliusThemeEditorPlugin\Editor\DraftNormalizer
         arguments:
             - '@odiseo_theme_editor.editor.code_layout'
             - '@odiseo_theme_editor.editor.field_cleaner'
+            - '@odiseo_theme_editor.editor.unavailable_content'

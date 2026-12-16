@@ -42,4 +42,22 @@ describe('api', () => {
         expect(fetch.mock.calls[2][1].headers['X-CSRF-Token']).toBe('new');
         expect(fetch.mock.calls[2][1].body).toBe('{"a":1}');
     });
+
+    it('publishing tells what is on screen', async () => {
+        const fetch = vi.fn().mockResolvedValue(json({ hasDraft: false }));
+        vi.stubGlobal('fetch', fetch);
+
+        await new Api(config).publish({ '@theme': 't1' });
+
+        expect(fetch.mock.calls[0][1].body).toBe('{"revisions":{"@theme":"t1"}}');
+    });
+
+    it('its requests are never where signing in returns to', async () => {
+        const fetch = vi.fn().mockResolvedValue(json({}));
+        vi.stubGlobal('fetch', fetch);
+
+        await new Api(config).state();
+
+        expect(fetch.mock.calls[0][1].headers['X-Requested-With']).toBe('XMLHttpRequest');
+    });
 });

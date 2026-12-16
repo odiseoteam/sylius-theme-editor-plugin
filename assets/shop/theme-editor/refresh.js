@@ -39,3 +39,21 @@ export async function refreshPage(url, hookNames, hooks, isCurrent) {
 
     return true;
 }
+
+/** Refreshes one at a time: a newer one replaces the running one, and takes over its hooks. */
+export class PageRefresher {
+    #hooks = new Set();
+    #last = 0;
+
+    /** False when a newer one replaced it. */
+    async refresh(url, hookNames, hooks) {
+        hookNames.forEach((name) => this.#hooks.add(name));
+        const current = ++this.#last;
+        const isSwapped = await refreshPage(url, [...this.#hooks], hooks, () => current === this.#last);
+        if (isSwapped) {
+            this.#hooks.clear();
+        }
+
+        return isSwapped;
+    }
+}

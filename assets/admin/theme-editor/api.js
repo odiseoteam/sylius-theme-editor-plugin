@@ -39,8 +39,9 @@ export class Api {
         return this.#write('PUT', withQuery(this.config.draft, { resource }), body);
     }
 
-    publish() {
-        return this.#write('POST', this.config.publish);
+    /** @param revisions the one of each zone on screen: publishing something else is a conflict */
+    publish(revisions) {
+        return this.#write('POST', this.config.publish, { revisions });
     }
 
     discard() {
@@ -89,7 +90,7 @@ export class Api {
     }
 
     async #request(url, { method, body, headers = {} }) {
-        const response = await fetch(url, { method, body, headers: { Accept: 'application/json', 'X-CSRF-Token': this.csrf, ...headers } });
+        const response = await fetch(url, { method, body, headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest', 'X-CSRF-Token': this.csrf, ...headers } });
         if (response.redirected || (response.ok && !response.headers.get('Content-Type')?.includes('json'))) {
             throw new SessionExpiredError('The session has ended');
         }

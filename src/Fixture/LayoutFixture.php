@@ -54,7 +54,7 @@ final class LayoutFixture extends AbstractFixture
             $scope = $this->scopes->forChannel($channel);
             $this->storage->discard($scope);
             $this->save($scope, $published);
-            $this->storage->publish($scope);
+            $this->storage->publish($scope, []);
             $this->save($scope, $draft);
         }
     }

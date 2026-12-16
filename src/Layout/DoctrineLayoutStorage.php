@@ -6,6 +6,7 @@ namespace Odiseo\SyliusThemeEditorPlugin\Layout;
 
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Connection;
+use Doctrine\DBAL\Exception\RetryableException;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Odiseo\SyliusThemeEditorPlugin\Scope\LayoutScope;
 
@@ -17,6 +18,8 @@ final class DoctrineLayoutStorage implements LayoutStorageInterface
     private const LIVE = 'live';
 
     private const DRAFT = 'draft';
+
+    private const ATTEMPTS = 5;
 
     public function __construct(private readonly Connection $connection)
     {
@@ -41,37 +44,28 @@ final class DoctrineLayoutStorage implements LayoutStorageInterface
 
     public function saveDraft(LayoutScope $scope, array $documents, array $baseRevisions): void
     {
-        $zones = array_keys($documents);
+        $this->atomically(function () use ($scope, $documents, $baseRevisions): void {
+            $stored = $this->lock($scope, array_keys($documents));
+            $revisions = array_replace(array_fill_keys(array_keys($documents), ''), array_intersect_key($baseRevisions, $documents));
+            $this->checkRevisions(array_replace($stored[self::LIVE], $stored[self::DRAFT]), $revisions, $documents);
 
-        try {
-            $this->connection->transactional(function () use ($scope, $zones, $documents, $baseRevisions): void {
-                $stored = $this->load($scope, $zones, lock: true);
-                $this->checkRevisions(array_replace($stored[self::LIVE], $stored[self::DRAFT]), $documents, $baseRevisions);
-
-                foreach ($documents as $zone => $document) {
-                    $hasDraft = isset($stored[self::DRAFT][$zone]);
-                    if (DocumentRevision::of($document) !== DocumentRevision::of($stored[self::LIVE][$zone] ?? [])) {
-                        $this->write($scope, $zone, self::DRAFT, $document, $hasDraft);
-                    } elseif ($hasDraft) {
-                        $this->delete($scope, $zone, self::DRAFT);
-                    }
+            foreach ($documents as $zone => $document) {
+                $hasDraft = isset($stored[self::DRAFT][$zone]);
+                if (DocumentRevision::of($document) !== DocumentRevision::of($stored[self::LIVE][$zone] ?? [])) {
+                    $this->write($scope, $zone, self::DRAFT, $document, $hasDraft);
+                } elseif ($hasDraft) {
+                    $this->delete($scope, $zone, self::DRAFT);
                 }
-            });
-        } catch (UniqueConstraintViolationException $exception) {
-            // Two first drafts of a zone at once: there was no row to lock yet.
-            $current = $this->load($scope, $zones);
-
-            throw new LayoutConflictException(
-                array_map(DocumentRevision::of(...), array_replace($current[self::LIVE], $current[self::DRAFT])),
-                $exception,
-            );
-        }
+            }
+        });
     }
 
-    public function publish(LayoutScope $scope): void
+    public function publish(LayoutScope $scope, array $revisions): void
     {
-        $this->connection->transactional(function () use ($scope): void {
-            $stored = $this->load($scope, lock: true);
+        $this->atomically(function () use ($scope, $revisions): void {
+            $stored = $this->lock($scope);
+            $this->checkRevisions(array_replace($stored[self::LIVE], $stored[self::DRAFT]), $revisions);
+
             foreach ($stored[self::DRAFT] as $zone => $document) {
                 $isLive = isset($stored[self::LIVE][$zone]);
                 if ([] !== $document) {
@@ -90,16 +84,39 @@ final class DoctrineLayoutStorage implements LayoutStorageInterface
     }
 
     /**
-     * @param array<string, Document> $current
-     * @param array<string, Document> $documents
-     * @param array<string, string> $baseRevisions
+     * Starts over when the database stops one of two people writing at once: a deadlock, or both
+     * adding a zone that had no row to lock.
+     *
+     * @param \Closure(): void $operation
      */
-    private function checkRevisions(array $current, array $documents, array $baseRevisions): void
+    private function atomically(\Closure $operation): void
+    {
+        for ($attempt = 1; ; ++$attempt) {
+            try {
+                $this->connection->transactional($operation);
+
+                return;
+            } catch (RetryableException|UniqueConstraintViolationException $exception) {
+                if (self::ATTEMPTS === $attempt) {
+                    throw $exception;
+                }
+                // Not at the same time again.
+                usleep(random_int(1, 20) * 1000 * $attempt);
+            }
+        }
+    }
+
+    /**
+     * @param array<string, Document> $current
+     * @param array<string, string> $revisions the expected ones
+     * @param array<string, Document> $documents what will replace them: the same content is no conflict
+     */
+    private function checkRevisions(array $current, array $revisions, array $documents = []): void
     {
         $conflicts = [];
-        foreach ($documents as $zone => $document) {
+        foreach ($revisions as $zone => $expected) {
             $revision = DocumentRevision::of($current[$zone] ?? []);
-            if ($revision !== ($baseRevisions[$zone] ?? '') && $revision !== DocumentRevision::of($document)) {
+            if ($revision !== $expected && (!isset($documents[$zone]) || $revision !== DocumentRevision::of($documents[$zone]))) {
                 $conflicts[$zone] = $revision;
             }
         }
@@ -107,6 +124,21 @@ final class DoctrineLayoutStorage implements LayoutStorageInterface
         if ([] !== $conflicts) {
             throw new LayoutConflictException($conflicts);
         }
+    }
+
+    /**
+     * Reads twice: in PostgreSQL, a read that waited for another transaction does not see the rows
+     * that one added.
+     *
+     * @param list<string>|null $zones every zone when null
+     *
+     * @return array{live: array<string, Document>, draft: array<string, Document>}
+     */
+    private function lock(LayoutScope $scope, ?array $zones = null): array
+    {
+        $this->load($scope, $zones, lock: true);
+
+        return $this->load($scope, $zones, lock: true);
     }
 
     /**

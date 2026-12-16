@@ -6,6 +6,7 @@ const ANSWER_TIMEOUT = 10000;
 /** The iframe with the shop: its size, and the messages it exchanges with the editor. */
 export class PreviewFrame {
     #answered = true;
+    #loading = false;
     #timer = null;
 
     /** @param onSilence called when a page loads but its controller never answers */
@@ -29,6 +30,13 @@ export class PreviewFrame {
         }, { signal });
 
         frame.addEventListener('load', () => {
+            if (null !== this.url && !this.#loading) {
+                // The shop went to another page, as it does after adding to the cart.
+                this.load(this.url);
+
+                return;
+            }
+            this.#loading = false;
             clearTimeout(this.#timer);
             this.#timer = setTimeout(() => this.#answered || onSilence(), ANSWER_TIMEOUT);
         }, { signal });
@@ -43,6 +51,7 @@ export class PreviewFrame {
 
     load(url) {
         this.#answered = false;
+        this.#loading = true;
         this.url = url;
         this.frame.src = url;
     }

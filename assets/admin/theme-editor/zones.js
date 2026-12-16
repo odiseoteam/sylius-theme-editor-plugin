@@ -40,6 +40,11 @@ export class ZoneTracker {
         this.#saved = this.#snapshot();
     }
 
+    /** The revision of each zone on screen. */
+    get revisions() {
+        return { ...this.#revisions };
+    }
+
     /** The body of the next save; null when there is nothing to save. */
     changes() {
         const zones = {};
@@ -65,12 +70,13 @@ export class ZoneTracker {
         if (theme) {
             this.#saved[THEME] = JSON.stringify(theme.values);
         }
-        this.rebase(revisions);
+        Object.assign(this.#revisions, revisions);
     }
 
-    /** The next save of these zones replaces what is stored now. */
+    /** The next save replaces what is stored now in these zones, saved before or not. */
     rebase(revisions) {
         Object.assign(this.#revisions, revisions);
+        Object.keys(revisions).forEach((zone) => delete this.#saved[zone]);
     }
 
     #snapshot() {

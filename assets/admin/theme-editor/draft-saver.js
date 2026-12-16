@@ -4,6 +4,7 @@ export class DraftSaver {
     #pending = Promise.resolve();
     #timer = null;
     #paused = false;
+    #resets = 0;
 
     constructor({ send, onStatus, onSaved, onError, delay = 300 }) {
         this.send = send;
@@ -23,13 +24,26 @@ export class DraftSaver {
         this.#timer = setTimeout(() => this.flush(), this.delay);
     }
 
-    /** Saves now. False when something is still unsaved. */
-    async flush() {
+    /**
+     * Saves now, with what changes meanwhile. False when something could not be saved.
+     *
+     * @param task runs once everything is saved, before any later save
+     */
+    async flush(task = null) {
         clearTimeout(this.#timer);
-        this.#pending = this.#pending.then(() => this.#save());
-        await this.#pending;
+        let saved = false;
+        const run = this.#pending.then(async () => {
+            do {
+                saved = await this.#save();
+            } while (saved && this.dirty);
+            if (saved) {
+                await task?.();
+            }
+        });
+        this.#pending = run.catch(() => {});
+        await run;
 
-        return !this.dirty;
+        return saved;
     }
 
     /** Keeps the changes without saving them, until resume(). */
@@ -48,22 +62,39 @@ export class DraftSaver {
         clearTimeout(this.#timer);
         this.dirty = false;
         this.#hooks.clear();
+        this.#resets += 1;
         await this.#pending;
     }
 
+    /** False when there are changes left that cannot be saved now. */
     async #save() {
-        if (!this.dirty || this.#paused) {
-            return;
+        if (!this.dirty) {
+            return true;
+        }
+        if (this.#paused) {
+            return false;
         }
         this.dirty = false;
         const hooks = [...this.#hooks];
         this.#hooks.clear();
+        const resets = this.#resets;
+        // Whatever happens to changes that were forgotten meanwhile does not matter anymore.
+        const isCurrent = () => resets === this.#resets;
         try {
-            this.onSaved(await this.send(hooks), hooks);
+            const answer = await this.send(hooks);
+            if (isCurrent()) {
+                this.onSaved(answer, hooks);
+            }
         } catch (error) {
-            hooks.forEach((hook) => this.#hooks.add(hook));
-            this.dirty = true;
-            this.onError(error);
+            if (isCurrent()) {
+                hooks.forEach((hook) => this.#hooks.add(hook));
+                this.dirty = true;
+                this.onError(error);
+            }
+
+            return !isCurrent();
         }
+
+        return true;
     }
 }

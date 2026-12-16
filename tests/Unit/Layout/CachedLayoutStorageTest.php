@@ -25,7 +25,7 @@ final class CachedLayoutStorageTest extends TestCase
         self::assertSame(['home' => ['order' => ['a']]], $storage->live($scope));
         self::assertSame(1, $inner->liveReads);
 
-        $storage->publish($scope);
+        $storage->publish($scope, []);
         self::assertSame(['home' => ['order' => ['b']]], $storage->live($scope));
         self::assertSame(2, $inner->liveReads);
     }

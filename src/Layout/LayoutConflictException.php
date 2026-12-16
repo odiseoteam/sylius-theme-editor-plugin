@@ -8,8 +8,8 @@ namespace Odiseo\SyliusThemeEditorPlugin\Layout;
 final class LayoutConflictException extends \RuntimeException
 {
     /** @param array<string, string> $revisions the current revision of each zone that changed */
-    public function __construct(public readonly array $revisions, ?\Throwable $previous = null)
+    public function __construct(public readonly array $revisions)
     {
-        parent::__construct(sprintf('Changed meanwhile: %s.', implode(', ', array_keys($revisions))), 0, $previous);
+        parent::__construct(sprintf('Changed meanwhile: %s.', implode(', ', array_keys($revisions))));
     }
 }

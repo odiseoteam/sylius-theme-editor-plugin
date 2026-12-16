@@ -53,6 +53,19 @@ final class DraftAndPublishTest extends ThemeEditorTestCase
         self::assertFalse($this->state('home')['hasDraft']);
     }
 
+    public function testPublishingWhatSomeoneElseDiscardedSaysSoInsteadOfPublished(): void
+    {
+        $this->saveSections('home', self::HOME, [...$this->homeSections(), $this->hero('Still on my screen')]);
+        /** @var array<string, string> $onScreen */
+        $onScreen = $this->state('home')['revisions'];
+        $this->discard();
+
+        $response = $this->publish($onScreen);
+
+        self::assertSame(409, $response->getStatusCode());
+        self::assertSame(['revisions' => [self::HOME => '']], json_decode((string) $response->getContent(), true));
+    }
+
     public function testACoreSectionCanBeHiddenAndMoved(): void
     {
         $this->saveSections('home', self::HOME, [

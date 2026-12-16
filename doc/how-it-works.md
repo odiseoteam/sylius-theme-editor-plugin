@@ -26,7 +26,8 @@ runs no query for its layout.
 
 Each document has a **revision**, the hash of its content. The editor sends the zones that changed
 with the revision each one was edited from. If it is not the current one, somebody else changed that
-zone: nothing is saved, and the answer is a 409 with the current revisions.
+zone: nothing is saved, and the answer is a 409 with the current revisions. Publishing sends the
+revisions of everything on screen and follows the same rule.
 
 ## Applying
 
@@ -59,6 +60,10 @@ they are in.
 zones of the page, the known sections and blocks and the declared fields, each value checked by
 `FieldCleaner`. Rich text goes through `RichTextSanitizer`. Everything that writes requires an
 administrator and a CSRF token.
+
+What is stored but nothing defines anymore, because a plugin or a piece of configuration is gone, is
+not shown in the editor and is not rendered. `UnavailableContent` keeps it in its place when the zone
+is saved, so it is back when they are.
 
 ## The code
 

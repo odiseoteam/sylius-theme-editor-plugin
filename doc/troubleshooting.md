@@ -34,6 +34,10 @@ content page an enabled page.
 An HTTP cache or a CDN in front of the shop still has the previous page. The plugin clears its own
 cache, not theirs.
 
+That cache is `cache.app`. With more than one server it has to be shared, in Redis for example: with
+files, publishing clears only the one of the server that answered, and the others take up to five
+minutes.
+
 ## A page or a section is missing in the editor
 
 Only the pages under `pages` can be edited, and only what is rendered by hooks. A template overridden

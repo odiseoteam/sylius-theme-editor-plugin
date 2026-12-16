@@ -136,19 +136,13 @@ final class EditorController
         $definition = $this->page($catalog, $page);
         $this->csrf->check($request);
 
-        try {
-            $payload = $request->toArray();
-        } catch (JsonException $exception) {
-            throw new BadRequestHttpException('The draft must be a JSON object.', $exception);
-        }
-
         $scope = $this->scopes->forChannel($channel);
-        $draft = $this->draftNormalizer->normalize($catalog, $page, $payload);
+        $draft = $this->draftNormalizer->normalize($catalog, $page, $this->payload($request), $this->storage->working($scope));
 
         try {
             $this->storage->saveDraft($scope, $draft->documents, $draft->revisions);
         } catch (LayoutConflictException $conflict) {
-            return new JsonResponse(['revisions' => $conflict->revisions], Response::HTTP_CONFLICT);
+            return $this->conflict($conflict);
         }
 
         return new JsonResponse([
@@ -159,13 +153,26 @@ final class EditorController
         ]);
     }
 
-    /** Publishes the whole theme draft of the channel, whichever page it was edited from. */
+    /**
+     * Publishes the whole theme draft of the channel, whichever page it was edited from. Nothing is
+     * published, and the answer is a 409, when someone changed what this person has on screen.
+     */
     public function publish(Request $request, string $page): JsonResponse
     {
         $channel = $this->channel($request);
         $this->page($this->catalog($channel), $page);
         $this->csrf->check($request);
-        $this->storage->publish($this->scopes->forChannel($channel));
+        $payload = $this->payload($request)['revisions'] ?? null;
+        $revisions = [];
+        foreach (is_array($payload) ? $payload : [] as $zone => $revision) {
+            $revisions[(string) $zone] = is_string($revision) ? $revision : '';
+        }
+
+        try {
+            $this->storage->publish($this->scopes->forChannel($channel), $revisions);
+        } catch (LayoutConflictException $conflict) {
+            return $this->conflict($conflict);
+        }
 
         return new JsonResponse(['hasDraft' => false]);
     }
@@ -178,6 +185,21 @@ final class EditorController
         $this->storage->discard($this->scopes->forChannel($channel));
 
         return new JsonResponse(['hasDraft' => false]);
+    }
+
+    /** @return array<mixed> */
+    private function payload(Request $request): array
+    {
+        try {
+            return $request->toArray();
+        } catch (JsonException $exception) {
+            throw new BadRequestHttpException('The request must be a JSON object.', $exception);
+        }
+    }
+
+    private function conflict(LayoutConflictException $conflict): JsonResponse
+    {
+        return new JsonResponse(['revisions' => $conflict->revisions], Response::HTTP_CONFLICT);
     }
 
     private function channel(Request $request): ChannelInterface

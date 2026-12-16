@@ -46,7 +46,7 @@ final class InMemoryLayoutStorage implements LayoutStorageInterface
         $this->draft = array_replace($this->draft, $documents);
     }
 
-    public function publish(LayoutScope $scope): void
+    public function publish(LayoutScope $scope, array $revisions): void
     {
         $this->live = array_filter(array_replace($this->live, $this->draft));
         $this->draft = [];

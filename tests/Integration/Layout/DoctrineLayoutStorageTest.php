@@ -48,7 +48,7 @@ final class DoctrineLayoutStorageTest extends KernelTestCase
         self::assertSame(['@theme' => self::RED], $this->storage->working($this->scope));
         self::assertTrue($this->storage->hasDraft($this->scope));
 
-        $this->storage->publish($this->scope);
+        $this->storage->publish($this->scope, []);
 
         self::assertSame(['@theme' => self::RED], $this->storage->live($this->scope));
         self::assertFalse($this->storage->hasDraft($this->scope));
@@ -60,7 +60,7 @@ final class DoctrineLayoutStorageTest extends KernelTestCase
         $this->storage->saveDraft($this->scope, ['@theme' => self::RED], []);
         $this->storage->saveDraft($other, ['@theme' => self::BLUE], []);
 
-        $this->storage->publish($this->scope);
+        $this->storage->publish($this->scope, []);
 
         self::assertSame(['@theme' => self::RED], $this->storage->live($this->scope));
         self::assertSame([], $this->storage->live($other));
@@ -116,7 +116,7 @@ final class DoctrineLayoutStorageTest extends KernelTestCase
     public function testADraftEqualToTheLiveDocumentIsDropped(): void
     {
         $this->storage->saveDraft($this->scope, ['@theme' => self::RED], []);
-        $this->storage->publish($this->scope);
+        $this->storage->publish($this->scope, []);
         $this->storage->saveDraft($this->scope, ['@theme' => self::BLUE], ['@theme' => DocumentRevision::of(self::RED)]);
         self::assertTrue($this->storage->hasDraft($this->scope));
 
@@ -128,14 +128,14 @@ final class DoctrineLayoutStorageTest extends KernelTestCase
     public function testPublishingAnEmptyDocumentRestoresTheCodeLayout(): void
     {
         $this->storage->saveDraft($this->scope, ['@theme' => self::RED], []);
-        $this->storage->publish($this->scope);
+        $this->storage->publish($this->scope, []);
         $this->storage->saveDraft($this->scope, ['@theme' => []], ['@theme' => DocumentRevision::of(self::RED)]);
 
         self::assertTrue($this->storage->hasDraft($this->scope));
         self::assertSame([], $this->storage->working($this->scope));
         self::assertSame(['@theme' => self::RED], $this->storage->live($this->scope));
 
-        $this->storage->publish($this->scope);
+        $this->storage->publish($this->scope, []);
 
         self::assertSame(0, $this->rows());
     }
@@ -143,13 +143,53 @@ final class DoctrineLayoutStorageTest extends KernelTestCase
     public function testDiscardingKeepsWhatIsPublished(): void
     {
         $this->storage->saveDraft($this->scope, ['@theme' => self::RED], []);
-        $this->storage->publish($this->scope);
+        $this->storage->publish($this->scope, []);
         $this->storage->saveDraft($this->scope, ['@theme' => self::BLUE, 'home' => ['order' => ['b', 'a']]], ['@theme' => DocumentRevision::of(self::RED)]);
 
         $this->storage->discard($this->scope);
 
         self::assertSame(['@theme' => self::RED], $this->storage->working($this->scope));
         self::assertFalse($this->storage->hasDraft($this->scope));
+    }
+
+    public function testPublishingWhatSomeoneElseDiscardedIsAConflict(): void
+    {
+        $this->storage->saveDraft($this->scope, ['@theme' => self::RED], []);
+        $this->storage->discard($this->scope);
+
+        $this->assertPublishingConflicts(['@theme' => DocumentRevision::of(self::RED), 'home' => ''], ['@theme' => '']);
+    }
+
+    public function testPublishingWhatSomeoneElseChangedIsAConflictAndPublishesNothing(): void
+    {
+        $this->storage->saveDraft($this->scope, ['@theme' => self::RED], []);
+
+        $this->assertPublishingConflicts(['@theme' => ''], ['@theme' => DocumentRevision::of(self::RED)]);
+        self::assertSame([], $this->storage->live($this->scope));
+        self::assertTrue($this->storage->hasDraft($this->scope));
+    }
+
+    public function testPublishingWhatIsOnScreenAlsoPublishesTheOtherPages(): void
+    {
+        $this->storage->saveDraft($this->scope, ['@theme' => self::RED, 'home' => ['order' => ['b', 'a']]], []);
+
+        $this->storage->publish($this->scope, ['@theme' => DocumentRevision::of(self::RED)]);
+
+        self::assertEqualsCanonicalizing(['@theme', 'home'], array_keys($this->storage->live($this->scope)));
+    }
+
+    /**
+     * @param array<string, string> $revisions
+     * @param array<string, string> $expected
+     */
+    private function assertPublishingConflicts(array $revisions, array $expected): void
+    {
+        try {
+            $this->storage->publish($this->scope, $revisions);
+            self::fail('Publishing should conflict.');
+        } catch (LayoutConflictException $conflict) {
+            self::assertSame($expected, $conflict->revisions);
+        }
     }
 
     private function rows(): int

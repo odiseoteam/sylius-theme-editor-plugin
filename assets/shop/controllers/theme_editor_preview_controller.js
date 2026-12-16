@@ -1,7 +1,7 @@
 import { Controller } from '@hotwired/stimulus';
 import { nodeAt, rangeOf, readMarkers } from '../theme-editor/markers.js';
 import { Overlay } from '../theme-editor/overlay.js';
-import { refreshPage } from '../theme-editor/refresh.js';
+import { PageRefresher } from '../theme-editor/refresh.js';
 
 const SHORTCUTS = ['z', 'y', 's'];
 const TYPING = 'input, textarea, select, [contenteditable=""], [contenteditable="true"]';
@@ -14,7 +14,7 @@ export default class extends Controller {
             return;
         }
         this.inspecting = true;
-        this.refreshes = 0;
+        this.refresher = new PageRefresher();
         this.lifetime = new AbortController();
         this.overlay = new Overlay((key) => this.#rectOf(key));
         this.#readMarkers();
@@ -56,9 +56,8 @@ export default class extends Controller {
     }
 
     async #refresh(hooks, url) {
-        const current = ++this.refreshes;
         try {
-            if (await refreshPage(url, hooks, this.hooks, () => current === this.refreshes)) {
+            if (await this.refresher.refresh(url, hooks, this.hooks)) {
                 this.#readMarkers();
                 this.#send({ type: 'te:refreshed' });
             }

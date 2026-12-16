@@ -8,6 +8,7 @@ use Odiseo\SyliusThemeEditorPlugin\Content\RichTextSanitizer;
 use Odiseo\SyliusThemeEditorPlugin\Editor\CodeLayout;
 use Odiseo\SyliusThemeEditorPlugin\Editor\DraftNormalizer;
 use Odiseo\SyliusThemeEditorPlugin\Editor\FieldCleaner;
+use Odiseo\SyliusThemeEditorPlugin\Editor\UnavailableContent;
 use Odiseo\SyliusThemeEditorPlugin\Layout\LayoutStorageInterface;
 use PHPUnit\Framework\TestCase;
 use Sylius\TwigHooks\Hookable\HookableComponent;
@@ -37,7 +38,7 @@ final class DraftNormalizerTest extends TestCase
             new HookableTemplate(CatalogFactory::PRODUCT, 'info', 'info.html.twig'),
         ], new HookableMerger());
 
-        $this->normalizer = new DraftNormalizer(new CodeLayout($registry), new FieldCleaner(new RichTextSanitizer()));
+        $this->normalizer = new DraftNormalizer(new CodeLayout($registry), new FieldCleaner(new RichTextSanitizer()), new UnavailableContent());
     }
 
     public function testSendingThePageAsItIsInCodeGivesAnEmptyDocument(): void
@@ -192,7 +193,7 @@ final class DraftNormalizerTest extends TestCase
     {
         $draft = $this->normalizer->normalize(CatalogFactory::create(), 'home', [
             'zones' => [self::HOOK => ['revision' => 'abc', 'sections' => []], self::BANNER_HOOK => ['revision' => 7, 'sections' => []]],
-        ]);
+        ], []);
 
         self::assertSame([self::HOOK, self::BANNER_HOOK], array_keys($draft->documents));
         self::assertSame([self::HOOK => 'abc', self::BANNER_HOOK => ''], $draft->revisions);
@@ -200,29 +201,88 @@ final class DraftNormalizerTest extends TestCase
 
     public function testThemeSettingsAreAZoneOfTheirOwn(): void
     {
-        $draft = $this->normalizer->normalize(CatalogFactory::create(), 'home', ['theme' => ['revision' => 'abc', 'values' => ['primary' => '#D6336C', 'unknown' => 'x']]]);
+        $draft = $this->normalizer->normalize(CatalogFactory::create(), 'home', ['theme' => ['revision' => 'abc', 'values' => ['primary' => '#D6336C', 'unknown' => 'x']]], []);
 
         self::assertSame([LayoutStorageInterface::THEME_ZONE => ['settings' => ['primary' => '#d6336c']]], $draft->documents);
         self::assertSame([LayoutStorageInterface::THEME_ZONE => 'abc'], $draft->revisions);
     }
 
+    public function testWhatTheEditorCannotShowAnymoreStaysWhereItWas(): void
+    {
+        $map = ['id' => 'map', 'type' => 'map_of_an_absent_plugin', 'settings' => ['zoom' => 3]];
+        $brands = ['type' => 'brands_of_an_absent_plugin', 'settings' => ['limit' => 6]];
+        $stored = [
+            'order' => ['banner', 'brands', 'promo', 'latest_deals'],
+            'sections' => [
+                'brands' => $brands,
+                'promo' => ['type' => 'hero', 'settings' => ['title' => 'Old', 'absent_field' => 'x'], 'blocks' => [
+                    ['id' => 'h1', 'type' => 'heading'],
+                    $map,
+                    ['id' => 'g1', 'type' => 'group', 'blocks' => [['id' => 'map2'] + $map]],
+                ]],
+                'absent_core' => ['disabled' => true],
+            ],
+        ];
+
+        $document = $this->documents('home', [self::HOOK => [
+            ['id' => 'latest_deals', 'type' => null],
+            ['id' => 'banner', 'type' => null],
+            ['id' => 'promo', 'type' => 'hero', 'values' => ['title' => 'New'], 'blocks' => [
+                ['id' => 'g1', 'type' => 'group'],
+                ['id' => 'h1', 'type' => 'heading'],
+            ]],
+        ]], [self::HOOK => $stored])[self::HOOK];
+
+        self::assertSame(['latest_deals', 'banner', 'brands', 'promo'], $document['order'] ?? null);
+        self::assertSame($brands, $this->section($document, 'brands'));
+        self::assertSame(['disabled' => true], $this->section($document, 'absent_core'));
+        self::assertSame(['type' => 'hero', 'settings' => ['absent_field' => 'x', 'title' => 'New'], 'blocks' => [
+            ['id' => 'g1', 'type' => 'group', 'blocks' => [['id' => 'map2'] + $map]],
+            ['id' => 'h1', 'type' => 'heading'],
+            $map,
+        ]], $this->section($document, 'promo'));
+    }
+
+    public function testWhatTheMerchantRemovedOrEmptiedDoesNotComeBack(): void
+    {
+        $stored = ['order' => ['banner', 'promo', 'latest_deals'], 'sections' => [
+            'promo' => ['type' => 'hero', 'blocks' => [['id' => 'map', 'type' => 'absent']]],
+            'latest_deals' => ['settings' => ['title' => 'Deals'], 'props' => ['limit' => 4]],
+        ]];
+
+        self::assertSame([self::HOOK => []], $this->documents('home', [self::HOOK => [
+            ['id' => 'banner', 'type' => null],
+            ['id' => 'latest_deals', 'type' => null],
+        ]], [self::HOOK => $stored]));
+    }
+
+    public function testThemeSettingsTheEditorCannotShowAnymoreAreKept(): void
+    {
+        $draft = $this->normalizer->normalize(CatalogFactory::create(), 'home', ['theme' => ['values' => ['primary' => '#d6336c']]], [
+            LayoutStorageInterface::THEME_ZONE => ['settings' => ['primary' => '#000000', 'absent' => 5]],
+        ]);
+
+        self::assertSame([LayoutStorageInterface::THEME_ZONE => ['settings' => ['absent' => 5, 'primary' => '#d6336c']]], $draft->documents);
+    }
+
     public function testThemeSettingsWithoutValuesAreEmpty(): void
     {
-        $draft = $this->normalizer->normalize(CatalogFactory::create(), 'home', ['theme' => ['values' => []]]);
+        $draft = $this->normalizer->normalize(CatalogFactory::create(), 'home', ['theme' => ['values' => []]], []);
 
         self::assertSame([LayoutStorageInterface::THEME_ZONE => []], $draft->documents);
     }
 
     /**
      * @param array<string, list<array<string, mixed>>> $zones
+     * @param array<string, array<string, mixed>> $stored
      *
      * @return array<string, array<string, mixed>>
      */
-    private function documents(string $page, array $zones): array
+    private function documents(string $page, array $zones, array $stored = []): array
     {
         return $this->normalizer->normalize(CatalogFactory::create(), $page, [
             'zones' => array_map(static fn (array $sections): array => ['revision' => '', 'sections' => $sections], $zones),
-        ])->documents;
+        ], $stored)->documents;
     }
 
     /**

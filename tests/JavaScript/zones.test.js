@@ -77,4 +77,26 @@ describe('zone tracker', () => {
 
         expect(tracker.changes().theme.revision).toBe('theirs');
     });
+
+    it('tells the revision of everything on screen', () => {
+        const { state, tracker } = create();
+        state.theme.values.primary = '#ff0000';
+        tracker.saved(tracker.changes(), { '@theme': 't2' });
+
+        expect(tracker.revisions).toEqual({ header: 'h1', page: 'p1', 'page.info': '', '@theme': 't2' });
+    });
+
+    it('keeping mine saves it again even when it had been saved', () => {
+        // Someone discarded the draft after it was saved.
+        const { state, tracker } = create();
+        state.theme.values.primary = '#ff0000';
+        tracker.saved(tracker.changes(), { '@theme': 't2' });
+
+        tracker.rebase({ '@theme': '', page: 'theirs' });
+
+        const { theme, zones } = tracker.changes();
+        expect(theme).toEqual({ revision: '', values: { primary: '#ff0000' } });
+        expect(zones.page.revision).toBe('theirs');
+        expect(Object.keys(zones)).toEqual(['page']);
+    });
 });

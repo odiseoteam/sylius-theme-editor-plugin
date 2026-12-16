@@ -90,9 +90,10 @@ abstract class ThemeEditorTestCase extends WebTestCase
         return $revisions[$zone];
     }
 
-    protected function publish(): Response
+    /** @param array<string, string> $revisions what the editor had on screen, by zone */
+    protected function publish(array $revisions = []): Response
     {
-        return $this->send('POST', 'home', 'publish');
+        return $this->send('POST', 'home', 'publish', ['revisions' => (object) $revisions]);
     }
 
     protected function discard(): Response

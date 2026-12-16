@@ -78,4 +78,19 @@ describe('preview frame', () => {
 
         expect(frame.src).toBe('about:blank#new');
     });
+
+    it('comes back when the shop takes the frame to another page', () => {
+        const preview = create();
+        preview.load('about:blank#preview');
+        frame.dispatchEvent(new Event('load'));
+        ready();
+        const load = vi.spyOn(preview, 'load');
+
+        // Adding to the cart redirects to it.
+        frame.dispatchEvent(new Event('load'));
+        expect(load).toHaveBeenCalledExactlyOnceWith('about:blank#preview');
+
+        frame.dispatchEvent(new Event('load'));
+        expect(load).toHaveBeenCalledTimes(1);
+    });
 });

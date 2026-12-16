@@ -33,18 +33,22 @@ final class DraftNormalizer
     public function __construct(
         private readonly CodeLayout $codeLayout,
         private readonly FieldCleaner $cleaner,
+        private readonly UnavailableContent $unavailable,
     ) {
     }
 
-    /** @param array<mixed> $payload */
-    public function normalize(SectionCatalog $catalog, string $pageCode, array $payload): EditorDraft
+    /**
+     * @param array<mixed> $payload
+     * @param array<string, Document> $stored what is being replaced, by zone
+     */
+    public function normalize(SectionCatalog $catalog, string $pageCode, array $payload, array $stored): EditorDraft
     {
         $zones = is_array($payload['zones'] ?? null) ? $payload['zones'] : [];
         $documents = [];
         foreach ($catalog->getRoots($pageCode) as $group => $root) {
             // Header and footer show on every page: only the template can use what this page offers.
             $sources = SectionCatalog::GROUP_TEMPLATE === $group ? array_keys($catalog->getPageSources($pageCode)) : [];
-            $this->collect($catalog, $root['hook'], 1, 'root', $zones, $documents, $sources);
+            $this->collect($catalog, $root['hook'], 1, 'root', $zones, $stored, $documents, $sources);
         }
 
         $revisions = [];
@@ -55,7 +59,10 @@ final class DraftNormalizer
         if (is_array($payload['theme'] ?? null)) {
             $values = $payload['theme']['values'] ?? null;
             [$settings] = $this->cleaner->split($catalog->getThemeFields(), is_array($values) ? $values : []);
-            $documents[LayoutStorageInterface::THEME_ZONE] = array_filter(['settings' => $settings]);
+            $before = $stored[LayoutStorageInterface::THEME_ZONE]['settings'] ?? null;
+            $documents[LayoutStorageInterface::THEME_ZONE] = array_filter([
+                'settings' => array_diff_key(is_array($before) ? $before : [], $catalog->getThemeFields()) + $settings,
+            ]);
             $revisions[LayoutStorageInterface::THEME_ZONE] = $this->revision($payload['theme']);
         }
 
@@ -72,10 +79,11 @@ final class DraftNormalizer
      *
      * @param 'root'|'nested'|null $addable which section types the merchant may add to this hook
      * @param array<mixed> $zones
+     * @param array<string, Document> $stored
      * @param array<string, Document> $documents
      * @param list<string> $sources
      */
-    private function collect(SectionCatalog $catalog, string $hook, int $depth, ?string $addable, array $zones, array &$documents, array $sources): void
+    private function collect(SectionCatalog $catalog, string $hook, int $depth, ?string $addable, array $zones, array $stored, array &$documents, array $sources): void
     {
         $names = $this->codeLayout->names($hook);
         if ([] === $names) {
@@ -84,14 +92,15 @@ final class DraftNormalizer
 
         $zone = $zones[$hook] ?? null;
         if (is_array($zone) && is_array($zone['sections'] ?? null)) {
-            $documents[$hook] = $this->normalizeZone($catalog, $hook, $zone['sections'], $addable, $sources)->toDocument();
+            $layout = $this->normalizeZone($catalog, $hook, $zone['sections'], $addable, $sources);
+            $documents[$hook] = $this->unavailable->keepIn($layout, ZoneLayout::fromDocument($stored[$hook] ?? []), $catalog, $hook, $names)->toDocument();
         }
 
         if ($depth >= SectionCatalog::MAX_DEPTH) {
             return;
         }
         foreach ($names as $name) {
-            $this->collect($catalog, $hook . '.' . $name, $depth + 1, $catalog->acceptsSections($hook, $name) ? 'nested' : null, $zones, $documents, $sources);
+            $this->collect($catalog, $hook . '.' . $name, $depth + 1, $catalog->acceptsSections($hook, $name) ? 'nested' : null, $zones, $stored, $documents, $sources);
         }
     }
 
