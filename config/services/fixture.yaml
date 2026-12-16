@@ -1,0 +1,19 @@
+services:
+    odiseo_theme_editor.fixture.layout:
+        class: Odiseo\SyliusThemeEditorPlugin\Fixture\LayoutFixture
+        arguments:
+            - '@odiseo_theme_editor.layout.storage'
+            - '@odiseo_theme_editor.scope.resolver'
+            - '@sylius.repository.channel'
+            - '@odiseo_theme_editor.content.media_library'
+            - '@file_locator'
+        tags: [{ name: sylius_fixtures.fixture }]
+
+    odiseo_theme_editor.fixture.page:
+        class: Odiseo\SyliusThemeEditorPlugin\Fixture\PageFixture
+        arguments:
+            - '@odiseo_theme_editor.factory.page'
+            - '@odiseo_theme_editor.repository.page'
+            - '@sylius.repository.locale'
+            - '@odiseo_theme_editor.manager.page'
+        tags: [{ name: sylius_fixtures.fixture }]

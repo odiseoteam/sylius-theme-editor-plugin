@@ -1,0 +1,34 @@
+# Can be loaded again: a page with the same code is updated.
+sylius_fixtures:
+    suites:
+        default:
+            fixtures:
+                theme_editor_page_about_us:
+                    name: 'theme_editor_page'
+                    priority: -1
+                    options:
+                        code: 'about-us'
+                        title: 'About us'
+                        slug: 'about-us'
+                        content: >-
+                            <p>We started with one T-shirt and a simple idea: clothes should last longer than a season.
+                            Today we still design every piece ourselves, and we still wear them first.</p>
+                            <h3>How we work</h3>
+                            <ul><li>Small batches, so nothing ends up in a warehouse.</li><li>Organic cotton and recycled
+                            denim.</li><li>Workshops we visit and know by name.</li></ul>
+                            <p>Questions? Write to us. A person will answer.</p>
+
+                theme_editor_page_shipping:
+                    name: 'theme_editor_page'
+                    priority: -1
+                    options:
+                        code: 'shipping'
+                        title: 'Shipping and returns'
+                        slug: 'shipping'
+                        content: >-
+                            <p>Orders placed before noon leave the same day.</p>
+                            <h3>Delivery</h3>
+                            <ul><li><strong>Standard:</strong> 3 to 5 working days, free over $50.</li><li><strong>Express:</strong>
+                            the next working day.</li></ul>
+                            <h3>Returns</h3>
+                            <p>You have 30 days to change your mind. Send it back unworn and we refund you in full.</p>

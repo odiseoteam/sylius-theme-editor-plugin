@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Odiseo\SyliusThemeEditorPlugin\Content;
 
+use Symfony\Component\Filesystem\Filesystem;
+use Symfony\Component\HttpFoundation\File\File;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\String\Slugger\SluggerInterface;
 
@@ -55,16 +57,39 @@ final class MediaLibrary
             throw new FileTooLargeException('The file is too large.');
         }
 
-        $extension = $file->isValid() ? self::EXTENSIONS[(string) $file->getMimeType()] ?? null : null;
+        if (!$file->isValid()) {
+            throw new InvalidImageException('The file did not arrive.');
+        }
+
+        return $this->describe($file->move($this->directory, $this->name($file, $file->getClientOriginalName()))->getPathname());
+    }
+
+    /**
+     * Adds an image that is already in the server, and leaves the original where it is.
+     *
+     * @return array{url: string, name: string, size: int}
+     *
+     * @throws InvalidImageException
+     */
+    public function import(string $path): array
+    {
+        $target = $this->directory . '/' . $this->name(new File($path), basename($path));
+        (new Filesystem())->copy($path, $target);
+
+        return $this->describe($target);
+    }
+
+    /** The name an image is kept with: the same image always gets the same one. */
+    private function name(File $file, string $originalName): string
+    {
+        $extension = self::EXTENSIONS[(string) $file->getMimeType()] ?? null;
         if (null === $extension || false === @getimagesize($file->getPathname())) {
             throw new InvalidImageException('The file is not an accepted image.');
         }
 
-        $base = strtolower($this->slugger->slug(pathinfo($file->getClientOriginalName(), \PATHINFO_FILENAME))->slice(0, 60)->toString());
-        $name = sprintf('%s-%s.%s', '' === $base ? 'image' : $base, substr(hash_file('sha256', $file->getPathname()) ?: uniqid(), 0, 8), $extension);
-        $file->move($this->directory, $name);
+        $base = strtolower($this->slugger->slug(pathinfo($originalName, \PATHINFO_FILENAME))->slice(0, 60)->toString());
 
-        return $this->describe($this->directory . '/' . $name);
+        return sprintf('%s-%s.%s', '' === $base ? 'image' : $base, substr(hash_file('sha256', $file->getPathname()) ?: uniqid(), 0, 8), $extension);
     }
 
     /** @return array{url: string, name: string, size: int} */

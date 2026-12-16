@@ -10,8 +10,14 @@ init:
 		cp compose.override.dist.yml compose.override.yml; \
 	fi
 	@ENV=$(ENV) DOCKER_USER=$(DOCKER_USER) $(DOCKER_COMPOSE) run --rm php composer install --no-interaction --no-scripts --no-plugins
-	@ENV=$(ENV) DOCKER_USER=$(DOCKER_USER) $(DOCKER_COMPOSE) run --rm nodejs
+	@make -s build-assets
 	@ENV=$(ENV) DOCKER_USER=$(DOCKER_USER) $(DOCKER_COMPOSE) up -d
+
+# From nothing to a shop with demo content. Deletes the local database.
+setup: init database-reset load-fixtures
+	@address=$$($(DOCKER_COMPOSE) port nginx 80 | sed 's/^0.0.0.0/localhost/'); \
+	echo "Shop:  http://$$address/en_US/"; \
+	echo "Admin: http://$$address/admin (sylius / sylius)"
 
 run:
 	@make -s up
