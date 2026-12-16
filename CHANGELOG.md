@@ -1,0 +1,28 @@
+# Changelog
+
+All notable changes to this project are documented here. The format is based on
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to
+[Semantic Versioning](https://semver.org/spec/v2.0.0.html). While it is in 0.x, a minor version can
+break compatibility.
+
+## [Unreleased]
+
+### Added
+
+- Theme editor in the admin, with the real shop as a live preview: move, hide and configure the
+  sections of the home, product, category, cart, login, registration, contact and content pages, and
+  of the header and the footer.
+- Sections to add: hero, image with text, rich text, columns, FAQ, product list, custom section and
+  spacer, built with blocks that nest.
+- Theme settings: colors, typography, button radius and page width.
+- Content pages, with a title, a slug and a body per language.
+- Draft, publish and discard, undo and redo, copy and paste, keyboard shortcuts.
+- One design per channel.
+- Detection of concurrent edits: when somebody else changed the same part, the editor asks which
+  version stays.
+- Image library with uploads, and links to products, categories and pages that follow them when
+  their address changes.
+- Dynamic sources: a text can show data of the product, category or page.
+- Migrations for MySQL, MariaDB and PostgreSQL.
+- Demo content in the `default` fixtures suite.
+- English and Spanish translations.

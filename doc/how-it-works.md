@@ -1,0 +1,78 @@
+[← Extending](extending.md) · [Docs index](README.md) · [Troubleshooting →](troubleshooting.md)
+
+# How it works
+
+## Storing
+
+A layout is a set of JSON documents, one per **zone**: a hook, or `@theme` for the theme settings.
+Each document holds only what differs from the code.
+
+```json
+{
+    "order": ["hero_x1", "banner", "latest_deals"],
+    "sections": {
+        "hero_x1": { "type": "hero", "settings": { "height": "large" }, "blocks": [] },
+        "latest_deals": { "settings": { "title": "This week's picks" } },
+        "banner": { "disabled": true }
+    }
+}
+```
+
+They are in `odiseo_theme_editor_layout`, by scope (`channel:WEB`), zone and stage (`live` or
+`draft`). The draft holds only the zones that changed. Publishing copies them over the live ones.
+
+What is published is cached in `cache.app` and the cache is cleared on publish, so a page of the shop
+runs no query for its layout.
+
+Each document has a **revision**, the hash of its content. The editor sends the zones that changed
+with the revision each one was edited from. If it is not the current one, somebody else changed that
+zone: nothing is saved, and the answer is a 409 with the current revisions.
+
+## Applying
+
+- `LayoutAwareHookablesRegistry` replaces the registry of Twig Hooks and applies the stored layout to
+  the `sylius_shop.*` hooks. With nothing stored it returns what is configured in code.
+- `LayoutApplier` hides, sorts, changes the configuration and the props, and creates the added
+  sections with their blocks.
+- `SectionOrder` merges the stored order with the one in code. A section that a plugin installed
+  later stays where its author put it, next to the one that precedes it in code.
+- A problem reading the layout is logged, and the shop renders as configured in code.
+- `EditorHookRenderer` adds the CSS of the theme settings.
+
+## Previewing
+
+The preview is the real shop in an iframe, with a signed token in its address. The token names the
+channel, so any channel is previewed from the host of the admin. It expires after two hours, and
+every save renews it.
+
+With a token the shop renders the draft and marks every hook, section and block with **HTML
+comments** (`<!--te-node:…-->`), so the page is laid out exactly as the published one. The preview
+controller draws the selection over them. After a save it asks for the page again and swaps only the
+hooks that changed.
+
+Live Components render on requests of their own. Those take the token from the address of the page
+they are in.
+
+## Checking what is saved
+
+`DraftNormalizer` goes through what the editor sent with the configuration at hand: it keeps the
+zones of the page, the known sections and blocks and the declared fields, each value checked by
+`FieldCleaner`. Rich text goes through `RichTextSanitizer`. Everything that writes requires an
+administrator and a CSRF token.
+
+## The code
+
+| | |
+|---|---|
+| `Scope` | Which layout a request gets |
+| `Layout` | Storing, loading and applying |
+| `Catalog` | What can be edited, from the configuration |
+| `Content` | Links, images, rich text, dynamic sources |
+| `Preview`, `Theme` | Tokens, markers and CSS |
+| `Editor`, `Controller` | The editor: the state it shows and the drafts it sends |
+
+The engine (`Scope`, `Layout`, `Catalog`) knows nothing about the editor, and Deptrac checks it.
+
+---
+
+[← Extending](extending.md) · [Docs index](README.md) · [Troubleshooting →](troubleshooting.md)
