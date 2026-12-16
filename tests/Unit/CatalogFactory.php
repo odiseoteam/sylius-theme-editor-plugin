@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Tests\Odiseo\SyliusThemeEditorPlugin\Unit;
 
 use Odiseo\SyliusThemeEditorPlugin\Catalog\SectionCatalog;
+use Odiseo\SyliusThemeEditorPlugin\Catalog\SectionCatalogProviderInterface;
+use Odiseo\SyliusThemeEditorPlugin\Scope\LayoutScope;
 
 final class CatalogFactory
 {
@@ -67,6 +69,25 @@ final class CatalogFactory
             ]]],
             ['colors' => ['label' => 'Colors', 'fields' => ['primary' => ['label' => 'Primary', 'type' => 'color']]]],
         );
+    }
+
+    public static function provider(): SectionCatalogProviderInterface
+    {
+        return new class(self::create()) implements SectionCatalogProviderInterface {
+            public function __construct(private readonly SectionCatalog $catalog)
+            {
+            }
+
+            public function forScope(LayoutScope $scope): SectionCatalog
+            {
+                return $this->catalog;
+            }
+
+            public function current(): SectionCatalog
+            {
+                return $this->catalog;
+            }
+        };
     }
 
     /**

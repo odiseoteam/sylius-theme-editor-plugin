@@ -10,76 +10,71 @@ use Sylius\TwigHooks\Hookable\AbstractHookable;
 use Sylius\TwigHooks\Hookable\HookableComponent;
 use Sylius\TwigHooks\Hookable\HookableTemplate;
 
+/** Applies a stored layout to the hookables configured in code: hides, tweaks, adds and sorts them. */
 final class LayoutApplier
 {
-    public function __construct(private readonly SectionCatalog $catalog)
-    {
-    }
-
     /**
-     * @param array<AbstractHookable> $hookables enabled hookables, as configured in code
+     * @param array<AbstractHookable> $hookables enabled hookables, in the order the code gives them
      * @param array<string> $hooksNames
-     * @param array<string, array<string, SectionOverride>> $overrides
+     * @param callable(string): (ZoneLayout|null) $zones the stored layout of a hook
      *
      * @return list<AbstractHookable>
      */
-    public function apply(array $hookables, array $hooksNames, array $overrides, bool $preview = false): array
+    public function apply(array $hookables, array $hooksNames, callable $zones, SectionCatalog $catalog, bool $preview = false): array
     {
-        $result = [];
+        $layouts = array_filter(array_combine($hooksNames, array_map($zones, $hooksNames)));
+        if ([] === $layouts) {
+            return array_values($hookables);
+        }
+
+        $code = $sections = $added = [];
         foreach ($hookables as $hookable) {
-            $override = $overrides[$hookable->hookName][$hookable->name] ?? null;
-            if (null === $override) {
-                $result[$hookable->name] = $hookable;
-
-                continue;
-            }
-
-            if (!$override->disabled) {
-                $result[$hookable->name] = $this->override($hookable, $override);
+            $code[] = $hookable->name;
+            $override = ($layouts[$hookable->hookName] ?? null)?->sections[$hookable->name] ?? null;
+            if (true !== $override?->disabled) {
+                $sections[$hookable->name] = null === $override ? $hookable : $this->override($hookable, $override);
             }
         }
 
-        foreach ($hooksNames as $hookName) {
-            foreach ($overrides[$hookName] ?? [] as $name => $override) {
-                if (null === $override->type || $override->disabled || isset($result[$name])) {
+        foreach ($layouts as $hookName => $layout) {
+            foreach ($layout->added() as $name) {
+                if (in_array($name, $code, true) || $layout->sections[$name]->disabled) {
                     continue;
                 }
 
-                $section = $this->create($hookName, $override, $preview);
+                $section = $this->create($hookName, $layout->sections[$name], $catalog, $preview);
                 if (null !== $section) {
-                    $result[$name] = $section;
+                    $sections[$name] = $section;
+                    $added[] = $name;
                 }
             }
         }
 
-        $result = array_values($result);
-        // Stable sort: equal priorities keep the order Twig Hooks gave them.
-        usort($result, static fn (AbstractHookable $a, AbstractHookable $b): int => $b->priority() <=> $a->priority());
+        // Hooks that share a template are merged: the first one with an order of its own decides.
+        $orders = array_filter(array_map(static fn (ZoneLayout $layout): array => $layout->order, $layouts));
+        $order = SectionOrder::merge($code, array_values($orders)[0] ?? [], $added);
 
-        return $result;
+        return array_values(array_filter(array_map(static fn (string $name): ?AbstractHookable => $sections[$name] ?? null, $order)));
     }
 
     /** Builds the hookable of a section the merchant added; null when its type is not registered. */
-    public function create(string $hookName, SectionOverride $override, bool $preview = false): ?AbstractHookable
+    public function create(string $hookName, SectionOverride $override, SectionCatalog $catalog, bool $preview = false): ?AbstractHookable
     {
-        $type = $this->catalog->getSectionType((string) $override->type);
+        $type = $catalog->getSectionType((string) $override->type);
         if (null === $type) {
             return null;
         }
 
+        $allowed = $catalog->getSectionBlocks((string) $override->type);
         $configuration = array_replace($override->settings, [
-            'blocks' => $this->blocks(Marker::nodeKey($hookName, $override->name), $override->blocks, $this->catalog->getSectionBlocks((string) $override->type), $preview),
+            'blocks' => $this->blocks(Marker::nodeKey($hookName, $override->name), $override->blocks, $allowed, $catalog, $preview),
         ]);
 
         if (null !== $type['component']) {
-            return new HookableComponent($hookName, $override->name, $type['component'], array_replace($type['props'], $override->props), [], $configuration, $override->priority);
+            return new HookableComponent($hookName, $override->name, $type['component'], array_replace($type['props'], $override->props), [], $configuration);
         }
 
-        if (null === $type['template']) {
-            return null;
-        }
-
-        return new HookableTemplate($hookName, $override->name, $type['template'], [], $configuration, $override->priority);
+        return null === $type['template'] ? null : new HookableTemplate($hookName, $override->name, $type['template'], [], $configuration);
     }
 
     /**
@@ -88,11 +83,11 @@ final class LayoutApplier
      *
      * @return list<array<string, mixed>> what the block templates receive
      */
-    private function blocks(string $sectionKey, array $blocks, array $allowed, bool $preview): array
+    private function blocks(string $sectionKey, array $blocks, array $allowed, SectionCatalog $catalog, bool $preview): array
     {
         $result = [];
         foreach ($blocks as $block) {
-            $type = in_array($block->type, $allowed, true) ? $this->catalog->getBlockType($block->type) : null;
+            $type = in_array($block->type, $allowed, true) ? $catalog->getBlockType($block->type) : null;
             if (null === $type || $block->disabled) {
                 continue;
             }
@@ -104,7 +99,7 @@ final class LayoutApplier
                 'template' => $type['template'],
                 'settings' => $block->settings,
                 'bindings' => $block->bindings,
-                'blocks' => $this->blocks($sectionKey, $block->children, $this->catalog->getBlockChildren($block->type), $preview),
+                'blocks' => $this->blocks($sectionKey, $block->children, $catalog->getBlockChildren($block->type), $catalog, $preview),
                 'open' => $preview ? Marker::open($key) : '',
                 'close' => $preview ? Marker::close($key) : '',
             ];
@@ -116,7 +111,6 @@ final class LayoutApplier
     private function override(AbstractHookable $hookable, SectionOverride $override): AbstractHookable
     {
         $configuration = array_replace($hookable->configuration, $override->settings);
-        $priority = $override->priority ?? $hookable->priority();
 
         return match (true) {
             $hookable instanceof HookableTemplate => new HookableTemplate(
@@ -125,7 +119,7 @@ final class LayoutApplier
                 $hookable->template,
                 $hookable->context,
                 $configuration,
-                $priority,
+                $hookable->priority(),
                 $hookable->condition,
             ),
             $hookable instanceof HookableComponent => new HookableComponent(
@@ -135,7 +129,7 @@ final class LayoutApplier
                 array_replace($hookable->props, $override->props),
                 $hookable->context,
                 $configuration,
-                $priority,
+                $hookable->priority(),
                 $hookable->condition,
             ),
             default => $hookable,

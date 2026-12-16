@@ -20,7 +20,7 @@ final class SourceResolverTest extends TestCase
     protected function setUp(): void
     {
         $this->resolver = new SourceResolver(
-            CatalogFactory::create(),
+            CatalogFactory::provider(),
             PropertyAccess::createPropertyAccessor(),
             new RichTextSanitizer(),
             new RequestStack(),

@@ -77,8 +77,9 @@ composer-unused:
 test-js:
 	@ENV=$(ENV) DOCKER_USER=$(DOCKER_USER) $(DOCKER_COMPOSE) run --rm nodejs "yarn install --no-lockfile --silent && yarn test"
 
+# Yarn keeps its copy of the plugin's own packages until their version changes, so it goes first.
 build-assets:
-	@ENV=$(ENV) DOCKER_USER=$(DOCKER_USER) $(DOCKER_COMPOSE) run --rm nodejs
+	@ENV=$(ENV) DOCKER_USER=$(DOCKER_USER) $(DOCKER_COMPOSE) run --rm nodejs "cd vendor/sylius/test-application && rm -rf node_modules/@odiseoteam && yarn install --force && yarn build"
 
 phpunit:
 	@ENV=$(ENV) DOCKER_USER=$(DOCKER_USER) $(DOCKER_COMPOSE) run --rm php vendor/bin/phpunit

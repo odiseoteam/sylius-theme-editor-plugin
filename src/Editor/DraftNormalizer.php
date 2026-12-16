@@ -6,16 +6,16 @@ namespace Odiseo\SyliusThemeEditorPlugin\Editor;
 
 use Odiseo\SyliusThemeEditorPlugin\Catalog\SectionCatalog;
 use Odiseo\SyliusThemeEditorPlugin\Layout\Block;
-use Odiseo\SyliusThemeEditorPlugin\Layout\DbalLayoutProvider;
-use Odiseo\SyliusThemeEditorPlugin\Layout\LayoutRepository;
+use Odiseo\SyliusThemeEditorPlugin\Layout\LayoutStorageInterface;
 use Odiseo\SyliusThemeEditorPlugin\Layout\SectionOverride;
+use Odiseo\SyliusThemeEditorPlugin\Layout\ZoneLayout;
 
 /**
- * Turns what the editor sends into layout rows. Only hooks of the page, known sections and declared
- * fields get through; the list order becomes the priority.
+ * Turns what the editor sends into documents to store. Only zones of the page, known sections and
+ * declared fields get through, and only what differs from the code is kept.
  *
- * @phpstan-import-type Row from LayoutRepository
  * @phpstan-import-type Field from SectionCatalog
+ * @phpstan-import-type Document from LayoutStorageInterface
  */
 final class DraftNormalizer
 {
@@ -32,135 +32,125 @@ final class DraftNormalizer
 
     public function __construct(
         private readonly CodeLayout $codeLayout,
-        private readonly SectionCatalog $catalog,
         private readonly FieldCleaner $cleaner,
     ) {
     }
 
-    /**
-     * @param array<mixed> $payload
-     *
-     * @return array<string, list<Row>> rows by hook; theme settings under the pseudo hook
-     */
-    public function normalize(string $pageCode, array $payload): array
+    /** @param array<mixed> $payload */
+    public function normalize(SectionCatalog $catalog, string $pageCode, array $payload): EditorDraft
     {
-        $hooks = is_array($payload['hooks'] ?? null) ? $payload['hooks'] : [];
-        $result = [];
-
-        foreach ($this->catalog->getRoots($pageCode) as $group => $root) {
+        $zones = is_array($payload['zones'] ?? null) ? $payload['zones'] : [];
+        $documents = [];
+        foreach ($catalog->getRoots($pageCode) as $group => $root) {
             // Header and footer show on every page: only the template can use what this page offers.
-            $sources = SectionCatalog::GROUP_TEMPLATE === $group ? array_keys($this->catalog->getPageSources($pageCode)) : [];
-            $this->collect($root['hook'], 1, 'root', $hooks, $result, $sources);
+            $sources = SectionCatalog::GROUP_TEMPLATE === $group ? array_keys($catalog->getPageSources($pageCode)) : [];
+            $this->collect($catalog, $root['hook'], 1, 'root', $zones, $documents, $sources);
+        }
+
+        $revisions = [];
+        foreach (array_keys($documents) as $zone) {
+            $revisions[$zone] = $this->revision($zones[$zone] ?? null);
         }
 
         if (is_array($payload['theme'] ?? null)) {
-            [$settings] = $this->cleaner->split($this->catalog->getThemeFields(), $payload['theme']);
-            $result[DbalLayoutProvider::THEME_HOOK] = [[
-                'name' => DbalLayoutProvider::THEME_NAME,
-                'type' => null,
-                'priority' => null,
-                'disabled' => false,
-                'settings' => $settings,
-                'props' => [],
-                'blocks' => [],
-            ]];
+            $values = $payload['theme']['values'] ?? null;
+            [$settings] = $this->cleaner->split($catalog->getThemeFields(), is_array($values) ? $values : []);
+            $documents[LayoutStorageInterface::THEME_ZONE] = array_filter(['settings' => $settings]);
+            $revisions[LayoutStorageInterface::THEME_ZONE] = $this->revision($payload['theme']);
         }
 
-        return $result;
+        return new EditorDraft($documents, $revisions);
+    }
+
+    private function revision(mixed $zone): string
+    {
+        return is_array($zone) && is_string($zone['revision'] ?? null) ? $zone['revision'] : '';
     }
 
     /**
      * Normalizes a hook and, through its core sections, the hooks below it.
      *
      * @param 'root'|'nested'|null $addable which section types the merchant may add to this hook
-     * @param array<mixed> $hooks
-     * @param array<string, list<Row>> $result
+     * @param array<mixed> $zones
+     * @param array<string, Document> $documents
      * @param list<string> $sources
      */
-    private function collect(string $hook, int $depth, ?string $addable, array $hooks, array &$result, array $sources): void
+    private function collect(SectionCatalog $catalog, string $hook, int $depth, ?string $addable, array $zones, array &$documents, array $sources): void
     {
         $names = $this->codeLayout->names($hook);
         if ([] === $names) {
             return;
         }
 
-        if (is_array($hooks[$hook] ?? null)) {
-            $result[$hook] = $this->normalizeHook($hook, $hooks[$hook], $addable, $sources);
+        $zone = $zones[$hook] ?? null;
+        if (is_array($zone) && is_array($zone['sections'] ?? null)) {
+            $documents[$hook] = $this->normalizeZone($catalog, $hook, $zone['sections'], $addable, $sources)->toDocument();
         }
 
         if ($depth >= SectionCatalog::MAX_DEPTH) {
             return;
         }
-
         foreach ($names as $name) {
-            $this->collect($hook . '.' . $name, $depth + 1, $this->catalog->acceptsSections($hook, $name) ? 'nested' : null, $hooks, $result, $sources);
+            $this->collect($catalog, $hook . '.' . $name, $depth + 1, $catalog->acceptsSections($hook, $name) ? 'nested' : null, $zones, $documents, $sources);
         }
     }
 
     /**
+     * @param array<mixed> $items every section of the hook, in order
      * @param 'root'|'nested'|null $addable
-     * @param array<mixed> $sections
      * @param list<string> $sources
-     *
-     * @return list<Row>
      */
-    private function normalizeHook(string $hook, array $sections, ?string $addable, array $sources): array
+    private function normalizeZone(SectionCatalog $catalog, string $hook, array $items, ?string $addable, array $sources): ZoneLayout
     {
-        $sections = array_slice(array_values($sections), 0, self::MAX_ITEMS);
-        $coreNames = $this->codeLayout->names($hook);
-
-        $rows = [];
-        $seen = [];
-        foreach ($sections as $index => $item) {
+        $code = $this->codeLayout->names($hook);
+        $sections = [];
+        foreach (array_slice(array_values($items), 0, self::MAX_ITEMS) as $item) {
             if (!is_array($item)) {
                 continue;
             }
 
             $id = is_string($item['id'] ?? null) ? $item['id'] : '';
             $type = is_string($item['type'] ?? null) ? $item['type'] : null;
-            if (1 !== preg_match(self::ID_PATTERN, $id) || isset($seen[$id]) || !$this->isKnown($id, $type, $coreNames, $addable)) {
+            if (1 !== preg_match(self::ID_PATTERN, $id) || isset($sections[$id]) || !$this->isKnown($catalog, $id, $type, $code, $addable)) {
                 continue;
             }
-            $seen[$id] = true;
 
             [$settings, $props] = $this->cleaner->split(
-                $this->catalog->getFields($hook, $id, $type),
+                $catalog->getFields($hook, $id, $type),
                 is_array($item['values'] ?? null) ? $item['values'] : [],
             );
-
-            $label = $this->label($item['label'] ?? null);
-            if (null !== $label) {
-                $settings[SectionOverride::LABEL_KEY] = $label;
-            }
             $blockIds = [];
 
-            $rows[] = [
-                'name' => $id,
-                'type' => $type,
-                'priority' => (count($sections) - $index) * 10,
-                'disabled' => false === ($item['visible'] ?? true),
-                'settings' => $settings,
-                'props' => $props,
-                'blocks' => null === $type ? [] : $this->normalizeBlocks($this->catalog->getSectionBlocks($type), $item['blocks'] ?? null, $blockIds, 1, $sources),
-            ];
+            $sections[$id] = new SectionOverride(
+                $id,
+                $type,
+                false === ($item['visible'] ?? true),
+                $settings,
+                $props,
+                $this->label($item['label'] ?? null),
+                null === $type ? [] : $this->normalizeBlocks($catalog, $catalog->getSectionBlocks($type), $item['blocks'] ?? null, $blockIds, 1, $sources),
+            );
         }
 
-        return $rows;
+        // Numeric ids would be integer keys.
+        $order = array_map('strval', array_keys($sections));
+
+        return new ZoneLayout($order === array_values(array_intersect($code, $order)) ? [] : $order, $sections);
     }
 
     /**
-     * @param array<string> $coreNames
+     * @param list<string> $code
      * @param 'root'|'nested'|null $addable
      */
-    private function isKnown(string $id, ?string $type, array $coreNames, ?string $addable): bool
+    private function isKnown(SectionCatalog $catalog, string $id, ?string $type, array $code, ?string $addable): bool
     {
         if (null === $type) {
-            return in_array($id, $coreNames, true);
+            return in_array($id, $code, true);
         }
 
-        $definition = null === $addable ? null : $this->catalog->getSectionType($type);
+        $definition = null === $addable ? null : $catalog->getSectionType($type);
 
-        return null !== $definition && $definition[$addable] && !in_array($id, $coreNames, true);
+        return null !== $definition && $definition[$addable] && !in_array($id, $code, true);
     }
 
     /**
@@ -170,7 +160,7 @@ final class DraftNormalizer
      *
      * @return list<Block>
      */
-    private function normalizeBlocks(array $allowed, mixed $blocks, array &$seen, int $depth, array $sources): array
+    private function normalizeBlocks(SectionCatalog $catalog, array $allowed, mixed $blocks, array &$seen, int $depth, array $sources): array
     {
         if (!is_array($blocks) || $depth > SectionCatalog::MAX_BLOCK_DEPTH) {
             return [];
@@ -184,7 +174,7 @@ final class DraftNormalizer
 
             $id = is_string($block['id'] ?? null) ? $block['id'] : '';
             $type = is_string($block['type'] ?? null) ? $block['type'] : '';
-            $definition = in_array($type, $allowed, true) ? $this->catalog->getBlockType($type) : null;
+            $definition = in_array($type, $allowed, true) ? $catalog->getBlockType($type) : null;
             if (1 !== preg_match(self::ID_PATTERN, $id) || isset($seen[$id]) || null === $definition) {
                 continue;
             }
@@ -197,8 +187,8 @@ final class DraftNormalizer
                 false === ($block['visible'] ?? true),
                 $settings,
                 $this->label($block['label'] ?? null),
-                $this->bindings($definition['fields'], $block['bindings'] ?? null, $sources),
-                $this->normalizeBlocks($this->catalog->getBlockChildren($type), $block['blocks'] ?? null, $seen, $depth + 1, $sources),
+                $this->bindings($catalog, $definition['fields'], $block['bindings'] ?? null, $sources),
+                $this->normalizeBlocks($catalog, $catalog->getBlockChildren($type), $block['blocks'] ?? null, $seen, $depth + 1, $sources),
             );
         }
 
@@ -218,14 +208,14 @@ final class DraftNormalizer
      *
      * @return array<string, string>
      */
-    private function bindings(array $fields, mixed $bindings, array $sources): array
+    private function bindings(SectionCatalog $catalog, array $fields, mixed $bindings, array $sources): array
     {
         $result = [];
         foreach (is_array($bindings) ? $bindings : [] as $name => $binding) {
             if (!is_string($name) || !is_string($binding) || !isset($fields[$name]) || !in_array($fields[$name]['type'], self::BINDABLE_TYPES, true)) {
                 continue;
             }
-            if (in_array(explode('.', $binding)[0], $sources, true) && null !== $this->catalog->getSourceField($binding)) {
+            if (in_array(explode('.', $binding)[0], $sources, true) && null !== $catalog->getSourceField($binding)) {
                 $result[$name] = $binding;
             }
         }

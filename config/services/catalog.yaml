@@ -9,3 +9,7 @@ services:
             - '%odiseo_theme_editor.core_sections%'
             - '%odiseo_theme_editor.sources%'
             - '%odiseo_theme_editor.theme_settings%'
+
+    odiseo_theme_editor.catalog.provider:
+        class: Odiseo\SyliusThemeEditorPlugin\Catalog\ConfiguredSectionCatalogProvider
+        arguments: ['@odiseo_theme_editor.catalog']

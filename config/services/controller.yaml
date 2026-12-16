@@ -26,10 +26,12 @@ services:
             - '@twig'
             - '@router'
             - '@odiseo_theme_editor.controller.admin.csrf'
-            - '@odiseo_theme_editor.catalog'
+            - '@odiseo_theme_editor.catalog.provider'
+            - '@odiseo_theme_editor.scope.resolver'
+            - '@odiseo_theme_editor.content.shop_context'
             - '@odiseo_theme_editor.editor.state_builder'
             - '@odiseo_theme_editor.editor.draft_normalizer'
-            - '@odiseo_theme_editor.layout.repository'
+            - '@odiseo_theme_editor.layout.storage'
             - '@odiseo_theme_editor.preview.url_generator'
             - '@translator'
 
@@ -39,6 +41,6 @@ services:
         arguments:
             - '@twig'
             - '@odiseo_theme_editor.layout.preview_context'
-            - '@odiseo_theme_editor.catalog'
+            - '@odiseo_theme_editor.catalog.provider'
             - '@odiseo_theme_editor.layout.provider'
             - '@odiseo_theme_editor.editor.presets'

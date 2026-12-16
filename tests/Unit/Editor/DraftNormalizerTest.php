@@ -8,9 +8,7 @@ use Odiseo\SyliusThemeEditorPlugin\Content\RichTextSanitizer;
 use Odiseo\SyliusThemeEditorPlugin\Editor\CodeLayout;
 use Odiseo\SyliusThemeEditorPlugin\Editor\DraftNormalizer;
 use Odiseo\SyliusThemeEditorPlugin\Editor\FieldCleaner;
-use Odiseo\SyliusThemeEditorPlugin\Layout\Block;
-use Odiseo\SyliusThemeEditorPlugin\Layout\DbalLayoutProvider;
-use Odiseo\SyliusThemeEditorPlugin\Layout\SectionOverride;
+use Odiseo\SyliusThemeEditorPlugin\Layout\LayoutStorageInterface;
 use PHPUnit\Framework\TestCase;
 use Sylius\TwigHooks\Hookable\HookableComponent;
 use Sylius\TwigHooks\Hookable\HookableTemplate;
@@ -39,36 +37,55 @@ final class DraftNormalizerTest extends TestCase
             new HookableTemplate(CatalogFactory::PRODUCT, 'info', 'info.html.twig'),
         ], new HookableMerger());
 
-        $this->normalizer = new DraftNormalizer(new CodeLayout($registry), CatalogFactory::create(), new FieldCleaner(new RichTextSanitizer()));
+        $this->normalizer = new DraftNormalizer(new CodeLayout($registry), new FieldCleaner(new RichTextSanitizer()));
     }
 
-    public function testTheListOrderBecomesThePriority(): void
+    public function testSendingThePageAsItIsInCodeGivesAnEmptyDocument(): void
     {
-        $rows = $this->normalizer->normalize('home', ['hooks' => [self::HOOK => [
-            ['id' => 'latest_deals', 'type' => null, 'visible' => true, 'values' => []],
-            ['id' => 'custom_promo', 'type' => 'hero', 'visible' => true, 'values' => ['title' => 'Promo']],
-            ['id' => 'banner', 'type' => null, 'visible' => false, 'values' => []],
-        ]]])[self::HOOK];
+        self::assertSame([], $this->home([
+            ['id' => 'banner', 'type' => null, 'visible' => true, 'values' => [], 'label' => null],
+            ['id' => 'latest_deals', 'type' => null, 'visible' => true, 'values' => [], 'label' => null],
+        ]));
+    }
 
-        self::assertSame(['latest_deals', 'custom_promo', 'banner'], array_column($rows, 'name'));
-        self::assertSame([30, 20, 10], array_column($rows, 'priority'));
-        self::assertSame([false, false, true], array_column($rows, 'disabled'));
-        self::assertSame(['title' => 'Promo'], $rows[1]['settings']);
+    public function testHidingOneSectionStoresOnlyThatSection(): void
+    {
+        self::assertSame(['sections' => ['latest_deals' => ['disabled' => true]]], $this->home([
+            ['id' => 'banner', 'type' => null],
+            ['id' => 'latest_deals', 'type' => null, 'visible' => false],
+        ]));
+    }
+
+    public function testMovingSectionsStoresOnlyTheOrder(): void
+    {
+        self::assertSame(['order' => ['latest_deals', 'banner']], $this->home([
+            ['id' => 'latest_deals', 'type' => null],
+            ['id' => 'banner', 'type' => null],
+        ]));
+    }
+
+    public function testAnAddedSectionIsStoredWithItsPlace(): void
+    {
+        self::assertSame([
+            'order' => ['banner', 'custom_promo', 'latest_deals'],
+            'sections' => ['custom_promo' => ['type' => 'hero', 'settings' => ['title' => 'Promo']]],
+        ], $this->home([
+            ['id' => 'banner', 'type' => null],
+            ['id' => 'custom_promo', 'type' => 'hero', 'values' => ['title' => 'Promo']],
+            ['id' => 'latest_deals', 'type' => null],
+        ]));
     }
 
     public function testItSplitsCoreFieldsAndClampsNumbers(): void
     {
-        $rows = $this->normalizer->normalize('home', ['hooks' => [self::HOOK => [
+        self::assertSame(['settings' => ['title' => 'Deals'], 'props' => ['limit' => 12]], $this->section($this->home([
             ['id' => 'latest_deals', 'type' => null, 'values' => ['title' => '  Deals  ', 'limit' => '99', 'unknown' => 'x']],
-        ]]])[self::HOOK];
-
-        self::assertSame(['title' => 'Deals'], $rows[0]['settings']);
-        self::assertSame(['limit' => 12], $rows[0]['props']);
+        ]), 'latest_deals'));
     }
 
     public function testItDropsUnknownSectionsAndInvalidValues(): void
     {
-        $rows = $this->normalizer->normalize('home', ['hooks' => [self::HOOK => [
+        $document = $this->home([
             ['id' => 'not_in_code', 'type' => null],
             ['id' => '../evil', 'type' => 'hero'],
             ['id' => 'custom_a', 'type' => 'not_registered'],
@@ -76,44 +93,44 @@ final class DraftNormalizerTest extends TestCase
             ['id' => 'banner', 'type' => 'hero'],
             ['id' => 'custom_b', 'type' => 'hero', 'values' => ['background' => 'red;position:fixed', 'title' => '', 'height' => 'huge', 'full_width' => 'yes', 'link' => 'javascript:alert(1)']],
             ['id' => 'custom_b', 'type' => 'hero'],
-        ]]])[self::HOOK];
+        ]);
 
-        self::assertSame(['custom_b'], array_column($rows, 'name'));
-        self::assertSame([], $rows[0]['settings']);
+        self::assertSame(['order' => ['custom_b'], 'sections' => ['custom_b' => ['type' => 'hero']]], $document);
     }
 
     public function testItKeepsOnlyTheBlocksTheSectionAccepts(): void
     {
-        $rows = $this->normalizer->normalize('home', ['hooks' => [self::HOOK => [
-            ['id' => 'custom_b', 'type' => 'hero', 'blocks' => [
-                ['id' => 'h1', 'type' => 'heading', 'visible' => false, 'values' => ['text' => 'Hi', 'other' => 'x']],
-                ['id' => 'h1', 'type' => 'heading'],
-                ['id' => 'x1', 'type' => 'unknown'],
-            ]],
-        ]]])[self::HOOK];
+        self::assertSame([['id' => 'h1', 'type' => 'heading', 'disabled' => true, 'settings' => ['text' => 'Hi']]], $this->blocks([
+            ['id' => 'h1', 'type' => 'heading', 'visible' => false, 'values' => ['text' => 'Hi', 'other' => 'x']],
+            ['id' => 'h1', 'type' => 'heading'],
+            ['id' => 'x1', 'type' => 'unknown'],
+        ]));
+    }
 
-        self::assertSame([['id' => 'h1', 'type' => 'heading', 'disabled' => true, 'settings' => ['text' => 'Hi']]], $this->export($rows[0]['blocks']));
+    public function testNamesAreKeptAsPlainText(): void
+    {
+        $document = $this->home([
+            ['id' => 'banner', 'type' => null, 'label' => ' <b>Main</b> '],
+            ['id' => 'latest_deals', 'type' => null, 'label' => '   '],
+        ]);
+
+        self::assertSame(['sections' => ['banner' => ['label' => 'Main']]], $document);
     }
 
     public function testBlocksNestInsideTheContainersThatAcceptThem(): void
     {
-        $rows = $this->normalizer->normalize('home', ['hooks' => [self::HOOK => [
-            ['id' => 'custom_b', 'type' => 'hero', 'label' => ' <b>Promo</b> ', 'blocks' => [
-                ['id' => 'g1', 'type' => 'group', 'label' => 'Columns', 'blocks' => [
-                    ['id' => 'h1', 'type' => 'heading'],
-                    ['id' => 'i1', 'type' => 'item'],
-                    ['id' => 'g1', 'type' => 'group'],
-                    ['id' => 'a1', 'type' => 'accordion', 'blocks' => [['id' => 'i2', 'type' => 'item'], ['id' => 'h2', 'type' => 'heading']]],
-                ]],
-                ['id' => 'i3', 'type' => 'item'],
-            ]],
-        ]]])[self::HOOK];
-
-        self::assertSame('Promo', $rows[0]['settings'][SectionOverride::LABEL_KEY]);
         self::assertSame([['id' => 'g1', 'type' => 'group', 'label' => 'Columns', 'blocks' => [
             ['id' => 'h1', 'type' => 'heading'],
             ['id' => 'a1', 'type' => 'accordion', 'blocks' => [['id' => 'i2', 'type' => 'item']]],
-        ]]], $this->export($rows[0]['blocks']));
+        ]]], $this->blocks([
+            ['id' => 'g1', 'type' => 'group', 'label' => 'Columns', 'blocks' => [
+                ['id' => 'h1', 'type' => 'heading'],
+                ['id' => 'i1', 'type' => 'item'],
+                ['id' => 'g1', 'type' => 'group'],
+                ['id' => 'a1', 'type' => 'accordion', 'blocks' => [['id' => 'i2', 'type' => 'item'], ['id' => 'h2', 'type' => 'heading']]],
+            ]],
+            ['id' => 'i3', 'type' => 'item'],
+        ]));
     }
 
     public function testBlocksStopNestingAtTheDepthLimit(): void
@@ -123,70 +140,121 @@ final class DraftNormalizerTest extends TestCase
             $blocks = [['id' => 'g' . $depth, 'type' => 'group', 'blocks' => $blocks]];
         }
 
-        $rows = $this->normalizer->normalize('home', ['hooks' => [self::HOOK => [['id' => 'custom_b', 'type' => 'hero', 'blocks' => $blocks]]]])[self::HOOK];
-
-        $depth = 0;
-        for ($level = $rows[0]['blocks']; [] !== $level; $level = $level[0]->children) {
-            ++$depth;
-        }
-        self::assertSame(4, $depth);
+        self::assertSame(4, substr_count((string) json_encode($this->blocks($blocks)), '"type":"group"'));
     }
 
     public function testRichTextAndLinksAreCleaned(): void
     {
-        $rows = $this->normalizer->normalize('home', ['hooks' => [self::HOOK => [
-            ['id' => 'custom_b', 'type' => 'hero', 'blocks' => [
-                ['id' => 't1', 'type' => 'text', 'values' => ['text' => '<p onclick="x()">Hi <script>alert(1)</script><b>there</b></p>', 'link' => 'product:T_SHIRT']],
-                ['id' => 't2', 'type' => 'text', 'values' => ['text' => '<p> </p>', 'link' => 'javascript:alert(1)']],
-            ]],
-        ]]])[self::HOOK];
-
-        self::assertSame(['text' => '<p>Hi <strong>there</strong></p>', 'link' => 'product:T_SHIRT'], $rows[0]['blocks'][0]->settings);
-        self::assertSame([], $rows[0]['blocks'][1]->settings);
+        self::assertSame([
+            ['id' => 't1', 'type' => 'text', 'settings' => ['text' => '<p>Hi <strong>there</strong></p>', 'link' => 'product:T_SHIRT']],
+            ['id' => 't2', 'type' => 'text'],
+        ], $this->blocks([
+            ['id' => 't1', 'type' => 'text', 'values' => ['text' => '<p onclick="x()">Hi <script>alert(1)</script><b>there</b></p>', 'link' => 'product:T_SHIRT']],
+            ['id' => 't2', 'type' => 'text', 'values' => ['text' => '<p> </p>', 'link' => 'javascript:alert(1)']],
+        ]));
     }
 
     public function testOnlyTheTemplateOfAPageCanUseItsDynamicSources(): void
     {
-        $block = ['id' => 'h1', 'type' => 'heading', 'bindings' => ['text' => 'product.name', 'missing' => 'product.name']];
-        $section = [['id' => 'custom_b', 'type' => 'hero', 'blocks' => [$block, ['id' => 'h2', 'type' => 'heading', 'bindings' => ['text' => 'product.unknown']]]]];
+        $sections = [['id' => 'custom_b', 'type' => 'hero', 'blocks' => [
+            ['id' => 'h1', 'type' => 'heading', 'bindings' => ['text' => 'product.name', 'missing' => 'product.name']],
+            ['id' => 'h2', 'type' => 'heading', 'bindings' => ['text' => 'product.unknown']],
+        ]]];
+        $plain = [['id' => 'h1', 'type' => 'heading'], ['id' => 'h2', 'type' => 'heading']];
 
-        $product = $this->normalizer->normalize('product', ['hooks' => [CatalogFactory::PRODUCT => $section, CatalogFactory::HEADER => $section]]);
-        $home = $this->normalizer->normalize('home', ['hooks' => [self::HOOK => $section]]);
+        $product = $this->documents('product', [CatalogFactory::PRODUCT => $sections, CatalogFactory::HEADER => $sections]);
+        $home = $this->documents('home', [self::HOOK => $sections]);
 
-        self::assertSame(['text' => 'product.name'], $product[CatalogFactory::PRODUCT][0]['blocks'][0]->bindings);
-        self::assertSame([], $product[CatalogFactory::PRODUCT][0]['blocks'][1]->bindings);
-        self::assertSame([], $product[CatalogFactory::HEADER][0]['blocks'][0]->bindings);
-        self::assertSame([], $home[self::HOOK][0]['blocks'][0]->bindings);
+        self::assertSame(
+            [['id' => 'h1', 'type' => 'heading', 'bindings' => ['text' => 'product.name']], ['id' => 'h2', 'type' => 'heading']],
+            $this->section($product[CatalogFactory::PRODUCT], 'custom_b')['blocks'] ?? null,
+        );
+        self::assertSame($plain, $this->section($product[CatalogFactory::HEADER], 'custom_b')['blocks'] ?? null);
+        self::assertSame($plain, $this->section($home[self::HOOK], 'custom_b')['blocks'] ?? null);
     }
 
     public function testNestedHooksOnlyTakeSectionsWhereTheParentAcceptsThem(): void
     {
         $note = ['id' => 'custom_note', 'type' => 'note', 'values' => ['text' => 'Free shipping']];
-        $result = $this->normalizer->normalize('home', ['hooks' => [
+
+        $documents = $this->documents('home', [
             self::BANNER_HOOK => [['id' => 'image', 'type' => null], $note],
             self::DEALS_HOOK => [['id' => 'title', 'type' => null], $note],
             'sylius_shop.checkout.complete' => [['id' => 'anything', 'type' => null]],
-        ]]);
+        ]);
 
-        self::assertSame(['image', 'custom_note'], array_column($result[self::BANNER_HOOK], 'name'));
-        self::assertSame(['title'], array_column($result[self::DEALS_HOOK], 'name'));
-        self::assertArrayNotHasKey('sylius_shop.checkout.complete', $result);
+        self::assertSame(['image', 'custom_note'], $documents[self::BANNER_HOOK]['order'] ?? null);
+        self::assertSame([], $documents[self::DEALS_HOOK]);
+        self::assertArrayNotHasKey('sylius_shop.checkout.complete', $documents);
     }
 
-    public function testThemeSettingsAreStoredAsOneRow(): void
+    public function testOnlyWhatWasSentIsReturnedWithTheRevisionItCameFrom(): void
     {
-        $result = $this->normalizer->normalize('home', ['theme' => ['primary' => '#D6336C', 'unknown' => 'x']]);
+        $draft = $this->normalizer->normalize(CatalogFactory::create(), 'home', [
+            'zones' => [self::HOOK => ['revision' => 'abc', 'sections' => []], self::BANNER_HOOK => ['revision' => 7, 'sections' => []]],
+        ]);
 
-        self::assertSame(['primary' => '#d6336c'], $result[DbalLayoutProvider::THEME_HOOK][0]['settings']);
+        self::assertSame([self::HOOK, self::BANNER_HOOK], array_keys($draft->documents));
+        self::assertSame([self::HOOK => 'abc', self::BANNER_HOOK => ''], $draft->revisions);
+    }
+
+    public function testThemeSettingsAreAZoneOfTheirOwn(): void
+    {
+        $draft = $this->normalizer->normalize(CatalogFactory::create(), 'home', ['theme' => ['revision' => 'abc', 'values' => ['primary' => '#D6336C', 'unknown' => 'x']]]);
+
+        self::assertSame([LayoutStorageInterface::THEME_ZONE => ['settings' => ['primary' => '#d6336c']]], $draft->documents);
+        self::assertSame([LayoutStorageInterface::THEME_ZONE => 'abc'], $draft->revisions);
+    }
+
+    public function testThemeSettingsWithoutValuesAreEmpty(): void
+    {
+        $draft = $this->normalizer->normalize(CatalogFactory::create(), 'home', ['theme' => ['values' => []]]);
+
+        self::assertSame([LayoutStorageInterface::THEME_ZONE => []], $draft->documents);
     }
 
     /**
-     * @param list<Block> $blocks
+     * @param array<string, list<array<string, mixed>>> $zones
      *
-     * @return list<array<string, mixed>>
+     * @return array<string, array<string, mixed>>
      */
-    private function export(array $blocks): array
+    private function documents(string $page, array $zones): array
     {
-        return array_map(static fn (Block $block): array => $block->toArray(), $blocks);
+        return $this->normalizer->normalize(CatalogFactory::create(), $page, [
+            'zones' => array_map(static fn (array $sections): array => ['revision' => '', 'sections' => $sections], $zones),
+        ])->documents;
+    }
+
+    /**
+     * @param list<array<string, mixed>> $sections
+     *
+     * @return array<string, mixed>
+     */
+    private function home(array $sections): array
+    {
+        return $this->documents('home', [self::HOOK => $sections])[self::HOOK];
+    }
+
+    /**
+     * @param array<string, mixed> $document
+     *
+     * @return array<string, mixed>|null
+     */
+    private function section(array $document, string $name): ?array
+    {
+        /** @var array<string, array<string, mixed>> $sections */
+        $sections = $document['sections'] ?? [];
+
+        return $sections[$name] ?? null;
+    }
+
+    /**
+     * @param list<array<string, mixed>> $blocks what the editor sends for an added section
+     *
+     * @return mixed what is stored
+     */
+    private function blocks(array $blocks): mixed
+    {
+        return $this->section($this->home([['id' => 'custom_b', 'type' => 'hero', 'blocks' => $blocks]]), 'custom_b')['blocks'] ?? null;
     }
 }

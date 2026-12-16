@@ -24,9 +24,4 @@ final class PreviewContext
 
         return '' !== $token && $this->previewToken->isValid($token);
     }
-
-    public function getStage(): string
-    {
-        return $this->isPreview() ? LayoutStage::DRAFT : LayoutStage::LIVE;
-    }
 }

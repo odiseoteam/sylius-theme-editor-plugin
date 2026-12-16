@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Odiseo\SyliusThemeEditorPlugin\Preview;
 
-use Odiseo\SyliusThemeEditorPlugin\Catalog\SectionCatalog;
+use Odiseo\SyliusThemeEditorPlugin\Catalog\SectionCatalogProviderInterface;
 use Odiseo\SyliusThemeEditorPlugin\Layout\PreviewContext;
 use Sylius\TwigHooks\Hookable\AbstractHookable;
 use Sylius\TwigHooks\Hookable\Metadata\HookableMetadata;
@@ -16,14 +16,14 @@ final class PreviewHookableRenderer implements HookableRendererInterface
     public function __construct(
         private readonly HookableRendererInterface $inner,
         private readonly PreviewContext $previewContext,
-        private readonly SectionCatalog $catalog,
+        private readonly SectionCatalogProviderInterface $catalogs,
     ) {
     }
 
     public function render(AbstractHookable $hookable, HookableMetadata $metadata): string
     {
         $html = $this->inner->render($hookable, $metadata);
-        if (null === $this->catalog->depthOf($hookable->hookName) || !$this->previewContext->isPreview()) {
+        if (null === $this->catalogs->current()->depthOf($hookable->hookName) || !$this->previewContext->isPreview()) {
             return $html;
         }
 

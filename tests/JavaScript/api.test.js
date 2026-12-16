@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { Api, RequestError, SessionExpiredError } from '../../assets/admin/theme-editor/api.js';
+import { Api, ConflictError, RequestError, SessionExpiredError } from '../../assets/admin/theme-editor/api.js';
 
 const json = (body, status = 200) => ({ ok: status < 400, status, redirected: false, headers: new Headers({ 'Content-Type': 'application/json' }), json: async () => body });
 const config = { csrf: 'old', state: '/state', draft: '/draft', publish: '/publish', discard: '/discard', links: '/links', media: '/media' };
@@ -19,6 +19,15 @@ describe('api', () => {
 
         await expect(new Api(config).publish()).rejects.toMatchObject({ status: 500 });
         await expect(new Api(config).publish()).rejects.toBeInstanceOf(RequestError);
+    });
+
+    it('a 409 is a conflict that carries the current revisions', async () => {
+        vi.stubGlobal('fetch', vi.fn().mockResolvedValue(json({ revisions: { '@theme': 'theirs' } }, 409)));
+
+        const error = await new Api(config).saveDraft({}).catch((reason) => reason);
+
+        expect(error).toBeInstanceOf(ConflictError);
+        expect(error.revisions).toEqual({ '@theme': 'theirs' });
     });
 
     it('a rejected token is renewed once and the request repeated', async () => {

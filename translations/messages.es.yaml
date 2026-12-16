@@ -105,6 +105,10 @@ odiseo_theme_editor:
         session_login: "Volver a ingresar"
         assets_missing: "El editor no cargó. Revisá que los assets del admin del plugin estén compilados."
         preview_not_connected: "La vista previa cargó pero no pudo conectarse con el editor. Revisá que los assets de la tienda del plugin estén compilados."
+        conflict_title: "Otra persona cambió esto"
+        conflict_text: "Mientras editabas, alguien guardó cambios en la misma parte del tema. ¿Con qué versión te quedás?"
+        conflict_theirs: "Cargar la suya"
+        conflict_mine: "Quedarme con la mía"
     group:
         header: "Encabezado"
         template: "Plantilla"

@@ -60,4 +60,19 @@ describe('draft saver', () => {
 
         expect(send).not.toHaveBeenCalled();
     });
+
+    it('a conflict stops saving until it is resolved', async () => {
+        const send = vi.fn().mockRejectedValueOnce(new Error('conflict')).mockResolvedValue();
+        const saver = new DraftSaver({ send, onStatus: () => {}, onSaved: () => {}, onError: () => saver.pause(), delay: 300 });
+
+        saver.change(['page']);
+        await vi.advanceTimersByTimeAsync(300);
+        saver.change(['header']);
+        await vi.advanceTimersByTimeAsync(300);
+        expect(await saver.flush()).toBe(false);
+        expect(send).toHaveBeenCalledTimes(1);
+
+        expect(await saver.resume()).toBe(true);
+        expect(send).toHaveBeenLastCalledWith(['page', 'header']);
+    });
 });

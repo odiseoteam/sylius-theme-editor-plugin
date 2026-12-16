@@ -25,7 +25,7 @@ services:
     odiseo_theme_editor.content.source_resolver:
         class: Odiseo\SyliusThemeEditorPlugin\Content\SourceResolver
         arguments:
-            - '@odiseo_theme_editor.catalog'
+            - '@odiseo_theme_editor.catalog.provider'
             - '@property_accessor'
             - '@odiseo_theme_editor.content.rich_text_sanitizer'
             - '@request_stack'

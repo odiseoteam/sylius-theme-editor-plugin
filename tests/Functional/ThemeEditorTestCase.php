@@ -21,7 +21,7 @@ abstract class ThemeEditorTestCase extends WebTestCase
 {
     protected const HOME = 'sylius_shop.homepage.index';
 
-    private const TABLES = ['odiseo_theme_editor_section', 'odiseo_theme_editor_page_translation', 'odiseo_theme_editor_page'];
+    private const TABLES = ['odiseo_theme_editor_layout', 'odiseo_theme_editor_page_translation', 'odiseo_theme_editor_page'];
 
     protected KernelBrowser $client;
 
@@ -60,16 +60,31 @@ abstract class ThemeEditorTestCase extends WebTestCase
         return self::decode((string) $this->client->getResponse()->getContent());
     }
 
-    /** @param list<array<string, mixed>> $sections every section of the hook, in order */
-    protected function saveSections(string $page, string $hook, array $sections, ?string $csrf = null): Response
+    /**
+     * @param list<array<string, mixed>> $sections every section of the hook, in order
+     * @param string|null $revision the one this edit started from; the current one when null
+     */
+    protected function saveSections(string $page, string $hook, array $sections, ?string $csrf = null, ?string $revision = null): Response
     {
-        return $this->send('PUT', $page, 'draft', ['hooks' => [$hook => $sections]], $csrf);
+        $revision ??= $this->revision($page, $hook);
+
+        return $this->send('PUT', $page, 'draft', ['zones' => [$hook => ['revision' => $revision, 'sections' => $sections]]], $csrf);
     }
 
     /** @param array<string, mixed> $values */
-    protected function saveTheme(array $values): Response
+    protected function saveTheme(array $values, ?string $revision = null): Response
     {
-        return $this->send('PUT', 'home', 'draft', ['hooks' => new \stdClass(), 'theme' => $values]);
+        $revision ??= $this->revision('home', '@theme');
+
+        return $this->send('PUT', 'home', 'draft', ['theme' => ['revision' => $revision, 'values' => $values]]);
+    }
+
+    protected function revision(string $page, string $zone): string
+    {
+        /** @var array<string, string> $revisions */
+        $revisions = $this->state($page)['revisions'];
+
+        return $revisions[$zone];
     }
 
     protected function publish(): Response

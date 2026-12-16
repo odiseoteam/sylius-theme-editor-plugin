@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Odiseo\SyliusThemeEditorPlugin\Preview;
 
-use Odiseo\SyliusThemeEditorPlugin\Catalog\SectionCatalog;
+use Odiseo\SyliusThemeEditorPlugin\Catalog\SectionCatalogProviderInterface;
 use Odiseo\SyliusThemeEditorPlugin\Layout\LayoutProviderInterface;
 use Odiseo\SyliusThemeEditorPlugin\Layout\PreviewContext;
 use Odiseo\SyliusThemeEditorPlugin\Theme\ThemeCssBuilder;
@@ -28,7 +28,7 @@ final class EditorHookRenderer implements HookRendererInterface
     public function __construct(
         private readonly HookRendererInterface $inner,
         private readonly PreviewContext $previewContext,
-        private readonly SectionCatalog $catalog,
+        private readonly SectionCatalogProviderInterface $catalogs,
         private readonly LayoutProviderInterface $layoutProvider,
         private readonly ThemeCssBuilder $themeCssBuilder,
     ) {
@@ -50,7 +50,7 @@ final class EditorHookRenderer implements HookRendererInterface
         }
 
         foreach ($hookNames as $hookName) {
-            if ($this->catalog->isRootHook($hookName)) {
+            if ($this->catalogs->current()->isRootHook($hookName)) {
                 return Marker::wrapHook($hookName, $html);
             }
         }

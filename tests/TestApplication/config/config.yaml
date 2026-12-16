@@ -6,6 +6,10 @@ framework:
         default_uri: '%env(DEFAULT_URI)%'
 
 when@test:
+    parameters:
+        # Loading the fixtures empties the media directory: not the one of the shop you browse.
+        sylius_core.public_dir: '%kernel.project_dir%/../../../var/test/public'
+
     framework:
         cache:
             # Tests are rolled back in the database, so nothing may outlive them elsewhere.

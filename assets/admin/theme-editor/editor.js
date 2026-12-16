@@ -1,4 +1,5 @@
-import { Api, SessionExpiredError } from './api.js';
+import { Api, ConflictError, SessionExpiredError } from './api.js';
+import { openDialog } from './dialog.js';
 import { h, storage } from './dom.js';
 import { DraftSaver } from './draft-saver.js';
 import { History } from './history.js';
@@ -9,7 +10,7 @@ import { PreviewFrame } from './preview-frame.js';
 import { openShortcuts, runShortcut } from './shortcuts.js';
 import { rememberResource, Sidebar } from './sidebar.js';
 import { createBlock, createSection, displayName, find, isCore, pasteTarget, recreate, sectionKeyOf, transferNode, walk } from './tree.js';
-import { serializeZones } from './zones.js';
+import { ZoneTracker } from './zones.js';
 
 const CLIPBOARD_KEY = 'odiseo-theme-editor:clipboard';
 const NAME_LENGTH = 64;
@@ -48,14 +49,14 @@ export class Editor {
             signal: this.lifetime.signal,
         });
         this.saver = new DraftSaver({
-            send: () => this.api.saveDraft({ hooks: serializeZones(this.state), theme: this.state.theme.values }),
+            send: () => this.#save(),
             onStatus: (status) => this.setStatus(this.t(status)),
             onSaved: (answer, hooks) => {
                 this.state.hasDraft = answer.hasDraft;
                 this.#renderChrome();
                 this.preview.post({ type: 'te:refresh', hooks });
             },
-            onError: (error) => this.report(error, 'save_failed'),
+            onError: (error) => (error instanceof ConflictError ? this.#resolveConflict(error) : this.report(error, 'save_failed')),
         });
         this.sidebar = new Sidebar(this);
         this.inspector = new Inspector(this);
@@ -99,9 +100,50 @@ export class Editor {
         this.state = state;
         this.#forgetLostSelection();
         this.history = new History(this.#snapshot());
+        this.tracker = new ZoneTracker(state);
         this.render();
         this.setStatus('');
         this.preview.load(state.previewUrl);
+    }
+
+    async #save() {
+        const changes = this.tracker.changes();
+        if (!changes) {
+            return { hasDraft: this.state.hasDraft };
+        }
+        const answer = await this.api.saveDraft(changes);
+        this.tracker.saved(changes, answer.revisions);
+
+        return answer;
+    }
+
+    /** Someone else saved the same part: the merchant decides which version stays. */
+    #resolveConflict({ revisions }) {
+        this.saver.pause();
+        this.setStatus(this.t('conflict_title'));
+        const choice = (label, className, action) => h('button', {
+            type: 'button',
+            class: `btn ${className}`,
+            onclick: () => {
+                close();
+                action();
+            },
+        }, this.t(label));
+
+        const close = openDialog(this, this.t('conflict_title'), [
+            h('p', { class: 'te-dialog-text' }, this.t('conflict_text')),
+            h('div', { class: 'te-dialog-foot' },
+                choice('conflict_theirs', '', async () => {
+                    await this.saver.reset();
+                    this.saver.resume();
+                    await this.load();
+                }),
+                choice('conflict_mine', 'btn-primary', () => {
+                    this.tracker.rebase(revisions);
+                    this.saver.resume();
+                }),
+            ),
+        ], { dismissible: false });
     }
 
     async publish() {

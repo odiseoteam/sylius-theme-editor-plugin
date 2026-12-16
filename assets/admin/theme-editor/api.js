@@ -5,6 +5,15 @@ export class RequestError extends Error {
     }
 }
 
+/** Someone changed the same part of the theme meanwhile. Nothing was saved. */
+export class ConflictError extends RequestError {
+    /** @param revisions the current one of each zone that changed */
+    constructor(revisions) {
+        super(409);
+        this.revisions = revisions;
+    }
+}
+
 /** The administrator was signed out: the request ended in the login page. */
 export class SessionExpiredError extends Error {}
 
@@ -78,6 +87,9 @@ export class Api {
         const response = await fetch(url, { method, body, headers: { Accept: 'application/json', 'X-CSRF-Token': this.csrf, ...headers } });
         if (response.redirected || (response.ok && !response.headers.get('Content-Type')?.includes('json'))) {
             throw new SessionExpiredError('The session has ended');
+        }
+        if (409 === response.status) {
+            throw new ConflictError((await response.json()).revisions);
         }
         if (!response.ok) {
             throw new RequestError(response.status);

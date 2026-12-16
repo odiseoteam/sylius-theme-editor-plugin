@@ -5,10 +5,17 @@ declare(strict_types=1);
 namespace Odiseo\SyliusThemeEditorPlugin\Controller\Admin;
 
 use Odiseo\SyliusThemeEditorPlugin\Catalog\SectionCatalog;
+use Odiseo\SyliusThemeEditorPlugin\Catalog\SectionCatalogProviderInterface;
+use Odiseo\SyliusThemeEditorPlugin\Content\ShopContext;
 use Odiseo\SyliusThemeEditorPlugin\Editor\DraftNormalizer;
 use Odiseo\SyliusThemeEditorPlugin\Editor\EditorStateBuilder;
-use Odiseo\SyliusThemeEditorPlugin\Layout\LayoutRepository;
+use Odiseo\SyliusThemeEditorPlugin\Layout\DocumentRevision;
+use Odiseo\SyliusThemeEditorPlugin\Layout\LayoutConflictException;
+use Odiseo\SyliusThemeEditorPlugin\Layout\LayoutStorageInterface;
 use Odiseo\SyliusThemeEditorPlugin\Preview\PreviewUrlGenerator;
+use Odiseo\SyliusThemeEditorPlugin\Scope\LayoutScope;
+use Odiseo\SyliusThemeEditorPlugin\Scope\LayoutScopeResolverInterface;
+use Symfony\Component\HttpFoundation\Exception\JsonException;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -44,10 +51,12 @@ final class EditorController
         private readonly Environment $twig,
         private readonly UrlGeneratorInterface $urlGenerator,
         private readonly EditorCsrf $csrf,
-        private readonly SectionCatalog $catalog,
+        private readonly SectionCatalogProviderInterface $catalogs,
+        private readonly LayoutScopeResolverInterface $scopes,
+        private readonly ShopContext $shopContext,
         private readonly EditorStateBuilder $stateBuilder,
         private readonly DraftNormalizer $draftNormalizer,
-        private readonly LayoutRepository $repository,
+        private readonly LayoutStorageInterface $storage,
         private readonly PreviewUrlGenerator $previewUrlGenerator,
         private readonly TranslatorInterface&TranslatorBagInterface $translator,
     ) {
@@ -55,7 +64,7 @@ final class EditorController
 
     public function index(): RedirectResponse
     {
-        $page = array_key_first($this->catalog->getPages()) ?? throw new NotFoundHttpException('No editable pages are configured.');
+        $page = array_key_first($this->catalog()->getPages()) ?? throw new NotFoundHttpException('No editable pages are configured.');
 
         return new RedirectResponse($this->urlGenerator->generate('odiseo_theme_editor_admin_edit', ['page' => $page]));
     }
@@ -72,7 +81,7 @@ final class EditorController
         foreach (['state', 'draft', 'publish', 'discard'] as $action) {
             $config[$action] = $this->urlGenerator->generate('odiseo_theme_editor_admin_' . $action, ['page' => $page]);
         }
-        foreach ($this->catalog->getPages() as $code => $definition) {
+        foreach ($this->catalog()->getPages() as $code => $definition) {
             $config['pages'][] = [
                 'code' => $code,
                 'label' => $this->translator->trans($definition['label']),
@@ -83,7 +92,7 @@ final class EditorController
 
         return new Response($this->twig->render('@OdiseoSyliusThemeEditorPlugin/admin/editor.html.twig', [
             'editor_config' => $config,
-            'icons' => array_values(array_unique([...self::ICONS, ...$this->catalog->getIcons()])),
+            'icons' => array_values(array_unique([...self::ICONS, ...$this->catalog()->getIcons()])),
         ]));
     }
 
@@ -94,9 +103,10 @@ final class EditorController
         $preview = $this->previewUrlGenerator->generate($definition, '' === $resource ? null : $resource)
             ?? throw new NotFoundHttpException('There is nothing to preview for this page.');
 
-        return new JsonResponse(['csrf' => $this->csrf->token(), 'page' => ['code' => $page, 'label' => $this->translator->trans($definition['label']), 'resource' => $definition['resource']]] + $preview + $this->stateBuilder->build($page));
+        return new JsonResponse(['csrf' => $this->csrf->token(), 'page' => ['code' => $page, 'label' => $this->translator->trans($definition['label']), 'resource' => $definition['resource']]] + $preview + $this->stateBuilder->build($this->scope(), $page));
     }
 
+    /** Saves the zones that were sent. Nothing is saved, and the answer is a 409, when someone changed one of them meanwhile. */
     public function saveDraft(Request $request, string $page): JsonResponse
     {
         $this->page($page);
@@ -104,13 +114,23 @@ final class EditorController
 
         try {
             $payload = $request->toArray();
-        } catch (\Throwable) {
-            throw new BadRequestHttpException('The draft must be a JSON object.');
+        } catch (JsonException $exception) {
+            throw new BadRequestHttpException('The draft must be a JSON object.', $exception);
         }
 
-        $this->repository->replaceDrafts($this->draftNormalizer->normalize($page, $payload));
+        $scope = $this->scope();
+        $draft = $this->draftNormalizer->normalize($this->catalog(), $page, $payload);
 
-        return new JsonResponse(['hasDraft' => true]);
+        try {
+            $this->storage->saveDraft($scope, $draft->documents, $draft->revisions);
+        } catch (LayoutConflictException $conflict) {
+            return new JsonResponse(['revisions' => $conflict->revisions], Response::HTTP_CONFLICT);
+        }
+
+        return new JsonResponse([
+            'hasDraft' => $this->storage->hasDraft($scope),
+            'revisions' => (object) array_map(DocumentRevision::of(...), $draft->documents),
+        ]);
     }
 
     /** Publishes the whole theme draft, whichever page it was edited from. */
@@ -118,7 +138,7 @@ final class EditorController
     {
         $this->page($page);
         $this->csrf->check($request);
-        $this->repository->publish($this->repository->draftHooks());
+        $this->storage->publish($this->scope());
 
         return new JsonResponse(['hasDraft' => false]);
     }
@@ -127,9 +147,21 @@ final class EditorController
     {
         $this->page($page);
         $this->csrf->check($request);
-        $this->repository->discard($this->repository->draftHooks());
+        $this->storage->discard($this->scope());
 
         return new JsonResponse(['hasDraft' => false]);
+    }
+
+    private function scope(): LayoutScope
+    {
+        $channel = $this->shopContext->getChannel() ?? throw new NotFoundHttpException('There is no enabled channel to edit.');
+
+        return $this->scopes->forChannel($channel);
+    }
+
+    private function catalog(): SectionCatalog
+    {
+        return $this->catalogs->forScope($this->scope());
     }
 
     /** @return array<string, string> the editor's texts in the current locale, by short key */
@@ -148,6 +180,6 @@ final class EditorController
     /** @return Page */
     private function page(string $code): array
     {
-        return $this->catalog->getPage($code) ?? throw new NotFoundHttpException(sprintf('Page "%s" is not editable.', $code));
+        return $this->catalog()->getPage($code) ?? throw new NotFoundHttpException(sprintf('Page "%s" is not editable.', $code));
     }
 }

@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace Odiseo\SyliusThemeEditorPlugin\Controller;
 
 use Odiseo\SyliusThemeEditorPlugin\Catalog\SectionCatalog;
+use Odiseo\SyliusThemeEditorPlugin\Catalog\SectionCatalogProviderInterface;
 use Odiseo\SyliusThemeEditorPlugin\Editor\Presets;
-use Odiseo\SyliusThemeEditorPlugin\Layout\DbalLayoutProvider;
+use Odiseo\SyliusThemeEditorPlugin\Layout\LayoutProvider;
 use Odiseo\SyliusThemeEditorPlugin\Layout\PreviewContext;
 use Odiseo\SyliusThemeEditorPlugin\Layout\SectionOverride;
+use Odiseo\SyliusThemeEditorPlugin\Layout\ZoneLayout;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Twig\Environment;
@@ -21,15 +23,16 @@ final class SectionPreviewAction
     public function __construct(
         private readonly Environment $twig,
         private readonly PreviewContext $previewContext,
-        private readonly SectionCatalog $catalog,
-        private readonly DbalLayoutProvider $layoutProvider,
+        private readonly SectionCatalogProviderInterface $catalogs,
+        private readonly LayoutProvider $layoutProvider,
         private readonly Presets $presets,
     ) {
     }
 
     public function __invoke(string $type): Response
     {
-        $definition = $this->catalog->getSectionType($type);
+        $catalog = $this->catalogs->current();
+        $definition = $catalog->getSectionType($type);
         if (null === $definition || !$this->previewContext->isPreview()) {
             throw new NotFoundHttpException();
         }
@@ -43,7 +46,8 @@ final class SectionPreviewAction
             }
         }
 
-        $this->layoutProvider->addTransient(new SectionOverride(self::HOOK, 'preview', $type, 0, false, $settings, $props, $this->presets->sectionBlocks($type)));
+        $section = new SectionOverride('preview', $type, settings: $settings, props: $props, blocks: $this->presets->sectionBlocks($catalog, $type));
+        $this->layoutProvider->addTransient(self::HOOK, new ZoneLayout(sections: ['preview' => $section]));
 
         return new Response($this->twig->render('@OdiseoSyliusThemeEditorPlugin/shop/section_preview.html.twig', ['hook_name' => self::HOOK]));
     }

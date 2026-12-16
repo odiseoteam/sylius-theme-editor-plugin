@@ -165,6 +165,8 @@ html:has(.te-body), .te-body { overflow: hidden; }
 .te-backdrop { position: fixed; inset: 0; z-index: 1060; display: grid; place-items: center; background: rgba(0, 0, 0, .4); }
 .te-dialog { width: min(520px, calc(100vw - 32px)); color: var(--tblr-body-color); background: var(--te-surface); border-radius: 12px; box-shadow: 0 12px 40px rgba(0, 0, 0, .3); }
 .te-dialog-head { display: flex; align-items: center; justify-content: space-between; padding: 12px 12px 12px 16px; font-size: 15px; font-weight: 600; border-bottom: 1px solid var(--te-line); }
+.te-dialog-text { margin: 0; padding: 16px; }
+.te-dialog-foot { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 16px; border-top: 1px solid var(--te-line); }
 .te-dialog-body { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 24px; padding: 16px; }
 .te-shortcut { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 8px; background: var(--te-hover); border-radius: 6px; }
 .te-shortcut kbd { font-size: 11px; }

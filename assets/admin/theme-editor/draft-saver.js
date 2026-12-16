@@ -3,6 +3,7 @@ export class DraftSaver {
     #hooks = new Set();
     #pending = Promise.resolve();
     #timer = null;
+    #paused = false;
 
     constructor({ send, onStatus, onSaved, onError, delay = 300 }) {
         this.send = send;
@@ -31,6 +32,17 @@ export class DraftSaver {
         return !this.dirty;
     }
 
+    /** Keeps the changes without saving them, until resume(). */
+    pause() {
+        this.#paused = true;
+    }
+
+    resume() {
+        this.#paused = false;
+
+        return this.flush();
+    }
+
     /** Forgets the unsaved changes, once the running request ends. */
     async reset() {
         clearTimeout(this.#timer);
@@ -40,7 +52,7 @@ export class DraftSaver {
     }
 
     async #save() {
-        if (!this.dirty) {
+        if (!this.dirty || this.#paused) {
             return;
         }
         this.dirty = false;

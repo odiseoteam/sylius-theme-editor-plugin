@@ -78,6 +78,23 @@ final class DraftAndPublishTest extends ThemeEditorTestCase
         self::assertStringContainsString('--bs-primary:#d6336c', (string) $this->client->getResponse()->getContent());
     }
 
+    public function testChangingAColorWritesOneRow(): void
+    {
+        $this->saveTheme(['primary' => '#d6336c']);
+
+        self::assertSame([['zone' => '@theme', 'stage' => 'draft']], $this->connection()->fetchAllAssociative('SELECT zone, stage FROM odiseo_theme_editor_layout'));
+    }
+
+    public function testGoingBackToWhatIsPublishedLeavesNoDraft(): void
+    {
+        $this->saveSections('home', self::HOME, [...$this->homeSections(), $this->hero('One moment')]);
+        self::assertTrue($this->state('home')['hasDraft']);
+
+        $this->saveSections('home', self::HOME, $this->homeSections());
+
+        self::assertFalse($this->state('home')['hasDraft']);
+    }
+
     public function testThePublishedShopCarriesNoEditorTraces(): void
     {
         $this->saveSections('home', self::HOME, [...$this->homeSections(), $this->hero('Published')]);

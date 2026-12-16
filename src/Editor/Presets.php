@@ -19,7 +19,6 @@ final class Presets
     private const TEXT_TYPES = ['text', 'textarea', 'richtext'];
 
     public function __construct(
-        private readonly SectionCatalog $catalog,
         private readonly TranslatorInterface $translator,
     ) {
     }
@@ -42,15 +41,15 @@ final class Presets
     }
 
     /** @return list<Block> the blocks a new section of this type comes with */
-    public function sectionBlocks(string $sectionType): array
+    public function sectionBlocks(SectionCatalog $catalog, string $sectionType): array
     {
-        return $this->blocks($this->catalog->getSectionType($sectionType)['preset_blocks'] ?? [], $this->catalog->getSectionBlocks($sectionType), 1);
+        return $this->blocks($catalog, $catalog->getSectionType($sectionType)['preset_blocks'] ?? [], $catalog->getSectionBlocks($sectionType), 1);
     }
 
     /** @return list<Block> the blocks a new container block of this type comes with */
-    public function blockChildren(string $blockType): array
+    public function blockChildren(SectionCatalog $catalog, string $blockType): array
     {
-        return $this->blocks($this->catalog->getBlockType($blockType)['preset_blocks'] ?? [], $this->catalog->getBlockChildren($blockType), 1);
+        return $this->blocks($catalog, $catalog->getBlockType($blockType)['preset_blocks'] ?? [], $catalog->getBlockChildren($blockType), 1);
     }
 
     /**
@@ -59,12 +58,12 @@ final class Presets
      *
      * @return list<Block>
      */
-    private function blocks(array $presets, array $allowed, int $depth): array
+    private function blocks(SectionCatalog $catalog, array $presets, array $allowed, int $depth): array
     {
         $blocks = [];
         foreach ($depth > SectionCatalog::MAX_BLOCK_DEPTH ? [] : $presets as $index => $preset) {
             $code = is_array($preset) && is_string($preset['type'] ?? null) ? $preset['type'] : '';
-            $type = in_array($code, $allowed, true) ? $this->catalog->getBlockType($code) : null;
+            $type = in_array($code, $allowed, true) ? $catalog->getBlockType($code) : null;
             if (null === $type || !is_array($preset)) {
                 continue;
             }
@@ -83,7 +82,7 @@ final class Presets
                 $values,
                 null,
                 [],
-                $this->blocks(is_array($preset['blocks'] ?? null) ? $preset['blocks'] : $type['preset_blocks'], $this->catalog->getBlockChildren($code), $depth + 1),
+                $this->blocks($catalog, is_array($preset['blocks'] ?? null) ? $preset['blocks'] : $type['preset_blocks'], $catalog->getBlockChildren($code), $depth + 1),
             );
         }
 

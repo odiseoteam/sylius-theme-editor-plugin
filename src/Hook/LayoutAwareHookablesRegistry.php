@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Odiseo\SyliusThemeEditorPlugin\Hook;
 
+use Odiseo\SyliusThemeEditorPlugin\Catalog\SectionCatalogProviderInterface;
 use Odiseo\SyliusThemeEditorPlugin\Layout\LayoutApplier;
 use Odiseo\SyliusThemeEditorPlugin\Layout\LayoutProviderInterface;
-use Odiseo\SyliusThemeEditorPlugin\Layout\LayoutStats;
 use Odiseo\SyliusThemeEditorPlugin\Layout\PreviewContext;
 use Sylius\TwigHooks\Hookable\AbstractHookable;
 use Sylius\TwigHooks\Registry\HookablesRegistry;
@@ -20,32 +20,33 @@ final class LayoutAwareHookablesRegistry extends HookablesRegistry
 
     private ?LayoutApplier $layoutApplier = null;
 
-    private ?LayoutStats $stats = null;
-
     private ?PreviewContext $previewContext = null;
 
-    public function setLayout(LayoutProviderInterface $layoutProvider, LayoutApplier $layoutApplier, LayoutStats $stats, PreviewContext $previewContext): void
+    private ?SectionCatalogProviderInterface $catalogs = null;
+
+    public function setLayout(LayoutProviderInterface $layoutProvider, LayoutApplier $layoutApplier, PreviewContext $previewContext, SectionCatalogProviderInterface $catalogs): void
     {
-        $this->previewContext = $previewContext;
         $this->layoutProvider = $layoutProvider;
         $this->layoutApplier = $layoutApplier;
-        $this->stats = $stats;
+        $this->previewContext = $previewContext;
+        $this->catalogs = $catalogs;
     }
 
     public function getEnabledFor(string|array $hooksNames): array
     {
         $hookables = parent::getEnabledFor($hooksNames);
         $hooksNames = is_string($hooksNames) ? [$hooksNames] : $hooksNames;
-
-        if (null === $this->layoutProvider || null === $this->layoutApplier || !$this->isShopHook($hooksNames)) {
+        if (null === $this->layoutProvider || null === $this->layoutApplier || null === $this->catalogs || !$this->isShopHook($hooksNames)) {
             return $hookables;
         }
 
-        $start = hrtime(true);
-        $hookables = $this->layoutApplier->apply($hookables, $hooksNames, $this->layoutProvider->getOverrides(), true === $this->previewContext?->isPreview());
-        $this->stats?->addHook(hrtime(true) - $start);
-
-        return $hookables;
+        return $this->layoutApplier->apply(
+            $hookables,
+            $hooksNames,
+            $this->layoutProvider->getZone(...),
+            $this->catalogs->current(),
+            true === $this->previewContext?->isPreview(),
+        );
     }
 
     /**

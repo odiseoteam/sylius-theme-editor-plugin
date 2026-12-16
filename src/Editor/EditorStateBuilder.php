@@ -5,129 +5,159 @@ declare(strict_types=1);
 namespace Odiseo\SyliusThemeEditorPlugin\Editor;
 
 use Odiseo\SyliusThemeEditorPlugin\Catalog\SectionCatalog;
+use Odiseo\SyliusThemeEditorPlugin\Catalog\SectionCatalogProviderInterface;
 use Odiseo\SyliusThemeEditorPlugin\Layout\Block;
-use Odiseo\SyliusThemeEditorPlugin\Layout\DbalLayoutProvider;
-use Odiseo\SyliusThemeEditorPlugin\Layout\LayoutRepository;
-use Odiseo\SyliusThemeEditorPlugin\Layout\LayoutStage;
+use Odiseo\SyliusThemeEditorPlugin\Layout\DocumentRevision;
+use Odiseo\SyliusThemeEditorPlugin\Layout\LayoutStorageInterface;
+use Odiseo\SyliusThemeEditorPlugin\Layout\SectionOrder;
 use Odiseo\SyliusThemeEditorPlugin\Layout\SectionOverride;
+use Odiseo\SyliusThemeEditorPlugin\Layout\ZoneLayout;
 use Odiseo\SyliusThemeEditorPlugin\Preview\Marker;
+use Odiseo\SyliusThemeEditorPlugin\Scope\LayoutScope;
 use Sylius\TwigHooks\Hookable\AbstractHookable;
 use Sylius\TwigHooks\Hookable\HookableComponent;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
  * What the editor shows for a page: header, template and footer as trees of sections. Sections come
- * from code merged with the stored layout (the draft when there is one), in render order. A core
- * section's children are the hookables of its own hook; an added section's children are its blocks.
+ * from code merged with the stored layout, in render order. A core section's children are the
+ * hookables of its own hook; an added section's children are its blocks.
  *
  * @phpstan-import-type Field from SectionCatalog
- * @phpstan-import-type Row from LayoutRepository
+ * @phpstan-import-type Document from LayoutStorageInterface
  */
 final class EditorStateBuilder
 {
-    /** @var array<string, list<Row>> */
-    private array $draft = [];
-
-    /** @var array<string, list<Row>> */
-    private array $live = [];
-
     public function __construct(
         private readonly CodeLayout $codeLayout,
-        private readonly LayoutRepository $repository,
-        private readonly SectionCatalog $catalog,
+        private readonly LayoutStorageInterface $storage,
+        private readonly SectionCatalogProviderInterface $catalogs,
         private readonly Presets $presets,
         private readonly TranslatorInterface $translator,
     ) {
     }
 
     /** @return array<string, mixed> */
-    public function build(string $pageCode): array
+    public function build(LayoutScope $scope, string $pageCode): array
     {
-        $rows = $this->repository->all();
-        $this->draft = $rows[LayoutStage::DRAFT] ?? [];
-        $this->live = $rows[LayoutStage::LIVE] ?? [];
+        $catalog = $this->catalogs->forScope($scope);
+        $documents = $this->storage->working($scope);
 
+        $zones = [LayoutStorageInterface::THEME_ZONE];
         $groups = [];
-        foreach ($this->catalog->getRoots($pageCode) as $code => $root) {
-            $groups[] = ['code' => $code, 'label' => $this->translator->trans($root['label']), 'hook' => $root['hook'], 'nodes' => $this->nodes($root['hook'], 1)];
+        foreach ($catalog->getRoots($pageCode) as $code => $root) {
+            $groups[] = [
+                'code' => $code,
+                'label' => $this->translator->trans($root['label']),
+                'hook' => $root['hook'],
+                'nodes' => $this->nodes($catalog, $documents, $root['hook'], 1, $zones),
+            ];
+        }
+
+        $revisions = [];
+        foreach ($zones as $zone) {
+            $revisions[$zone] = DocumentRevision::of($documents[$zone] ?? []);
         }
 
         return [
             // The draft belongs to the whole theme: other pages may hold unpublished changes too.
-            'hasDraft' => [] !== $this->draft,
+            'hasDraft' => $this->storage->hasDraft($scope),
+            'revisions' => $revisions,
             'groups' => $groups,
-            'sectionTypes' => (object) $this->sectionTypes(),
-            'blockTypes' => (object) $this->blockTypes(),
-            'sources' => $this->sources($pageCode),
-            'theme' => $this->theme(),
+            'sectionTypes' => (object) $this->sectionTypes($catalog),
+            'blockTypes' => (object) $this->blockTypes($catalog),
+            'sources' => $this->sources($catalog, $pageCode),
+            'theme' => $this->theme($catalog, $documents),
         ];
     }
 
-    /** @return list<array<string, mixed>> */
-    private function nodes(string $hook, int $depth): array
+    /**
+     * @param array<string, Document> $documents
+     * @param list<string> $zones the hooks of the page, completed on the way
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function nodes(SectionCatalog $catalog, array $documents, string $hook, int $depth, array &$zones): array
     {
-        $rows = [];
-        foreach ($this->draft[$hook] ?? $this->live[$hook] ?? [] as $row) {
-            $rows[$row['name']] = $row;
-        }
+        $zones[] = $hook;
+        $layout = ZoneLayout::fromDocument($documents[$hook] ?? []);
 
-        $items = [];
+        $code = $nodes = [];
         foreach ($this->codeLayout->hookables($hook) as $hookable) {
-            $row = $rows[$hookable->name] ?? null;
-            unset($rows[$hookable->name]);
-            $fields = $this->catalog->getFields($hook, $hookable->name, null);
-
-            $childHook = $hook . '.' . $hookable->name;
-            $hasChildren = $depth < SectionCatalog::MAX_DEPTH && [] !== $this->codeLayout->hookables($childHook);
-
-            $items[] = ['priority' => $row['priority'] ?? $hookable->priority(), 'node' => [
-                'key' => Marker::nodeKey($hook, $hookable->name),
-                'hook' => $hook,
-                'id' => $hookable->name,
-                'kind' => 'core',
-                'type' => null,
-                'label' => $this->translator->trans($this->catalog->getLabel($hook, $hookable->name, null)),
-                'name' => $this->name($row),
-                'icon' => $this->catalog->getIcon($hook, $hookable->name, null),
-                'visible' => !($row['disabled'] ?? false),
-                'fields' => $this->describe($fields),
-                // Objects, not arrays: an empty PHP array reaches JS as [] and drops the keys set on it.
-                'values' => (object) $this->values($fields, $row),
-                'defaults' => (object) $this->codeDefaults($fields, $hookable),
-                'childHook' => $hasChildren ? $childHook : null,
-                'accepts' => $hasChildren && $this->catalog->acceptsSections($hook, $hookable->name),
-                'children' => $hasChildren ? $this->nodes($childHook, $depth + 1) : [],
-            ]];
+            $code[] = $hookable->name;
+            $nodes[$hookable->name] = $this->coreNode($catalog, $documents, $hook, $hookable, $layout->sections[$hookable->name] ?? null, $depth, $zones);
         }
-
-        foreach ($rows as $row) {
-            $type = null === $row['type'] ? null : $this->catalog->getSectionType($row['type']);
-            if (null === $type) {
-                continue;
+        foreach ($layout->added() as $name) {
+            $node = isset($nodes[$name]) ? null : $this->addedNode($catalog, $hook, $layout->sections[$name]);
+            if (null !== $node) {
+                $nodes[$name] = $node;
             }
-
-            $items[] = ['priority' => $row['priority'] ?? 0, 'node' => [
-                'key' => Marker::nodeKey($hook, $row['name']),
-                'hook' => $hook,
-                'id' => $row['name'],
-                'kind' => 'custom',
-                'type' => $row['type'],
-                'label' => $this->translator->trans($type['label']),
-                'name' => $this->name($row),
-                'icon' => $type['icon'],
-                'visible' => !$row['disabled'],
-                'fields' => $this->describe($type['fields']),
-                'values' => (object) $this->values($type['fields'], $row),
-                'defaults' => new \stdClass(),
-                'childHook' => null,
-                'accepts' => false,
-                'children' => $this->blocks(Marker::nodeKey($hook, $row['name']), $row['blocks'], $this->catalog->getSectionBlocks($row['type'])),
-            ]];
         }
 
-        usort($items, static fn (array $a, array $b): int => $b['priority'] <=> $a['priority']);
+        $order = SectionOrder::merge($code, $layout->order, array_values(array_diff(array_map('strval', array_keys($nodes)), $code)));
 
-        return array_column($items, 'node');
+        return array_map(static fn (string $name): array => $nodes[$name], $order);
+    }
+
+    /**
+     * @param array<string, Document> $documents
+     * @param list<string> $zones
+     *
+     * @return array<string, mixed>
+     */
+    private function coreNode(SectionCatalog $catalog, array $documents, string $hook, AbstractHookable $hookable, ?SectionOverride $override, int $depth, array &$zones): array
+    {
+        $name = $hookable->name;
+        $fields = $catalog->getFields($hook, $name, null);
+        $childHook = $hook . '.' . $name;
+        $hasChildren = $depth < SectionCatalog::MAX_DEPTH && [] !== $this->codeLayout->hookables($childHook);
+
+        return [
+            'key' => Marker::nodeKey($hook, $name),
+            'hook' => $hook,
+            'id' => $name,
+            'kind' => 'core',
+            'type' => null,
+            'label' => $this->translator->trans($catalog->getLabel($hook, $name, null)),
+            'name' => $override?->label,
+            'icon' => $catalog->getIcon($hook, $name, null),
+            'visible' => true !== $override?->disabled,
+            'fields' => $this->describe($fields),
+            // Objects, not arrays: an empty PHP array reaches JS as [] and drops the keys set on it.
+            'values' => (object) $this->values($fields, $override),
+            'defaults' => (object) $this->codeDefaults($fields, $hookable),
+            'childHook' => $hasChildren ? $childHook : null,
+            'accepts' => $hasChildren && $catalog->acceptsSections($hook, $name),
+            'children' => $hasChildren ? $this->nodes($catalog, $documents, $childHook, $depth + 1, $zones) : [],
+        ];
+    }
+
+    /** @return array<string, mixed>|null null when its type is not registered anymore */
+    private function addedNode(SectionCatalog $catalog, string $hook, SectionOverride $override): ?array
+    {
+        $type = $catalog->getSectionType((string) $override->type);
+        if (null === $type) {
+            return null;
+        }
+        $key = Marker::nodeKey($hook, $override->name);
+
+        return [
+            'key' => $key,
+            'hook' => $hook,
+            'id' => $override->name,
+            'kind' => 'custom',
+            'type' => $override->type,
+            'label' => $this->translator->trans($type['label']),
+            'name' => $override->label,
+            'icon' => $type['icon'],
+            'visible' => !$override->disabled,
+            'fields' => $this->describe($type['fields']),
+            'values' => (object) $this->values($type['fields'], $override),
+            'defaults' => new \stdClass(),
+            'childHook' => null,
+            'accepts' => false,
+            'children' => $this->blocks($catalog, $key, $override->blocks, $catalog->getSectionBlocks((string) $override->type)),
+        ];
     }
 
     /**
@@ -136,11 +166,11 @@ final class EditorStateBuilder
      *
      * @return list<array<string, mixed>>
      */
-    private function blocks(string $sectionKey, array $blocks, array $allowed): array
+    private function blocks(SectionCatalog $catalog, string $sectionKey, array $blocks, array $allowed): array
     {
         $nodes = [];
         foreach ($blocks as $block) {
-            $type = in_array($block->type, $allowed, true) ? $this->catalog->getBlockType($block->type) : null;
+            $type = in_array($block->type, $allowed, true) ? $catalog->getBlockType($block->type) : null;
             if (null === $type) {
                 continue;
             }
@@ -158,26 +188,18 @@ final class EditorStateBuilder
                 'values' => (object) array_intersect_key($block->settings, $type['fields']),
                 'defaults' => new \stdClass(),
                 'bindings' => (object) $block->bindings,
-                'children' => $this->blocks($sectionKey, $block->children, $this->catalog->getBlockChildren($block->type)),
+                'children' => $this->blocks($catalog, $sectionKey, $block->children, $catalog->getBlockChildren($block->type)),
             ];
         }
 
         return $nodes;
     }
 
-    /** @param Row|null $row */
-    private function name(?array $row): ?string
-    {
-        $name = $row['settings'][SectionOverride::LABEL_KEY] ?? null;
-
-        return is_string($name) ? $name : null;
-    }
-
     /** @return array<string, array<string, mixed>> */
-    private function sectionTypes(): array
+    private function sectionTypes(SectionCatalog $catalog): array
     {
         $types = [];
-        foreach ($this->catalog->getSectionTypes() as $code => $type) {
+        foreach ($catalog->getSectionTypes() as $code => $type) {
             $types[$code] = [
                 'label' => $this->translator->trans($type['label']),
                 'category' => $this->translator->trans($type['category']),
@@ -186,8 +208,8 @@ final class EditorStateBuilder
                 'nested' => $type['nested'],
                 'fields' => $this->describe($type['fields']),
                 'defaults' => (object) $this->presets->defaults($type['fields']),
-                'blocks' => $this->catalog->getSectionBlocks($code),
-                'presetBlocks' => $this->presetBlocks($this->presets->sectionBlocks($code)),
+                'blocks' => $catalog->getSectionBlocks($code),
+                'presetBlocks' => $this->presetBlocks($this->presets->sectionBlocks($catalog, $code)),
             ];
         }
 
@@ -195,18 +217,18 @@ final class EditorStateBuilder
     }
 
     /** @return array<string, array<string, mixed>> */
-    private function blockTypes(): array
+    private function blockTypes(SectionCatalog $catalog): array
     {
         $types = [];
-        foreach ($this->catalog->getBlockTypes() as $code => $type) {
+        foreach ($catalog->getBlockTypes() as $code => $type) {
             $types[$code] = [
                 'label' => $this->translator->trans($type['label']),
                 'category' => $this->translator->trans($type['category']),
                 'icon' => $type['icon'],
                 'fields' => $this->describe($type['fields']),
                 'defaults' => (object) $this->presets->defaults($type['fields']),
-                'blocks' => $this->catalog->getBlockChildren($code),
-                'presetBlocks' => $this->presetBlocks($this->presets->blockChildren($code)),
+                'blocks' => $catalog->getBlockChildren($code),
+                'presetBlocks' => $this->presetBlocks($this->presets->blockChildren($catalog, $code)),
             ];
         }
 
@@ -228,10 +250,10 @@ final class EditorStateBuilder
     }
 
     /** @return list<array<string, mixed>> the data a field of this page can be connected to */
-    private function sources(string $pageCode): array
+    private function sources(SectionCatalog $catalog, string $pageCode): array
     {
         $sources = [];
-        foreach ($this->catalog->getPageSources($pageCode) as $code => $source) {
+        foreach ($catalog->getPageSources($pageCode) as $code => $source) {
             $fields = [];
             foreach ($source['fields'] as $name => $field) {
                 $fields[] = ['name' => $code . '.' . $name, 'label' => $this->translator->trans($field['label']), 'type' => $field['type']];
@@ -242,20 +264,22 @@ final class EditorStateBuilder
         return $sources;
     }
 
-    /** @return array<string, mixed> */
-    private function theme(): array
+    /**
+     * @param array<string, Document> $documents
+     *
+     * @return array<string, mixed>
+     */
+    private function theme(SectionCatalog $catalog, array $documents): array
     {
-        $row = ($this->draft[DbalLayoutProvider::THEME_HOOK] ?? $this->live[DbalLayoutProvider::THEME_HOOK] ?? [])[0] ?? null;
+        /** @var array<string, mixed> $settings */
+        $settings = $documents[LayoutStorageInterface::THEME_ZONE]['settings'] ?? [];
 
         $groups = [];
-        foreach ($this->catalog->getThemeSettings() as $code => $group) {
+        foreach ($catalog->getThemeSettings() as $code => $group) {
             $groups[] = ['code' => $code, 'label' => $this->translator->trans($group['label']), 'fields' => $this->describe($group['fields'])];
         }
 
-        return [
-            'groups' => $groups,
-            'values' => (object) array_intersect_key($row['settings'] ?? [], $this->catalog->getThemeFields()),
-        ];
+        return ['groups' => $groups, 'values' => (object) array_intersect_key($settings, $catalog->getThemeFields())];
     }
 
     /**
@@ -279,16 +303,15 @@ final class EditorStateBuilder
 
     /**
      * @param array<string, Field> $fields
-     * @param Row|null $row
      *
-     * @return array<string, mixed>
+     * @return array<string, mixed> what the merchant set, wherever each field goes
      */
-    private function values(array $fields, ?array $row): array
+    private function values(array $fields, ?SectionOverride $override): array
     {
         $values = [];
         foreach ($fields as $name => $field) {
-            $source = SectionCatalog::TARGET_PROPS === ($field['target'] ?? SectionCatalog::TARGET_SETTINGS) ? ($row['props'] ?? []) : ($row['settings'] ?? []);
-            if (array_key_exists($name, $source)) {
+            $source = SectionCatalog::TARGET_PROPS === ($field['target'] ?? SectionCatalog::TARGET_SETTINGS) ? $override?->props : $override?->settings;
+            if (array_key_exists($name, $source ?? [])) {
                 $values[$name] = $source[$name];
             }
         }

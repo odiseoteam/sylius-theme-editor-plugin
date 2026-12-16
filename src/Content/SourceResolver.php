@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Odiseo\SyliusThemeEditorPlugin\Content;
 
-use Odiseo\SyliusThemeEditorPlugin\Catalog\SectionCatalog;
+use Odiseo\SyliusThemeEditorPlugin\Catalog\SectionCatalogProviderInterface;
 use Sylius\Component\Core\Model\TaxonInterface;
 use Sylius\Component\Locale\Context\LocaleContextInterface;
 use Sylius\Component\Taxonomy\Repository\TaxonRepositoryInterface;
@@ -20,7 +20,7 @@ final class SourceResolver implements ResetInterface
 
     /** @param TaxonRepositoryInterface<TaxonInterface> $taxonRepository */
     public function __construct(
-        private readonly SectionCatalog $catalog,
+        private readonly SectionCatalogProviderInterface $catalogs,
         private readonly PropertyAccessorInterface $propertyAccessor,
         private readonly RichTextSanitizer $sanitizer,
         private readonly RequestStack $requestStack,
@@ -38,7 +38,7 @@ final class SourceResolver implements ResetInterface
      */
     public function apply(string $blockType, array $settings, array $bindings, array|\ArrayAccess $context): array
     {
-        $fields = [] === $bindings ? [] : ($this->catalog->getBlockType($blockType)['fields'] ?? []);
+        $fields = [] === $bindings ? [] : ($this->catalogs->current()->getBlockType($blockType)['fields'] ?? []);
         foreach ($bindings as $name => $binding) {
             $value = $this->value($binding, $context);
             $settings[$name] = 'richtext' === ($fields[$name]['type'] ?? null) ? $value : $this->sanitizer->toText($value);
@@ -55,7 +55,7 @@ final class SourceResolver implements ResetInterface
     /** @param array<string, mixed>|\ArrayAccess<string, mixed> $context */
     private function value(string $binding, array|\ArrayAccess $context): string
     {
-        $field = $this->catalog->getSourceField($binding);
+        $field = $this->catalogs->current()->getSourceField($binding);
         $source = explode('.', $binding)[0];
         $object = $context[$source] ?? $this->fromRequest($source);
         if (null === $field || !is_object($object)) {

@@ -1,29 +1,24 @@
 services:
-    odiseo_theme_editor.layout.stats:
-        class: Odiseo\SyliusThemeEditorPlugin\Layout\LayoutStats
-        tags: [{ name: kernel.reset, method: reset }]
+    odiseo_theme_editor.layout.storage:
+        class: Odiseo\SyliusThemeEditorPlugin\Layout\DoctrineLayoutStorage
+        arguments: ['@doctrine.dbal.default_connection']
+
+    odiseo_theme_editor.layout.storage.cached:
+        class: Odiseo\SyliusThemeEditorPlugin\Layout\CachedLayoutStorage
+        decorates: odiseo_theme_editor.layout.storage
+        arguments: ['@.inner', '@cache.app']
 
     odiseo_theme_editor.layout.provider:
-        class: Odiseo\SyliusThemeEditorPlugin\Layout\DbalLayoutProvider
+        class: Odiseo\SyliusThemeEditorPlugin\Layout\LayoutProvider
         arguments:
-            - '@doctrine.dbal.default_connection'
+            - '@odiseo_theme_editor.layout.storage'
+            - '@odiseo_theme_editor.scope.resolver'
             - '@odiseo_theme_editor.layout.preview_context'
-            - '@odiseo_theme_editor.layout.stats'
             - '@logger'
         tags: [{ name: kernel.reset, method: reset }]
 
-    odiseo_theme_editor.layout.repository:
-        class: Odiseo\SyliusThemeEditorPlugin\Layout\LayoutRepository
-        arguments: ['@doctrine.dbal.default_connection']
-
     odiseo_theme_editor.layout.applier:
         class: Odiseo\SyliusThemeEditorPlugin\Layout\LayoutApplier
-        arguments: ['@odiseo_theme_editor.catalog']
 
     odiseo_theme_editor.theme.css_builder:
         class: Odiseo\SyliusThemeEditorPlugin\Theme\ThemeCssBuilder
-
-    odiseo_theme_editor.event_listener.layout_stats_header:
-        class: Odiseo\SyliusThemeEditorPlugin\EventListener\LayoutStatsHeaderListener
-        arguments: ['@odiseo_theme_editor.layout.stats']
-        tags: [{ name: kernel.event_listener, event: kernel.response }]

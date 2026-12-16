@@ -15,6 +15,8 @@ final class PresetsTest extends TestCase
 {
     private Presets $presets;
 
+    private SectionCatalog $catalog;
+
     protected function setUp(): void
     {
         $translator = new class() implements TranslatorInterface {
@@ -29,7 +31,7 @@ final class PresetsTest extends TestCase
             }
         };
 
-        $catalog = new SectionCatalog(
+        $this->catalog = new SectionCatalog(
             [],
             [],
             [
@@ -56,7 +58,7 @@ final class PresetsTest extends TestCase
             [],
         );
 
-        $this->presets = new Presets($catalog, $translator);
+        $this->presets = new Presets($translator);
     }
 
     public function testItTranslatesTextDefaultsOnly(): void
@@ -74,19 +76,19 @@ final class PresetsTest extends TestCase
 
     public function testPresetBlocksStartFromTheDefaultsAndTranslateTheirText(): void
     {
-        $blocks = $this->presets->sectionBlocks('hero');
+        $blocks = $this->presets->sectionBlocks($this->catalog, 'hero');
 
         self::assertSame(['heading', 'group', 'group'], array_map(static fn (Block $block): string => $block->type, $blocks));
         self::assertSame(['text' => 'Welcome', 'size' => 'app.heading'], $blocks[0]->settings);
-        self::assertSame([], $this->presets->sectionBlocks('unknown'));
+        self::assertSame([], $this->presets->sectionBlocks($this->catalog, 'unknown'));
     }
 
     public function testAContainerComesWithItsOwnPresetUnlessTheSectionSaysOtherwise(): void
     {
-        $blocks = $this->presets->sectionBlocks('hero');
+        $blocks = $this->presets->sectionBlocks($this->catalog, 'hero');
 
         self::assertSame(['text' => 'Hello', 'size' => 'app.heading'], $blocks[1]->children[0]->settings);
         self::assertSame([], $blocks[2]->children);
-        self::assertCount(1, $this->presets->blockChildren('group'));
+        self::assertCount(1, $this->presets->blockChildren($this->catalog, 'group'));
     }
 }

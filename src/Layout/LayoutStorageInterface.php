@@ -14,6 +14,9 @@ use Odiseo\SyliusThemeEditorPlugin\Scope\LayoutScope;
  */
 interface LayoutStorageInterface
 {
+    /** The zone of the theme settings; every other zone is a hook. */
+    public const THEME_ZONE = '@theme';
+
     /** @return array<string, Document> what the shop shows, by zone */
     public function live(LayoutScope $scope): array;
 

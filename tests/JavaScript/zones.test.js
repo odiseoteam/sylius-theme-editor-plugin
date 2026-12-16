@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { serializeZones } from '../../assets/admin/theme-editor/zones.js';
+import { serializeZones, ZoneTracker } from '../../assets/admin/theme-editor/zones.js';
 import { createState } from './state.js';
 
 describe('zones', () => {
@@ -15,5 +15,66 @@ describe('zones', () => {
         const [, hero] = serializeZones(createState()).page;
 
         expect(hero.blocks[0].blocks[0]).toEqual({ id: 'heading1', type: 'heading', visible: true, values: { text: 'Deep' }, label: null, bindings: {}, blocks: [] });
+    });
+});
+
+describe('zone tracker', () => {
+    const create = () => {
+        const state = { ...createState(), revisions: { header: 'h1', page: 'p1', 'page.info': '', '@theme': 't1' } };
+
+        return { state, tracker: new ZoneTracker(state) };
+    };
+
+    it('finds nothing to save on a page nobody touched', () => {
+        expect(create().tracker.changes()).toBeNull();
+    });
+
+    it('a theme setting sends the theme and no section', () => {
+        const { state, tracker } = create();
+        state.theme.values.primary = '#ff0000';
+
+        expect(tracker.changes()).toEqual({ theme: { revision: 't1', values: { primary: '#ff0000' } } });
+    });
+
+    it('sends only the zone that changed, from the revision it was loaded with', () => {
+        const { state, tracker } = create();
+        state.groups[1].nodes[0].children[0].visible = false;
+
+        const { zones, theme } = tracker.changes();
+
+        expect(Object.keys(zones)).toEqual(['page.info']);
+        expect(zones['page.info'].revision).toBe('');
+        expect(zones['page.info'].sections[0].visible).toBe(false);
+        expect(theme).toBeUndefined();
+    });
+
+    it('what was saved is not sent again, and the next change starts from its revision', () => {
+        const { state, tracker } = create();
+        state.theme.values.primary = '#ff0000';
+        tracker.saved(tracker.changes(), { '@theme': 't2' });
+        expect(tracker.changes()).toBeNull();
+
+        state.theme.values.primary = '#00ff00';
+        expect(tracker.changes().theme.revision).toBe('t2');
+    });
+
+    it('a change made while saving is still pending afterwards', () => {
+        const { state, tracker } = create();
+        state.theme.values.primary = '#ff0000';
+        const sent = tracker.changes();
+        state.theme.values.primary = '#00ff00';
+
+        tracker.saved(sent, { '@theme': 't2' });
+
+        expect(tracker.changes()).toEqual({ theme: { revision: 't2', values: { primary: '#00ff00' } } });
+    });
+
+    it('keeping mine saves from the current revision', () => {
+        const { state, tracker } = create();
+        state.theme.values.primary = '#ff0000';
+
+        tracker.rebase({ '@theme': 'theirs' });
+
+        expect(tracker.changes().theme.revision).toBe('theirs');
     });
 });

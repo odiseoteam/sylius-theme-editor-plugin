@@ -7,6 +7,7 @@ namespace Tests\Odiseo\SyliusThemeEditorPlugin\Unit\Layout;
 use Odiseo\SyliusThemeEditorPlugin\Layout\Block;
 use Odiseo\SyliusThemeEditorPlugin\Layout\LayoutApplier;
 use Odiseo\SyliusThemeEditorPlugin\Layout\SectionOverride;
+use Odiseo\SyliusThemeEditorPlugin\Layout\ZoneLayout;
 use PHPUnit\Framework\TestCase;
 use Sylius\TwigHooks\Hookable\AbstractHookable;
 use Sylius\TwigHooks\Hookable\HookableComponent;
@@ -21,23 +22,22 @@ final class LayoutApplierTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->applier = new LayoutApplier(CatalogFactory::create());
+        $this->applier = new LayoutApplier();
     }
 
     public function testItKeepsTheCodeOrderWithoutOverrides(): void
     {
-        $result = $this->applier->apply($this->homepage(), [self::HOOK], []);
+        $result = $this->apply(null);
 
         self::assertSame(['banner', 'latest_deals', 'new_collection', 'latest_products'], $this->names($result));
     }
 
     public function testItReordersHidesAndAddsSections(): void
     {
-        $result = $this->applier->apply($this->homepage(), [self::HOOK], [self::HOOK => [
-            'latest_products' => new SectionOverride(self::HOOK, 'latest_products', priority: 400),
-            'new_collection' => new SectionOverride(self::HOOK, 'new_collection', disabled: true),
-            'promo' => new SectionOverride(self::HOOK, 'promo', type: 'hero', priority: 350, settings: ['title' => 'Promo']),
-        ]]);
+        $result = $this->apply(new ZoneLayout(['latest_products', 'promo', 'banner', 'latest_deals', 'new_collection'], [
+            'new_collection' => new SectionOverride('new_collection', disabled: true),
+            'promo' => new SectionOverride('promo', type: 'hero', settings: ['title' => 'Promo']),
+        ]));
 
         self::assertSame(['latest_products', 'promo', 'banner', 'latest_deals'], $this->names($result));
         self::assertInstanceOf(HookableTemplate::class, $result[1]);
@@ -47,9 +47,9 @@ final class LayoutApplierTest extends TestCase
 
     public function testItMergesSettingsAndPropsIntoACoreComponent(): void
     {
-        $result = $this->applier->apply($this->homepage(), [self::HOOK], [self::HOOK => [
-            'latest_deals' => new SectionOverride(self::HOOK, 'latest_deals', settings: ['title' => 'Deals'], props: ['limit' => 2]),
-        ]]);
+        $result = $this->apply(new ZoneLayout(sections: [
+            'latest_deals' => new SectionOverride('latest_deals', settings: ['title' => 'Deals'], props: ['limit' => 2]),
+        ]));
 
         $deals = $result[1];
         self::assertInstanceOf(HookableComponent::class, $deals);
@@ -58,25 +58,45 @@ final class LayoutApplierTest extends TestCase
         self::assertSame(200, $deals->priority());
     }
 
-    public function testItIgnoresUnknownSectionTypes(): void
+    public function testAnUnknownSectionTypeIsSkipped(): void
     {
-        $result = $this->applier->apply($this->homepage(), [self::HOOK], [self::HOOK => [
-            'evil' => new SectionOverride(self::HOOK, 'evil', type: 'not_registered'),
-        ]]);
+        // The plugin that declared it was uninstalled.
+        $result = $this->apply(new ZoneLayout(['gone', 'banner'], ['gone' => new SectionOverride('gone', type: 'not_registered')]));
 
-        self::assertNotContains('evil', $this->names($result));
+        self::assertSame(['banner', 'latest_deals', 'new_collection', 'latest_products'], $this->names($result));
+    }
+
+    public function testALaterInstalledSectionDoesNotJumpToTheTop(): void
+    {
+        // Stored before the plugin that adds "reviews", between the last two, was installed.
+        $hookables = [...$this->homepage(), new HookableTemplate(self::HOOK, 'reviews', 'reviews.html.twig', priority: 50)];
+        usort($hookables, static fn (AbstractHookable $a, AbstractHookable $b): int => $b->priority() <=> $a->priority());
+
+        $result = $this->apply(new ZoneLayout(['latest_deals', 'banner', 'new_collection', 'latest_products']), $hookables);
+
+        self::assertSame(['latest_deals', 'banner', 'new_collection', 'reviews', 'latest_products'], $this->names($result));
+    }
+
+    public function testWhenHooksAreMergedTheFirstOneWithAnOrderDecides(): void
+    {
+        $zones = ['second' => new ZoneLayout(['b', 'a'])];
+        $hookables = [new HookableTemplate('second', 'a', 'a.html.twig'), new HookableTemplate('second', 'b', 'b.html.twig')];
+
+        $result = $this->applier->apply($hookables, ['first', 'second'], static fn (string $zone): ?ZoneLayout => $zones[$zone] ?? null, CatalogFactory::create());
+
+        self::assertSame(['b', 'a'], $this->names($result));
     }
 
     public function testItRendersEnabledBlocksAndMarksThemOnlyInPreview(): void
     {
-        $override = new SectionOverride(self::HOOK, 'promo', type: 'hero', blocks: [
+        $override = new SectionOverride('promo', type: 'hero', blocks: [
             new Block('a', 'heading', settings: ['text' => 'Hello']),
             new Block('b', 'heading', disabled: true),
             new Block('c', 'not_a_block'),
         ]);
 
-        $live = $this->applier->create(self::HOOK, $override);
-        $preview = $this->applier->create(self::HOOK, $override, true);
+        $live = $this->applier->create(self::HOOK, $override, CatalogFactory::create());
+        $preview = $this->applier->create(self::HOOK, $override, CatalogFactory::create(), true);
 
         self::assertNotNull($live);
         self::assertNotNull($preview);
@@ -88,7 +108,7 @@ final class LayoutApplierTest extends TestCase
 
     public function testContainerBlocksRenderTheChildrenTheyAccept(): void
     {
-        $override = new SectionOverride(self::HOOK, 'promo', type: 'hero', blocks: [
+        $override = new SectionOverride('promo', type: 'hero', blocks: [
             new Block('g', 'group', children: [
                 new Block('h', 'heading'),
                 new Block('i', 'item'),
@@ -98,7 +118,7 @@ final class LayoutApplierTest extends TestCase
             new Block('orphan', 'item'),
         ]);
 
-        $section = $this->applier->create(self::HOOK, $override, true);
+        $section = $this->applier->create(self::HOOK, $override, CatalogFactory::create(), true);
 
         self::assertNotNull($section);
         /** @var list<array{id: string, open: string, blocks: list<array{id: string, open: string, blocks: list<array{id: string}>}>}> $blocks */
@@ -112,11 +132,26 @@ final class LayoutApplierTest extends TestCase
 
     public function testItBuildsAComponentForComponentSectionTypes(): void
     {
-        $section = $this->applier->create(self::HOOK, new SectionOverride(self::HOOK, 'grid', type: 'products', props: ['limit' => 6]));
+        $section = $this->applier->create(self::HOOK, new SectionOverride('grid', type: 'products', props: ['limit' => 6]), CatalogFactory::create());
 
         self::assertInstanceOf(HookableComponent::class, $section);
         self::assertSame('sylius_shop:product:list', $section->component);
         self::assertSame(['template' => 'list.html.twig', 'limit' => 6], $section->props);
+    }
+
+    /**
+     * @param list<AbstractHookable>|null $hookables
+     *
+     * @return list<AbstractHookable>
+     */
+    private function apply(?ZoneLayout $layout, ?array $hookables = null): array
+    {
+        return $this->applier->apply(
+            $hookables ?? $this->homepage(),
+            [self::HOOK],
+            static fn (string $zone): ?ZoneLayout => self::HOOK === $zone ? $layout : null,
+            CatalogFactory::create(),
+        );
     }
 
     /** @return list<AbstractHookable> */
