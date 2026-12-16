@@ -1,0 +1,7 @@
+{# Blocks in a column, or in a row that stacks on small screens. #}
+{% set horizontal = settings.direction|default('vertical') == 'horizontal' %}
+{% set main = { center: 'center', right: 'end' }[settings.alignment|default('left')]|default('start') %}
+{% set cross = { center: 'center', bottom: 'end' }[settings.vertical_alignment|default('top')]|default('start') %}
+<div class="d-flex flex-column text-{{ main }}{{ horizontal ? ' flex-md-row justify-content-md-' ~ main ~ ' align-items-md-' ~ cross }}" style="gap: {{ settings.gap|default(16) }}px">
+    {% include '@OdiseoSyliusThemeEditorPlugin/shop/section/_blocks.html.twig' with { blocks, context, cell_style: horizontal and settings.distribution|default('equal') == 'equal' ? 'flex: 1 1 0' : '' } only %}
+</div>

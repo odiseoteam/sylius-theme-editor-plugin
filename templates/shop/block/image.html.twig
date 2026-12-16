@@ -1,0 +1,12 @@
+{% set ratio = { square: '1 / 1', landscape: '4 / 3', wide: '16 / 9', portrait: '3 / 4' }[settings.ratio|default('auto')]|default(null) %}
+{% set margin = { center: 'mx-auto', right: 'ms-auto' }[settings.alignment|default('auto')]|default('') %}
+{% set radius = settings.radius|default(8) %}
+<div class="te-block {{ margin }}" style="width: {{ settings.width|default(100) }}%">
+    {% if settings.link|default('') is not empty %}<a href="{{ odiseo_theme_editor_link(settings.link) }}">{% endif %}
+    {% if settings.image|default('') is not empty %}
+        <img src="{{ settings.image }}" alt="{{ settings.alt|default('') }}" loading="lazy" class="d-block w-100 {{ ratio ? 'te-ratio' }}" style="border-radius: {{ radius }}px;{% if ratio %} aspect-ratio: {{ ratio }};{% endif %}">
+    {% else %}
+        <div class="w-100 bg-body-secondary" style="aspect-ratio: {{ ratio|default('4 / 3') }}; border-radius: {{ radius }}px"></div>
+    {% endif %}
+    {% if settings.link|default('') is not empty %}</a>{% endif %}
+</div>

@@ -9,8 +9,6 @@ use Doctrine\DBAL\Connection;
 /**
  * Reads and writes made by the editor. A hook's draft is a full copy of its layout; publishing replaces the live one.
  *
- * @phpstan-import-type Block from SectionOverride
- *
  * @phpstan-type Row array{name: string, type: string|null, priority: int|null, disabled: bool, settings: array<string, mixed>, props: array<string, mixed>, blocks: list<Block>}
  */
 final class LayoutRepository
@@ -41,7 +39,7 @@ final class LayoutRepository
                 'disabled' => (bool) $row['disabled'],
                 'settings' => $settings,
                 'props' => $props,
-                'blocks' => JsonColumn::blocks(JsonColumn::decode($row['blocks'])),
+                'blocks' => Block::listFromArray(JsonColumn::decode($row['blocks'])),
             ];
         }
 
@@ -65,7 +63,7 @@ final class LayoutRepository
                         'disabled' => (int) $row['disabled'],
                         'settings' => JsonColumn::encode($row['settings']),
                         'props' => JsonColumn::encode($row['props']),
-                        'blocks' => JsonColumn::encode($row['blocks']),
+                        'blocks' => JsonColumn::encodeBlocks($row['blocks']),
                     ]);
                 }
             }

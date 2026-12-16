@@ -43,13 +43,7 @@ final class SectionPreviewAction
             }
         }
 
-        $blocks = [];
-        foreach ($this->presets->blocks($type) as $index => $block) {
-            $defaults = $this->presets->defaults($this->catalog->getBlockType($block['type'])['fields'] ?? []);
-            $blocks[] = ['id' => 'preview_' . $index, 'type' => $block['type'], 'disabled' => false, 'settings' => array_replace($defaults, $block['values'])];
-        }
-
-        $this->layoutProvider->addTransient(new SectionOverride(self::HOOK, 'preview', $type, 0, false, $settings, $props, $blocks));
+        $this->layoutProvider->addTransient(new SectionOverride(self::HOOK, 'preview', $type, 0, false, $settings, $props, $this->presets->sectionBlocks($type)));
 
         return new Response($this->twig->render('@OdiseoSyliusThemeEditorPlugin/shop/section_preview.html.twig', ['hook_name' => self::HOOK]));
     }

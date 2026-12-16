@@ -10,8 +10,9 @@ namespace Odiseo\SyliusThemeEditorPlugin\Catalog;
  *
  * @phpstan-type Field array{label: string, type: string, default?: mixed, target?: string, min?: int, max?: int, step?: int, unit?: string, options?: array<string, string>}
  * @phpstan-type Page array{label: string, icon: string, hook: string, route: string, resource: string|null}
- * @phpstan-type BlockType array{label: string, icon: string, template: string, fields: array<string, Field>}
- * @phpstan-type SectionType array{label: string, category: string, icon: string, template: string|null, component: string|null, props: array<string, mixed>, root: bool, nested: bool, fields: array<string, Field>, blocks: list<string>, preset_blocks: list<array{type: string, values?: array<string, mixed>}>}
+ * @phpstan-type BlockType array{label: string, category: string, icon: string, template: string, fields: array<string, Field>, blocks: list<string>, child_only: bool, preset_blocks: array<mixed>}
+ * @phpstan-type SectionType array{label: string, category: string, icon: string, template: string|null, component: string|null, props: array<string, mixed>, root: bool, nested: bool, fields: array<string, Field>, blocks: list<string>, preset_blocks: array<mixed>}
+ * @phpstan-type Source array{label: string, fields: array<string, array{label: string, type: string, path: string}>}
  */
 final class SectionCatalog
 {
@@ -24,12 +25,18 @@ final class SectionCatalog
     /** How deep the editor goes below a root hook: sections, their children and their grandchildren. */
     public const MAX_DEPTH = 3;
 
+    /** How deep blocks nest inside an added section. */
+    public const MAX_BLOCK_DEPTH = 4;
+
+    private const ANY_BLOCK = '*';
+
     /**
      * @param array<string, array{label: string, hook: string}> $groups
      * @param array<string, Page> $pages
      * @param array<string, BlockType> $blockTypes
      * @param array<string, SectionType> $sectionTypes
      * @param array<string, array<string, array{label: string, icon: string|null, accepts_sections: bool, fields: array<string, Field>}>> $coreSections
+     * @param array<string, Source> $sources
      * @param array<string, array{label: string, fields: array<string, Field>}> $themeSettings
      */
     public function __construct(
@@ -38,6 +45,7 @@ final class SectionCatalog
         private readonly array $blockTypes,
         private readonly array $sectionTypes,
         private readonly array $coreSections,
+        private readonly array $sources,
         private readonly array $themeSettings,
     ) {
     }
@@ -142,6 +150,34 @@ final class SectionCatalog
         return $this->blockTypes[$type] ?? null;
     }
 
+    /** @return list<string> block types an added section accepts */
+    public function getSectionBlocks(string $sectionType): array
+    {
+        return $this->expandBlocks($this->sectionTypes[$sectionType]['blocks'] ?? []);
+    }
+
+    /** @return list<string> block types a container block accepts */
+    public function getBlockChildren(string $blockType): array
+    {
+        return $this->expandBlocks($this->blockTypes[$blockType]['blocks'] ?? []);
+    }
+
+    /** @return array<string, Source> the dynamic sources a page offers */
+    public function getPageSources(string $pageCode): array
+    {
+        $resource = $this->pages[$pageCode]['resource'] ?? null;
+
+        return null !== $resource && isset($this->sources[$resource]) ? [$resource => $this->sources[$resource]] : [];
+    }
+
+    /** @return array{label: string, type: string, path: string}|null the field behind "source.field" */
+    public function getSourceField(string $binding): ?array
+    {
+        [$source, $field] = explode('.', $binding, 2) + [1 => ''];
+
+        return $this->sources[$source]['fields'][$field] ?? null;
+    }
+
     public function getLabel(string $hook, string $name, ?string $type): string
     {
         if (null !== $type) {
@@ -189,6 +225,30 @@ final class SectionCatalog
         }
 
         return $fields;
+    }
+
+    /**
+     * @param list<string> $declared
+     *
+     * @return list<string>
+     */
+    private function expandBlocks(array $declared): array
+    {
+        $types = [];
+        foreach ($declared as $type) {
+            if (self::ANY_BLOCK !== $type) {
+                $types[] = $type;
+
+                continue;
+            }
+            foreach ($this->blockTypes as $code => $definition) {
+                if (!$definition['child_only']) {
+                    $types[] = $code;
+                }
+            }
+        }
+
+        return array_values(array_unique(array_filter($types, fn (string $type): bool => isset($this->blockTypes[$type]))));
     }
 
     /** @return list<string> icons the editor needs to render */

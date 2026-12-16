@@ -4,10 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Odiseo\SyliusThemeEditorPlugin\Unit\Editor;
 
+use Odiseo\SyliusThemeEditorPlugin\Content\RichTextSanitizer;
 use Odiseo\SyliusThemeEditorPlugin\Editor\CodeLayout;
 use Odiseo\SyliusThemeEditorPlugin\Editor\DraftNormalizer;
 use Odiseo\SyliusThemeEditorPlugin\Editor\FieldCleaner;
+use Odiseo\SyliusThemeEditorPlugin\Layout\Block;
 use Odiseo\SyliusThemeEditorPlugin\Layout\DbalLayoutProvider;
+use Odiseo\SyliusThemeEditorPlugin\Layout\SectionOverride;
 use PHPUnit\Framework\TestCase;
 use Sylius\TwigHooks\Hookable\HookableComponent;
 use Sylius\TwigHooks\Hookable\HookableTemplate;
@@ -33,9 +36,10 @@ final class DraftNormalizerTest extends TestCase
             new HookableTemplate(self::BANNER_HOOK, 'image', 'image.html.twig'),
             new HookableTemplate(self::DEALS_HOOK, 'title', 'title.html.twig'),
             new HookableTemplate(CatalogFactory::HEADER, 'logo', 'logo.html.twig'),
+            new HookableTemplate(CatalogFactory::PRODUCT, 'info', 'info.html.twig'),
         ], new HookableMerger());
 
-        $this->normalizer = new DraftNormalizer(new CodeLayout($registry), CatalogFactory::create(), new FieldCleaner());
+        $this->normalizer = new DraftNormalizer(new CodeLayout($registry), CatalogFactory::create(), new FieldCleaner(new RichTextSanitizer()));
     }
 
     public function testTheListOrderBecomesThePriority(): void
@@ -88,7 +92,71 @@ final class DraftNormalizerTest extends TestCase
             ]],
         ]]])[self::HOOK];
 
-        self::assertSame([['id' => 'h1', 'type' => 'heading', 'disabled' => true, 'settings' => ['text' => 'Hi']]], $rows[0]['blocks']);
+        self::assertSame([['id' => 'h1', 'type' => 'heading', 'disabled' => true, 'settings' => ['text' => 'Hi']]], $this->export($rows[0]['blocks']));
+    }
+
+    public function testBlocksNestInsideTheContainersThatAcceptThem(): void
+    {
+        $rows = $this->normalizer->normalize('home', ['hooks' => [self::HOOK => [
+            ['id' => 'custom_b', 'type' => 'hero', 'label' => ' <b>Promo</b> ', 'blocks' => [
+                ['id' => 'g1', 'type' => 'group', 'label' => 'Columns', 'blocks' => [
+                    ['id' => 'h1', 'type' => 'heading'],
+                    ['id' => 'i1', 'type' => 'item'],
+                    ['id' => 'g1', 'type' => 'group'],
+                    ['id' => 'a1', 'type' => 'accordion', 'blocks' => [['id' => 'i2', 'type' => 'item'], ['id' => 'h2', 'type' => 'heading']]],
+                ]],
+                ['id' => 'i3', 'type' => 'item'],
+            ]],
+        ]]])[self::HOOK];
+
+        self::assertSame('Promo', $rows[0]['settings'][SectionOverride::LABEL_KEY]);
+        self::assertSame([['id' => 'g1', 'type' => 'group', 'label' => 'Columns', 'blocks' => [
+            ['id' => 'h1', 'type' => 'heading'],
+            ['id' => 'a1', 'type' => 'accordion', 'blocks' => [['id' => 'i2', 'type' => 'item']]],
+        ]]], $this->export($rows[0]['blocks']));
+    }
+
+    public function testBlocksStopNestingAtTheDepthLimit(): void
+    {
+        $blocks = [];
+        for ($depth = 8; $depth >= 1; --$depth) {
+            $blocks = [['id' => 'g' . $depth, 'type' => 'group', 'blocks' => $blocks]];
+        }
+
+        $rows = $this->normalizer->normalize('home', ['hooks' => [self::HOOK => [['id' => 'custom_b', 'type' => 'hero', 'blocks' => $blocks]]]])[self::HOOK];
+
+        $depth = 0;
+        for ($level = $rows[0]['blocks']; [] !== $level; $level = $level[0]->children) {
+            ++$depth;
+        }
+        self::assertSame(4, $depth);
+    }
+
+    public function testRichTextAndLinksAreCleaned(): void
+    {
+        $rows = $this->normalizer->normalize('home', ['hooks' => [self::HOOK => [
+            ['id' => 'custom_b', 'type' => 'hero', 'blocks' => [
+                ['id' => 't1', 'type' => 'text', 'values' => ['text' => '<p onclick="x()">Hi <script>alert(1)</script><b>there</b></p>', 'link' => 'product:T_SHIRT']],
+                ['id' => 't2', 'type' => 'text', 'values' => ['text' => '<p> </p>', 'link' => 'javascript:alert(1)']],
+            ]],
+        ]]])[self::HOOK];
+
+        self::assertSame(['text' => '<p>Hi <strong>there</strong></p>', 'link' => 'product:T_SHIRT'], $rows[0]['blocks'][0]->settings);
+        self::assertSame([], $rows[0]['blocks'][1]->settings);
+    }
+
+    public function testOnlyTheTemplateOfAPageCanUseItsDynamicSources(): void
+    {
+        $block = ['id' => 'h1', 'type' => 'heading', 'bindings' => ['text' => 'product.name', 'missing' => 'product.name']];
+        $section = [['id' => 'custom_b', 'type' => 'hero', 'blocks' => [$block, ['id' => 'h2', 'type' => 'heading', 'bindings' => ['text' => 'product.unknown']]]]];
+
+        $product = $this->normalizer->normalize('product', ['hooks' => [CatalogFactory::PRODUCT => $section, CatalogFactory::HEADER => $section]]);
+        $home = $this->normalizer->normalize('home', ['hooks' => [self::HOOK => $section]]);
+
+        self::assertSame(['text' => 'product.name'], $product[CatalogFactory::PRODUCT][0]['blocks'][0]->bindings);
+        self::assertSame([], $product[CatalogFactory::PRODUCT][0]['blocks'][1]->bindings);
+        self::assertSame([], $product[CatalogFactory::HEADER][0]['blocks'][0]->bindings);
+        self::assertSame([], $home[self::HOOK][0]['blocks'][0]->bindings);
     }
 
     public function testNestedHooksOnlyTakeSectionsWhereTheParentAcceptsThem(): void
@@ -110,5 +178,15 @@ final class DraftNormalizerTest extends TestCase
         $result = $this->normalizer->normalize('home', ['theme' => ['primary' => '#D6336C', 'unknown' => 'x']]);
 
         self::assertSame(['primary' => '#d6336c'], $result[DbalLayoutProvider::THEME_HOOK][0]['settings']);
+    }
+
+    /**
+     * @param list<Block> $blocks
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function export(array $blocks): array
+    {
+        return array_map(static fn (Block $block): array => $block->toArray(), $blocks);
     }
 }

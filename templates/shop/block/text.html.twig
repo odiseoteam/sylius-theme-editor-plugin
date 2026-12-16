@@ -1,3 +1,5 @@
-{% if settings.text|default('') is not empty %}
-    <p class="mb-4">{{ settings.text|nl2br }}</p>
+{% set align = { left: 'text-start', center: 'text-center', right: 'text-end' }[settings.alignment|default('auto')]|default('') %}
+{% set html = settings.text|default('')|odiseo_theme_editor_rich_text %}
+{% if html is not empty %}
+    <div class="te-block te-rich {{ align }} {{ { small: 'small', large: 'fs-4' }[settings.size|default('normal')]|default('') }}">{{ html|raw }}</div>
 {% endif %}

@@ -4,3 +4,10 @@ odiseo_theme_editor_shop_section_preview:
     controller: odiseo_theme_editor.controller.section_preview
     requirements:
         type: '[a-z0-9_]+'
+
+odiseo_theme_editor_shop_page_show:
+    path: /pages/{slug}
+    methods: [GET]
+    controller: odiseo_theme_editor.controller.page_show
+    requirements:
+        slug: '[a-z0-9]+(-[a-z0-9]+)*'

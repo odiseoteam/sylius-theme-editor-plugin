@@ -1,0 +1,54 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Odiseo\SyliusThemeEditorPlugin\Controller\Admin;
+
+use Odiseo\SyliusThemeEditorPlugin\Content\LinkCatalog;
+use Odiseo\SyliusThemeEditorPlugin\Content\MediaLibrary;
+use Symfony\Component\HttpFoundation\File\UploadedFile;
+use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
+
+/** What the link and image fields of the editor ask the server. */
+final class ContentController
+{
+    public function __construct(
+        private readonly LinkCatalog $linkCatalog,
+        private readonly MediaLibrary $mediaLibrary,
+        private readonly EditorCsrf $csrf,
+    ) {
+    }
+
+    /** With "value", the name of what a reference points to; otherwise the resources of a type that match "q". */
+    public function links(Request $request): JsonResponse
+    {
+        if ($request->query->has('value')) {
+            return new JsonResponse(['label' => $this->linkCatalog->label($request->query->getString('value'))]);
+        }
+
+        return new JsonResponse(['items' => $this->linkCatalog->search($request->query->getString('type'), trim($request->query->getString('q')))]);
+    }
+
+    public function media(): JsonResponse
+    {
+        return new JsonResponse(['items' => $this->mediaLibrary->all()]);
+    }
+
+    public function upload(Request $request): JsonResponse
+    {
+        $this->csrf->check($request);
+
+        $file = $request->files->get('file');
+        if (!$file instanceof UploadedFile) {
+            throw new BadRequestHttpException('An image is expected in "file".');
+        }
+
+        try {
+            return new JsonResponse($this->mediaLibrary->store($file));
+        } catch (\InvalidArgumentException $exception) {
+            throw new BadRequestHttpException($exception->getMessage(), $exception);
+        }
+    }
+}

@@ -1,0 +1,6 @@
+{% set align = { left: 'text-start', center: 'text-center', right: 'text-end' }[settings.alignment|default('auto')]|default('') %}
+{% set size = settings.size|default(40) %}
+{% set color = settings.color|default('') matches '/^#[0-9a-fA-F]{6}$/' ? settings.color : null %}
+{% if settings.icon|default('star') matches '/^[a-z0-9-]+$/' %}
+    <div class="te-block {{ align }}"{% if color %} style="color: {{ color }}"{% endif %}>{{ ux_icon('tabler:' ~ settings.icon|default('star'), { width: size, height: size }) }}</div>
+{% endif %}

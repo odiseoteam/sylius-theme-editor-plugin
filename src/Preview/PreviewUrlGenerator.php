@@ -5,16 +5,20 @@ declare(strict_types=1);
 namespace Odiseo\SyliusThemeEditorPlugin\Preview;
 
 use Odiseo\SyliusThemeEditorPlugin\Catalog\SectionCatalog;
+use Odiseo\SyliusThemeEditorPlugin\Content\LinkCatalog;
+use Odiseo\SyliusThemeEditorPlugin\Content\PageInterface;
+use Odiseo\SyliusThemeEditorPlugin\Content\PageRepositoryInterface;
+use Odiseo\SyliusThemeEditorPlugin\Content\ShopContext;
 use Odiseo\SyliusThemeEditorPlugin\Layout\PreviewContext;
-use Sylius\Component\Channel\Repository\ChannelRepositoryInterface;
 use Sylius\Component\Core\Model\ChannelInterface;
 use Sylius\Component\Core\Model\ProductInterface;
+use Sylius\Component\Core\Model\TaxonInterface;
 use Sylius\Component\Core\Repository\ProductRepositoryInterface;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
 /**
- * Shop URLs the editor loads. Preview ones carry a signed token.
- * POC: first enabled channel, its default locale and its latest product as the sample.
+ * Shop URLs the editor loads. Preview ones carry a signed token. Pages that show a resource are
+ * previewed with the one the merchant picked, or with a sample.
  *
  * @phpstan-import-type Page from SectionCatalog
  */
@@ -22,39 +26,41 @@ final class PreviewUrlGenerator
 {
     public const TYPE_PLACEHOLDER = '__type__';
 
-    /**
-     * @param ChannelRepositoryInterface<ChannelInterface> $channelRepository
-     * @param ProductRepositoryInterface<ProductInterface> $productRepository
-     */
+    /** @param ProductRepositoryInterface<ProductInterface> $productRepository */
     public function __construct(
         private readonly UrlGeneratorInterface $urlGenerator,
         private readonly PreviewToken $previewToken,
-        private readonly ChannelRepositoryInterface $channelRepository,
+        private readonly ShopContext $shopContext,
+        private readonly LinkCatalog $linkCatalog,
         private readonly ProductRepositoryInterface $productRepository,
+        private readonly PageRepositoryInterface $pageRepository,
     ) {
     }
 
     /**
      * @param Page $page
      *
-     * @return array{previewUrl: string, storeUrl: string, sectionPreviewUrl: string}|null null when there is nothing to preview
+     * @return array{previewUrl: string, storeUrl: string, sectionPreviewUrl: string, previewResource: array{type: string, code: string, label: string}|null}|null null when there is nothing to preview
      */
-    public function generate(array $page): ?array
+    public function generate(array $page, ?string $resourceCode = null): ?array
     {
-        $channel = $this->channelRepository->findOneBy(['enabled' => true]);
-        $locale = $channel instanceof ChannelInterface ? $channel->getDefaultLocale()?->getCode() : null;
-        if (!$channel instanceof ChannelInterface || null === $locale) {
+        $channel = $this->shopContext->getChannel();
+        $locale = $this->shopContext->getLocale();
+        if (null === $channel || null === $locale) {
             return null;
         }
 
         $parameters = ['_locale' => $locale];
-        if ('product' === $page['resource']) {
-            $product = $this->productRepository->findLatestByChannel($channel, $locale, 1)[0] ?? null;
-            $slug = $product instanceof ProductInterface ? $product->getTranslation($locale)->getSlug() : null;
-            if (null === $slug) {
+        $previewResource = null;
+        if (null !== $page['resource']) {
+            $resource = $this->resource($page['resource'], $resourceCode, $channel, $locale);
+            $slug = null === $resource ? null : $this->linkCatalog->slug($resource, $locale);
+            if (null === $resource || null === $slug) {
                 return null;
             }
             $parameters['slug'] = $slug;
+            $reference = $page['resource'] . ':' . $resource->getCode();
+            $previewResource = ['type' => $page['resource'], 'code' => (string) $resource->getCode(), 'label' => $this->linkCatalog->label($reference) ?? $slug];
         }
 
         $token = [PreviewContext::QUERY_PARAMETER => $this->previewToken->create()];
@@ -63,6 +69,29 @@ final class PreviewUrlGenerator
             'previewUrl' => $this->urlGenerator->generate($page['route'], $parameters + $token),
             'storeUrl' => $this->urlGenerator->generate($page['route'], $parameters),
             'sectionPreviewUrl' => $this->urlGenerator->generate('odiseo_theme_editor_shop_section_preview', ['_locale' => $locale, 'type' => self::TYPE_PLACEHOLDER] + $token),
+            'previewResource' => $previewResource,
         ];
+    }
+
+    private function resource(string $type, ?string $code, ChannelInterface $channel, string $locale): ProductInterface|TaxonInterface|PageInterface|null
+    {
+        $picked = null === $code ? null : $this->linkCatalog->find($type . ':' . $code);
+        if (null !== $picked) {
+            return $picked;
+        }
+
+        if ('product' === $type) {
+            $product = $this->productRepository->findLatestByChannel($channel, $locale, 1)[0] ?? null;
+
+            return $product instanceof ProductInterface ? $product : null;
+        }
+
+        if ('taxon' === $type) {
+            $taxon = $channel->getMenuTaxon()?->getChildren()->first();
+
+            return $taxon instanceof TaxonInterface ? $taxon : null;
+        }
+
+        return $this->pageRepository->findLatestEnabled();
     }
 }

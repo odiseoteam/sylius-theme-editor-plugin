@@ -1,3 +1,36 @@
+odiseo_theme_editor_admin_page:
+    resource: |
+        alias: odiseo_theme_editor.page
+        section: admin
+        templates: "@SyliusAdmin\\shared\\crud"
+        except: ['show']
+        redirect: update
+        grid: odiseo_theme_editor_page
+        permission: true
+        form:
+            type: Odiseo\SyliusThemeEditorPlugin\Form\Type\PageType
+        vars:
+            all:
+                hook_prefix: 'odiseo_theme_editor.admin.page'
+            index:
+                icon: 'tabler:file-text'
+    type: sylius.resource
+
+odiseo_theme_editor_admin_links:
+    path: /theme-editor/_links
+    methods: [GET]
+    controller: odiseo_theme_editor.controller.admin.content::links
+
+odiseo_theme_editor_admin_media:
+    path: /theme-editor/_media
+    methods: [GET]
+    controller: odiseo_theme_editor.controller.admin.content::media
+
+odiseo_theme_editor_admin_media_upload:
+    path: /theme-editor/_media
+    methods: [POST]
+    controller: odiseo_theme_editor.controller.admin.content::upload
+
 odiseo_theme_editor_admin_index:
     path: /theme-editor
     methods: [GET]

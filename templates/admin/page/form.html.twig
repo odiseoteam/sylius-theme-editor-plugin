@@ -1,0 +1,34 @@
+{% form_theme form '@SyliusAdmin/shared/form_theme.html.twig' %}
+{% import '@SyliusAdmin/shared/helper/translations.html.twig' as translations %}
+
+<div class="container-xl" {{ attributes }}>
+    {{ form_start(form, { attr: { novalidate: 'novalidate', id: form.vars.id } }) }}
+    {% if hookable_metadata.configuration.method is defined %}
+        <input type="hidden" name="_method" value="{{ hookable_metadata.configuration.method }}">
+    {% endif %}
+    {{ form_errors(form) }}
+    {{ form_widget(form._token) }}
+    {% hook 'form' with { form } %}
+    <div class="row">
+        <div class="col-12 col-lg-8">
+            <div class="card mb-3">
+                <div class="card-header">
+                    <div class="card-title">{{ 'odiseo_theme_editor.page_form.content'|trans }}</div>
+                </div>
+                {{ translations.with_hook(form.translations, hookable_metadata.prefixes|map(prefix => prefix ~ '.form'), null, { accordion_id: 'page-translations', accordion_flush: true }) }}
+            </div>
+        </div>
+        <div class="col-12 col-lg-4">
+            <div class="card mb-3">
+                <div class="card-header">
+                    <div class="card-title">{{ 'sylius.ui.general'|trans }}</div>
+                </div>
+                <div class="card-body">
+                    {{ form_row(form.code, sylius_test_form_attribute('code')) }}
+                    {{ form_row(form.enabled, sylius_test_form_attribute('enabled')) }}
+                </div>
+            </div>
+        </div>
+    </div>
+    {{ form_end(form, { render_rest: false }) }}
+</div>

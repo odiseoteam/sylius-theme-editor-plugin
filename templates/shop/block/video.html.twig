@@ -1,0 +1,9 @@
+{% set video = odiseo_theme_editor_video(settings.url|default('')) %}
+{% set ratio = { landscape: '4 / 3', square: '1 / 1' }[settings.ratio|default('wide')]|default('16 / 9') %}
+<div class="te-block w-100 overflow-hidden rounded-3 bg-body-secondary" style="aspect-ratio: {{ ratio }}">
+    {% if video and video.kind == 'embed' %}
+        <iframe src="{{ video.src }}" class="w-100 h-100 border-0" loading="lazy" allow="accelerometer; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title=""></iframe>
+    {% elseif video %}
+        <video src="{{ video.src }}" class="w-100 h-100" controls preload="metadata"></video>
+    {% endif %}
+</div>

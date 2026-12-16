@@ -1,0 +1,2 @@
+{% set color = settings.color|default('') matches '/^#[0-9a-fA-F]{6}$/' ? settings.color : null %}
+<hr class="te-block w-100" style="border: 0; border-top: {{ settings.thickness|default(1) }}px solid {{ color ?? 'currentColor' }}; opacity: {{ color ? 1 : 0.2 }}">

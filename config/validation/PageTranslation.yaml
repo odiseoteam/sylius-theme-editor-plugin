@@ -1,0 +1,15 @@
+Odiseo\SyliusThemeEditorPlugin\Entity\PageTranslation:
+    constraints:
+        - Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity:
+            fields: [locale, slug]
+            errorPath: slug
+            message: 'odiseo_theme_editor.page.slug.unique'
+            groups: [sylius]
+    properties:
+        title:
+            - NotBlank: { message: 'odiseo_theme_editor.page.title.not_blank', groups: [sylius] }
+            - Length: { max: 255, groups: [sylius] }
+        slug:
+            - NotBlank: { message: 'odiseo_theme_editor.page.slug.not_blank', groups: [sylius] }
+            - Regex: { pattern: '/^[a-z0-9]+(-[a-z0-9]+)*$/', message: 'odiseo_theme_editor.page.slug.regex', groups: [sylius] }
+            - Length: { max: 255, groups: [sylius] }

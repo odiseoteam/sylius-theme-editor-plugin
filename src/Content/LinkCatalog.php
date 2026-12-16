@@ -1,0 +1,101 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Odiseo\SyliusThemeEditorPlugin\Content;
+
+use Sylius\Component\Core\Model\ProductInterface;
+use Sylius\Component\Core\Model\TaxonInterface;
+use Sylius\Component\Core\Repository\ProductRepositoryInterface;
+use Sylius\Component\Taxonomy\Repository\TaxonRepositoryInterface;
+
+/**
+ * Shop resources a link field can point to. A link is stored as a reference ("product:CODE"), so it
+ * follows the resource when its slug changes and resolves in the locale of whoever visits.
+ */
+final class LinkCatalog
+{
+    public const HOME = 'home';
+
+    public const TYPES = ['product', 'taxon', 'page'];
+
+    private const LIMIT = 12;
+
+    /**
+     * @param ProductRepositoryInterface<ProductInterface> $productRepository
+     * @param TaxonRepositoryInterface<TaxonInterface> $taxonRepository
+     */
+    public function __construct(
+        private readonly ProductRepositoryInterface $productRepository,
+        private readonly TaxonRepositoryInterface $taxonRepository,
+        private readonly PageRepositoryInterface $pageRepository,
+        private readonly ShopContext $shopContext,
+    ) {
+    }
+
+    /** @return list<array{value: string, label: string}> */
+    public function search(string $type, string $query): array
+    {
+        $locale = $this->shopContext->getLocale();
+        if (null === $locale) {
+            return [];
+        }
+
+        $items = match ($type) {
+            'product' => $this->productRepository->findByNamePart($query, $locale, self::LIMIT),
+            'taxon' => $this->taxonRepository->findByNamePart($query, $locale, self::LIMIT),
+            'page' => $this->pageRepository->findByTitlePart($query, $locale, self::LIMIT),
+            default => [],
+        };
+
+        $results = [];
+        foreach ($items as $item) {
+            $code = $item->getCode();
+            if (null !== $code && (!$item instanceof TaxonInterface || !$item->isRoot())) {
+                $results[] = ['value' => $type . ':' . $code, 'label' => $this->name($item, $locale) ?? $code];
+            }
+        }
+
+        return $results;
+    }
+
+    /** The name of what a reference points to; null when it is not a reference or the resource is gone. */
+    public function label(string $reference): ?string
+    {
+        $locale = $this->shopContext->getLocale();
+        $resource = $this->find($reference);
+
+        return null === $resource || null === $locale ? null : ($this->name($resource, $locale) ?? $resource->getCode());
+    }
+
+    public function find(string $reference): ProductInterface|TaxonInterface|PageInterface|null
+    {
+        [$type, $code] = explode(':', $reference, 2) + [1 => ''];
+        if ('' === $code) {
+            return null;
+        }
+
+        $resource = match ($type) {
+            'product' => $this->productRepository->findOneByCode($code),
+            'taxon' => $this->taxonRepository->findOneBy(['code' => $code]),
+            'page' => $this->pageRepository->findOneByCode($code),
+            default => null,
+        };
+
+        return $resource instanceof ProductInterface || $resource instanceof TaxonInterface || $resource instanceof PageInterface ? $resource : null;
+    }
+
+    public function slug(ProductInterface|TaxonInterface|PageInterface $resource, string $locale): ?string
+    {
+        return $resource->getTranslation($locale)->getSlug();
+    }
+
+    private function name(ProductInterface|TaxonInterface|PageInterface $resource, string $locale): ?string
+    {
+        if ($resource instanceof PageInterface) {
+            return $resource->getTranslation($locale)->getTitle();
+        }
+
+        return $resource->getTranslation($locale)->getName();
+    }
+}

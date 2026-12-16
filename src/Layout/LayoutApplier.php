@@ -67,7 +67,9 @@ final class LayoutApplier
             return null;
         }
 
-        $configuration = array_replace($override->settings, ['blocks' => $this->blocks($hookName, $override, $type['blocks'], $preview)]);
+        $configuration = array_replace($override->settings, [
+            'blocks' => $this->blocks(Marker::nodeKey($hookName, $override->name), $override->blocks, $this->catalog->getSectionBlocks((string) $override->type), $preview),
+        ]);
 
         if (null !== $type['component']) {
             return new HookableComponent($hookName, $override->name, $type['component'], array_replace($type['props'], $override->props), [], $configuration, $override->priority);
@@ -81,31 +83,34 @@ final class LayoutApplier
     }
 
     /**
-     * @param list<string> $allowed block types the section accepts
+     * @param list<Block> $blocks
+     * @param list<string> $allowed block types the parent accepts
      *
-     * @return list<array{id: string, type: string, template: string, settings: array<string, mixed>, open: string, close: string}>
+     * @return list<array<string, mixed>> what the block templates receive
      */
-    private function blocks(string $hookName, SectionOverride $override, array $allowed, bool $preview): array
+    private function blocks(string $sectionKey, array $blocks, array $allowed, bool $preview): array
     {
-        $blocks = [];
-        foreach ($override->blocks as $block) {
-            $type = in_array($block['type'], $allowed, true) ? $this->catalog->getBlockType($block['type']) : null;
-            if (null === $type || $block['disabled']) {
+        $result = [];
+        foreach ($blocks as $block) {
+            $type = in_array($block->type, $allowed, true) ? $this->catalog->getBlockType($block->type) : null;
+            if (null === $type || $block->disabled) {
                 continue;
             }
 
-            $key = Marker::nodeKey($hookName, $override->name, $block['id']);
-            $blocks[] = [
-                'id' => $block['id'],
-                'type' => $block['type'],
+            $key = $sectionKey . '|' . $block->id;
+            $result[] = [
+                'id' => $block->id,
+                'type' => $block->type,
                 'template' => $type['template'],
-                'settings' => $block['settings'],
+                'settings' => $block->settings,
+                'bindings' => $block->bindings,
+                'blocks' => $this->blocks($sectionKey, $block->children, $this->catalog->getBlockChildren($block->type), $preview),
                 'open' => $preview ? Marker::open($key) : '',
                 'close' => $preview ? Marker::close($key) : '',
             ];
         }
 
-        return $blocks;
+        return $result;
     }
 
     private function override(AbstractHookable $hookable, SectionOverride $override): AbstractHookable

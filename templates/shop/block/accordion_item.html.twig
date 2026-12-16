@@ -1,0 +1,5 @@
+{% set html = settings.text|default('')|odiseo_theme_editor_rich_text %}
+<details class="te-block border-bottom py-3"{{ settings.open|default(false) ? ' open' }}>
+    <summary class="fw-semibold" style="cursor: pointer">{{ settings.title|default('') }}</summary>
+    <div class="te-rich pt-2">{{ html|raw }}</div>
+</details>

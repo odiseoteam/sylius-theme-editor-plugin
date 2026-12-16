@@ -13,12 +13,9 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
-use Symfony\Component\Security\Csrf\CsrfToken;
-use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
 use Symfony\Component\Translation\TranslatorBagInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Twig\Environment;
@@ -26,10 +23,6 @@ use Twig\Environment;
 /** @phpstan-import-type Page from SectionCatalog */
 final class EditorController
 {
-    private const CSRF_ID = 'odiseo_theme_editor';
-
-    private const CSRF_HEADER = 'X-CSRF-Token';
-
     /** Keys under this prefix are the editor's own texts; they are sent to its script without the prefix. */
     private const UI_PREFIX = 'odiseo_theme_editor.ui.';
 
@@ -41,13 +34,16 @@ final class EditorController
         'tabler:device-desktop', 'tabler:device-mobile', 'tabler:arrow-back-up', 'tabler:arrow-forward-up', 'tabler:dots',
         'tabler:circle-plus', 'tabler:eye', 'tabler:eye-off', 'tabler:trash', 'tabler:copy', 'tabler:grip-vertical',
         'tabler:x', 'tabler:search', 'tabler:section', 'tabler:square', 'tabler:external-link', 'tabler:keyboard',
-        'tabler:pointer', 'tabler:rotate', 'tabler:file',
+        'tabler:pointer', 'tabler:rotate', 'tabler:file', 'tabler:pencil', 'tabler:clipboard', 'tabler:clipboard-plus',
+        'tabler:bold', 'tabler:italic', 'tabler:underline', 'tabler:link', 'tabler:list', 'tabler:list-numbers', 'tabler:h-2',
+        'tabler:database', 'tabler:upload', 'tabler:photo', 'tabler:home', 'tabler:tag', 'tabler:category', 'tabler:file-text',
+        'tabler:chevron-left', 'tabler:check', 'tabler:clear-formatting',
     ];
 
     public function __construct(
         private readonly Environment $twig,
         private readonly UrlGeneratorInterface $urlGenerator,
-        private readonly CsrfTokenManagerInterface $csrfTokenManager,
+        private readonly EditorCsrf $csrf,
         private readonly SectionCatalog $catalog,
         private readonly EditorStateBuilder $stateBuilder,
         private readonly DraftNormalizer $draftNormalizer,
@@ -68,7 +64,10 @@ final class EditorController
     {
         $this->page($page);
 
-        $config = ['csrf' => $this->csrfTokenManager->getToken(self::CSRF_ID)->getValue(), 'page' => $page, 'pages' => [], 'translations' => $this->uiTranslations()];
+        $config = ['csrf' => $this->csrf->token(), 'page' => $page, 'pages' => [], 'translations' => $this->uiTranslations()];
+        foreach (['links', 'media'] as $action) {
+            $config[$action] = $this->urlGenerator->generate('odiseo_theme_editor_admin_' . $action);
+        }
         foreach (['state', 'draft', 'publish', 'discard'] as $action) {
             $config[$action] = $this->urlGenerator->generate('odiseo_theme_editor_admin_' . $action, ['page' => $page]);
         }
@@ -87,18 +86,20 @@ final class EditorController
         ]));
     }
 
-    public function state(string $page): JsonResponse
+    public function state(Request $request, string $page): JsonResponse
     {
         $definition = $this->page($page);
-        $urls = $this->previewUrlGenerator->generate($definition) ?? throw new NotFoundHttpException('There is nothing to preview for this page.');
+        $resource = $request->query->getString('resource');
+        $preview = $this->previewUrlGenerator->generate($definition, '' === $resource ? null : $resource)
+            ?? throw new NotFoundHttpException('There is nothing to preview for this page.');
 
-        return new JsonResponse(['page' => ['code' => $page, 'label' => $this->translator->trans($definition['label'])]] + $urls + $this->stateBuilder->build($page));
+        return new JsonResponse(['page' => ['code' => $page, 'label' => $this->translator->trans($definition['label']), 'resource' => $definition['resource']]] + $preview + $this->stateBuilder->build($page));
     }
 
     public function saveDraft(Request $request, string $page): JsonResponse
     {
         $this->page($page);
-        $this->checkCsrf($request);
+        $this->csrf->check($request);
 
         try {
             $payload = $request->toArray();
@@ -115,7 +116,7 @@ final class EditorController
     public function publish(Request $request, string $page): JsonResponse
     {
         $this->page($page);
-        $this->checkCsrf($request);
+        $this->csrf->check($request);
         $this->repository->publish($this->repository->draftHooks());
 
         return new JsonResponse(['hasDraft' => false]);
@@ -124,7 +125,7 @@ final class EditorController
     public function discard(Request $request, string $page): JsonResponse
     {
         $this->page($page);
-        $this->checkCsrf($request);
+        $this->csrf->check($request);
         $this->repository->discard($this->repository->draftHooks());
 
         return new JsonResponse(['hasDraft' => false]);
@@ -147,13 +148,5 @@ final class EditorController
     private function page(string $code): array
     {
         return $this->catalog->getPage($code) ?? throw new NotFoundHttpException(sprintf('Page "%s" is not editable.', $code));
-    }
-
-    private function checkCsrf(Request $request): void
-    {
-        $token = new CsrfToken(self::CSRF_ID, (string) $request->headers->get(self::CSRF_HEADER));
-        if (!$this->csrfTokenManager->isTokenValid($token)) {
-            throw new AccessDeniedHttpException('Invalid CSRF token.');
-        }
     }
 }

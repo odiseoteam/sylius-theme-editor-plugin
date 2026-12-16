@@ -1,0 +1,12 @@
+odiseo_theme_editor:
+    page:
+        code:
+            unique: "Ya existe una página con este código."
+            not_blank: "Ingresá un código."
+            regex: "El código solo puede tener letras, números, guiones y guiones bajos."
+        title:
+            not_blank: "Ingresá un título."
+        slug:
+            unique: "Ya existe una página con este slug."
+            not_blank: "Ingresá un slug."
+            regex: "El slug solo puede tener minúsculas, números y guiones."

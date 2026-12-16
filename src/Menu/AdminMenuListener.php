@@ -23,5 +23,14 @@ final class AdminMenuListener
             ->setLabel('odiseo_theme_editor.menu.editor')
             ->setLabelAttribute('icon', 'tabler:brush')
         ;
+
+        $design
+            ->addChild('pages', ['route' => 'odiseo_theme_editor_admin_page_index', 'extras' => ['routes' => [
+                ['route' => 'odiseo_theme_editor_admin_page_create'],
+                ['route' => 'odiseo_theme_editor_admin_page_update'],
+            ]]])
+            ->setLabel('odiseo_theme_editor.menu.pages')
+            ->setLabelAttribute('icon', 'tabler:file-text')
+        ;
     }
 }

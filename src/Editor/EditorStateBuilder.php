@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace Odiseo\SyliusThemeEditorPlugin\Editor;
 
 use Odiseo\SyliusThemeEditorPlugin\Catalog\SectionCatalog;
+use Odiseo\SyliusThemeEditorPlugin\Layout\Block;
 use Odiseo\SyliusThemeEditorPlugin\Layout\DbalLayoutProvider;
 use Odiseo\SyliusThemeEditorPlugin\Layout\LayoutRepository;
 use Odiseo\SyliusThemeEditorPlugin\Layout\LayoutStage;
+use Odiseo\SyliusThemeEditorPlugin\Layout\SectionOverride;
 use Odiseo\SyliusThemeEditorPlugin\Preview\Marker;
 use Sylius\TwigHooks\Hookable\AbstractHookable;
 use Sylius\TwigHooks\Hookable\HookableComponent;
@@ -56,6 +58,7 @@ final class EditorStateBuilder
             'groups' => $groups,
             'sectionTypes' => (object) $this->sectionTypes(),
             'blockTypes' => (object) $this->blockTypes(),
+            'sources' => $this->sources($pageCode),
             'theme' => $this->theme(),
         ];
     }
@@ -84,6 +87,7 @@ final class EditorStateBuilder
                 'kind' => 'core',
                 'type' => null,
                 'label' => $this->translator->trans($this->catalog->getLabel($hook, $hookable->name, null)),
+                'name' => $this->name($row),
                 'icon' => $this->catalog->getIcon($hook, $hookable->name, null),
                 'visible' => !($row['disabled'] ?? false),
                 'fields' => $this->describe($fields),
@@ -109,6 +113,7 @@ final class EditorStateBuilder
                 'kind' => 'custom',
                 'type' => $row['type'],
                 'label' => $this->translator->trans($type['label']),
+                'name' => $this->name($row),
                 'icon' => $type['icon'],
                 'visible' => !$row['disabled'],
                 'fields' => $this->describe($type['fields']),
@@ -116,7 +121,7 @@ final class EditorStateBuilder
                 'defaults' => new \stdClass(),
                 'childHook' => null,
                 'accepts' => false,
-                'children' => $this->blocks($hook, $row, $type['blocks']),
+                'children' => $this->blocks(Marker::nodeKey($hook, $row['name']), $row['blocks'], $this->catalog->getSectionBlocks($row['type'])),
             ]];
         }
 
@@ -126,35 +131,46 @@ final class EditorStateBuilder
     }
 
     /**
-     * @param Row $row
+     * @param list<Block> $blocks
      * @param list<string> $allowed
      *
      * @return list<array<string, mixed>>
      */
-    private function blocks(string $hook, array $row, array $allowed): array
+    private function blocks(string $sectionKey, array $blocks, array $allowed): array
     {
-        $blocks = [];
-        foreach ($row['blocks'] as $block) {
-            $type = in_array($block['type'], $allowed, true) ? $this->catalog->getBlockType($block['type']) : null;
+        $nodes = [];
+        foreach ($blocks as $block) {
+            $type = in_array($block->type, $allowed, true) ? $this->catalog->getBlockType($block->type) : null;
             if (null === $type) {
                 continue;
             }
 
-            $blocks[] = [
-                'key' => Marker::nodeKey($hook, $row['name'], $block['id']),
-                'id' => $block['id'],
+            $nodes[] = [
+                'key' => $sectionKey . '|' . $block->id,
+                'id' => $block->id,
                 'kind' => 'block',
-                'type' => $block['type'],
+                'type' => $block->type,
                 'label' => $this->translator->trans($type['label']),
+                'name' => $block->label,
                 'icon' => $type['icon'],
-                'visible' => !$block['disabled'],
+                'visible' => !$block->disabled,
                 'fields' => $this->describe($type['fields']),
-                'values' => (object) array_intersect_key($block['settings'], $type['fields']),
+                'values' => (object) array_intersect_key($block->settings, $type['fields']),
                 'defaults' => new \stdClass(),
+                'bindings' => (object) $block->bindings,
+                'children' => $this->blocks($sectionKey, $block->children, $this->catalog->getBlockChildren($block->type)),
             ];
         }
 
-        return $blocks;
+        return $nodes;
+    }
+
+    /** @param Row|null $row */
+    private function name(?array $row): ?string
+    {
+        $name = $row['settings'][SectionOverride::LABEL_KEY] ?? null;
+
+        return is_string($name) ? $name : null;
     }
 
     /** @return array<string, array<string, mixed>> */
@@ -170,11 +186,8 @@ final class EditorStateBuilder
                 'nested' => $type['nested'],
                 'fields' => $this->describe($type['fields']),
                 'defaults' => (object) $this->presets->defaults($type['fields']),
-                'blocks' => $type['blocks'],
-                'presetBlocks' => array_map(
-                    static fn (array $block): array => ['type' => $block['type'], 'values' => (object) $block['values']],
-                    $this->presets->blocks($code),
-                ),
+                'blocks' => $this->catalog->getSectionBlocks($code),
+                'presetBlocks' => $this->presetBlocks($this->presets->sectionBlocks($code)),
             ];
         }
 
@@ -188,13 +201,45 @@ final class EditorStateBuilder
         foreach ($this->catalog->getBlockTypes() as $code => $type) {
             $types[$code] = [
                 'label' => $this->translator->trans($type['label']),
+                'category' => $this->translator->trans($type['category']),
                 'icon' => $type['icon'],
                 'fields' => $this->describe($type['fields']),
                 'defaults' => (object) $this->presets->defaults($type['fields']),
+                'blocks' => $this->catalog->getBlockChildren($code),
+                'presetBlocks' => $this->presetBlocks($this->presets->blockChildren($code)),
             ];
         }
 
         return $types;
+    }
+
+    /**
+     * @param list<Block> $blocks
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function presetBlocks(array $blocks): array
+    {
+        return array_map(fn (Block $block): array => [
+            'type' => $block->type,
+            'values' => (object) $block->settings,
+            'blocks' => $this->presetBlocks($block->children),
+        ], $blocks);
+    }
+
+    /** @return list<array<string, mixed>> the data a field of this page can be connected to */
+    private function sources(string $pageCode): array
+    {
+        $sources = [];
+        foreach ($this->catalog->getPageSources($pageCode) as $code => $source) {
+            $fields = [];
+            foreach ($source['fields'] as $name => $field) {
+                $fields[] = ['name' => $code . '.' . $name, 'label' => $this->translator->trans($field['label']), 'type' => $field['type']];
+            }
+            $sources[] = ['code' => $code, 'label' => $this->translator->trans($source['label']), 'fields' => $fields];
+        }
+
+        return $sources;
     }
 
     /** @return array<string, mixed> */

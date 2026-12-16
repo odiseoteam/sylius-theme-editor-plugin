@@ -1,8 +1,9 @@
+{% set align = { left: 'text-start', center: 'text-center', right: 'text-end' }[settings.alignment|default('auto')]|default('') %}
 {% set size = settings.size|default('h2') %}
 {% if settings.text|default('') is not empty %}
     {% if size == 'h3' %}
-        <h3 class="mb-3">{{ settings.text }}</h3>
+        <h3 class="te-block {{ align }}">{{ settings.text }}</h3>
     {% else %}
-        <h2 class="mb-3 {{ size == 'display' ? 'display-5 fw-bold' }}">{{ settings.text }}</h2>
+        <h2 class="te-block {{ align }} {{ size == 'display' ? 'display-5 fw-bold' }}">{{ settings.text }}</h2>
     {% endif %}
 {% endif %}

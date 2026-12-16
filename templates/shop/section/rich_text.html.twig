@@ -1,13 +1,11 @@
 {% set settings = hookable_metadata.configuration %}
 {% set background = settings.background|default('') matches '/^#[0-9a-fA-F]{6}$/' ? settings.background : null %}
 {% set width = { narrow: 560, wide: 960 }[settings.width|default('normal')]|default(720) %}
-{% set alignment = { left: 'text-start', right: 'text-end' }[settings.alignment|default('center')]|default('text-center') %}
-{% set padding = settings.padding|default(32) %}
-
-<section class="mb-6" style="padding: {{ padding }}px 0;{% if background %} background-color: {{ background }};{% endif %}">
+{% set alignment = { left: 'text-start', right: 'text-end ms-auto' }[settings.alignment|default('center')]|default('text-center mx-auto') %}
+<section class="mb-6" style="padding: {{ settings.padding|default(32) }}px 0;{% if background %} background-color: {{ background }};{% endif %}">
     <div class="container">
-        <div class="{{ alignment }} {{ settings.alignment|default('center') == 'center' ? 'mx-auto' : (settings.alignment == 'right' ? 'ms-auto') }}" style="max-width: {{ width }}px">
-            {% include '@OdiseoSyliusThemeEditorPlugin/shop/section/_blocks.html.twig' with { blocks: settings.blocks|default([]) } only %}
+        <div class="d-flex flex-column gap-3 {{ alignment }}" style="max-width: {{ width }}px">
+            {% include '@OdiseoSyliusThemeEditorPlugin/shop/section/_blocks.html.twig' with { blocks: settings.blocks|default([]), context: hookable_metadata.context } only %}
         </div>
     </div>
 </section>

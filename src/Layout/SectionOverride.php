@@ -4,13 +4,12 @@ declare(strict_types=1);
 
 namespace Odiseo\SyliusThemeEditorPlugin\Layout;
 
-/**
- * One stored change to a hook: tweaks an existing hookable, or adds a section when it has a type.
- *
- * @phpstan-type Block array{id: string, type: string, disabled: bool, settings: array<string, mixed>}
- */
+/** One stored change to a hook: tweaks an existing hookable, or adds a section when it has a type. */
 final class SectionOverride
 {
+    /** Settings key that holds the name the merchant gave the section. */
+    public const LABEL_KEY = '_label';
+
     /**
      * @param array<string, mixed> $settings merged into the hookable configuration
      * @param array<string, mixed> $props merged into the component props

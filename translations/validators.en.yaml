@@ -1,0 +1,12 @@
+odiseo_theme_editor:
+    page:
+        code:
+            unique: "There is already a page with this code."
+            not_blank: "Enter a code."
+            regex: "The code can only have letters, numbers, dashes and underscores."
+        title:
+            not_blank: "Enter a title."
+        slug:
+            unique: "There is already a page with this slug."
+            not_blank: "Enter a slug."
+            regex: "The slug can only have lowercase letters, numbers and dashes."

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Odiseo\SyliusThemeEditorPlugin\Editor;
 
 use Odiseo\SyliusThemeEditorPlugin\Catalog\SectionCatalog;
+use Odiseo\SyliusThemeEditorPlugin\Layout\Block;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
@@ -15,7 +16,7 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  */
 final class Presets
 {
-    private const TEXT_TYPES = ['text', 'textarea'];
+    private const TEXT_TYPES = ['text', 'textarea', 'richtext'];
 
     public function __construct(
         private readonly SectionCatalog $catalog,
@@ -40,23 +41,50 @@ final class Presets
         return $defaults;
     }
 
-    /** @return list<array{type: string, values: array<string, mixed>}> the blocks a new section of this type comes with */
-    public function blocks(string $sectionType): array
+    /** @return list<Block> the blocks a new section of this type comes with */
+    public function sectionBlocks(string $sectionType): array
+    {
+        return $this->blocks($this->catalog->getSectionType($sectionType)['preset_blocks'] ?? [], $this->catalog->getSectionBlocks($sectionType), 1);
+    }
+
+    /** @return list<Block> the blocks a new container block of this type comes with */
+    public function blockChildren(string $blockType): array
+    {
+        return $this->blocks($this->catalog->getBlockType($blockType)['preset_blocks'] ?? [], $this->catalog->getBlockChildren($blockType), 1);
+    }
+
+    /**
+     * @param array<mixed> $presets
+     * @param list<string> $allowed
+     *
+     * @return list<Block>
+     */
+    private function blocks(array $presets, array $allowed, int $depth): array
     {
         $blocks = [];
-        foreach ($this->catalog->getSectionType($sectionType)['preset_blocks'] ?? [] as $block) {
-            $fields = $this->catalog->getBlockType($block['type'])['fields'] ?? null;
-            if (null === $fields) {
+        foreach ($depth > SectionCatalog::MAX_BLOCK_DEPTH ? [] : $presets as $index => $preset) {
+            $code = is_array($preset) && is_string($preset['type'] ?? null) ? $preset['type'] : '';
+            $type = in_array($code, $allowed, true) ? $this->catalog->getBlockType($code) : null;
+            if (null === $type || !is_array($preset)) {
                 continue;
             }
 
-            $values = [];
-            foreach ($block['values'] ?? [] as $name => $value) {
-                if (isset($fields[$name])) {
-                    $values[$name] = $this->localize($fields[$name], $value);
+            $values = $this->defaults($type['fields']);
+            foreach (is_array($preset['values'] ?? null) ? $preset['values'] : [] as $name => $value) {
+                if (is_string($name) && isset($type['fields'][$name])) {
+                    $values[$name] = $this->localize($type['fields'][$name], $value);
                 }
             }
-            $blocks[] = ['type' => $block['type'], 'values' => $values];
+
+            $blocks[] = new Block(
+                sprintf('preset_%d_%d', $depth, $index),
+                $code,
+                false,
+                $values,
+                null,
+                [],
+                $this->blocks(is_array($preset['blocks'] ?? null) ? $preset['blocks'] : $type['preset_blocks'], $this->catalog->getBlockChildren($code), $depth + 1),
+            );
         }
 
         return $blocks;

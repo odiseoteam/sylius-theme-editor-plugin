@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Odiseo\SyliusThemeEditorPlugin\Editor;
 
 use Odiseo\SyliusThemeEditorPlugin\Catalog\SectionCatalog;
+use Odiseo\SyliusThemeEditorPlugin\Content\RichTextSanitizer;
 
 /**
  * Validates a value the editor sent against its field definition. Null means "not set".
@@ -17,7 +18,20 @@ final class FieldCleaner
 
     private const URL_PATTERN = '~^(https?://|/|#)~i';
 
-    private const MAX_LENGTH = ['text' => 255, 'textarea' => 2000, 'url' => 2000];
+    private const IMAGE_PATTERN = '~^(https?://|/)~i';
+
+    private const LINK_PATTERN = '~^(https?://|/|#|mailto:|tel:)~i';
+
+    /** A link to a resource of the shop: resolved to its URL when the page renders. */
+    public const REFERENCE_PATTERN = '/^(home|(product|taxon|page):[A-Za-z0-9_.\-]{1,255})$/';
+
+    private const MAX_LENGTH = ['text' => 255, 'textarea' => 2000, 'url' => 2000, 'image' => 2000, 'link' => 2000];
+
+    private const RICH_TEXT_MAX_LENGTH = 20000;
+
+    public function __construct(private readonly RichTextSanitizer $sanitizer)
+    {
+    }
 
     /** @param Field $field */
     public function clean(array $field, mixed $value): string|int|bool|null
@@ -44,12 +58,24 @@ final class FieldCleaner
         }
 
         $value = trim($value);
+        if ('richtext' === $field['type']) {
+            $value = $this->sanitizer->sanitize(mb_substr($value, 0, self::RICH_TEXT_MAX_LENGTH));
+
+            return '' === $value ? null : $value;
+        }
+
         if ('color' === $field['type']) {
             return 1 === preg_match(self::COLOR_PATTERN, $value) ? strtolower($value) : null;
         }
 
         $value = mb_substr($value, 0, self::MAX_LENGTH[$field['type']] ?? 255);
-        if ('url' === $field['type'] && 1 !== preg_match(self::URL_PATTERN, $value)) {
+        $valid = match ($field['type']) {
+            'url' => 1 === preg_match(self::URL_PATTERN, $value),
+            'image' => 1 === preg_match(self::IMAGE_PATTERN, $value),
+            'link' => 1 === preg_match(self::LINK_PATTERN, $value) || 1 === preg_match(self::REFERENCE_PATTERN, $value),
+            default => true,
+        };
+        if (!$valid) {
             return null;
         }
 

@@ -12,18 +12,27 @@ final class CatalogFactory
 
     public const HEADER = 'sylius_shop.base.header';
 
+    public const PRODUCT = 'sylius_shop.product.show.content';
+
     public static function create(): SectionCatalog
     {
         return new SectionCatalog(
             ['header' => ['label' => 'Header', 'hook' => self::HEADER]],
-            ['home' => ['label' => 'Home', 'icon' => 'tabler:home', 'hook' => self::HOME, 'route' => 'home', 'resource' => null]],
-            ['heading' => ['label' => 'Heading', 'icon' => 'tabler:heading', 'template' => 'heading.html.twig', 'fields' => [
-                'text' => ['label' => 'Text', 'type' => 'text'],
-            ]]],
+            [
+                'home' => ['label' => 'Home', 'icon' => 'tabler:home', 'hook' => self::HOME, 'route' => 'home', 'resource' => null],
+                'product' => ['label' => 'Product', 'icon' => 'tabler:tag', 'hook' => self::PRODUCT, 'route' => 'product', 'resource' => 'product'],
+            ],
+            [
+                'heading' => self::blockType('heading.html.twig', ['text' => ['label' => 'Text', 'type' => 'text']]),
+                'text' => self::blockType('text.html.twig', ['text' => ['label' => 'Text', 'type' => 'richtext'], 'link' => ['label' => 'Link', 'type' => 'link']]),
+                'group' => self::blockType('group.html.twig', [], ['*']),
+                'accordion' => self::blockType('accordion.html.twig', [], ['item']),
+                'item' => self::blockType('item.html.twig', ['title' => ['label' => 'Title', 'type' => 'text']], [], true),
+            ],
             [
                 'hero' => [
                     'label' => 'Hero', 'category' => 'Banners', 'icon' => 'tabler:photo', 'template' => 'hero.html.twig', 'component' => null, 'props' => [],
-                    'root' => true, 'nested' => false, 'blocks' => ['heading'], 'preset_blocks' => [],
+                    'root' => true, 'nested' => false, 'blocks' => ['*'], 'preset_blocks' => [],
                     'fields' => [
                         'title' => ['label' => 'Title', 'type' => 'text'],
                         'background' => ['label' => 'Background', 'type' => 'color'],
@@ -52,7 +61,22 @@ final class CatalogFactory
                     'banner' => ['label' => 'Banner', 'icon' => null, 'accepts_sections' => true, 'fields' => []],
                 ],
             ],
+            ['product' => ['label' => 'Product', 'fields' => [
+                'name' => ['label' => 'Name', 'type' => 'text', 'path' => 'name'],
+                'description' => ['label' => 'Description', 'type' => 'richtext', 'path' => 'description'],
+            ]]],
             ['colors' => ['label' => 'Colors', 'fields' => ['primary' => ['label' => 'Primary', 'type' => 'color']]]],
         );
+    }
+
+    /**
+     * @param array<string, array{label: string, type: string}> $fields
+     * @param list<string> $blocks
+     *
+     * @return array{label: string, category: string, icon: string, template: string, fields: array<string, array{label: string, type: string}>, blocks: list<string>, child_only: bool, preset_blocks: array<mixed>}
+     */
+    private static function blockType(string $template, array $fields, array $blocks = [], bool $childOnly = false): array
+    {
+        return ['label' => 'Block', 'category' => 'Basic', 'icon' => 'tabler:square', 'template' => $template, 'fields' => $fields, 'blocks' => $blocks, 'child_only' => $childOnly, 'preset_blocks' => []];
     }
 }

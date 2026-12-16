@@ -1,0 +1,13 @@
+Odiseo\SyliusThemeEditorPlugin\Entity\Page:
+    constraints:
+        - Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity:
+            fields: [code]
+            message: 'odiseo_theme_editor.page.code.unique'
+            groups: [sylius]
+    properties:
+        code:
+            - NotBlank: { message: 'odiseo_theme_editor.page.code.not_blank', groups: [sylius] }
+            - Regex: { pattern: '/^[\w-]*$/', message: 'odiseo_theme_editor.page.code.regex', groups: [sylius] }
+            - Length: { max: 255, groups: [sylius] }
+        translations:
+            - Valid: ~

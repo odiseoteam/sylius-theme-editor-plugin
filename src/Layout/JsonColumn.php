@@ -24,24 +24,9 @@ final class JsonColumn
         return [] === $values ? null : json_encode($values, \JSON_THROW_ON_ERROR | \JSON_UNESCAPED_UNICODE);
     }
 
-    /**
-     * @param array<mixed> $blocks
-     *
-     * @return list<array{id: string, type: string, disabled: bool, settings: array<string, mixed>}>
-     */
-    public static function blocks(array $blocks): array
+    /** @param list<Block> $blocks */
+    public static function encodeBlocks(array $blocks): ?string
     {
-        $result = [];
-        foreach ($blocks as $block) {
-            if (!is_array($block) || !is_string($block['id'] ?? null) || !is_string($block['type'] ?? null)) {
-                continue;
-            }
-
-            /** @var array<string, mixed> $settings */
-            $settings = is_array($block['settings'] ?? null) ? $block['settings'] : [];
-            $result[] = ['id' => $block['id'], 'type' => $block['type'], 'disabled' => true === ($block['disabled'] ?? false), 'settings' => $settings];
-        }
-
-        return $result;
+        return self::encode(array_map(static fn (Block $block): array => $block->toArray(), $blocks));
     }
 }

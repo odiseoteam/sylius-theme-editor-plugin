@@ -1,5 +1,7 @@
+{% set align = { left: 'text-start', center: 'text-center', right: 'text-end' }[settings.alignment|default('auto')]|default('') %}
+{% set style = { outline: 'btn-outline-primary', link: 'btn-link px-0' }[settings.style|default('primary')]|default('btn-primary') %}
 {% if settings.label|default('') is not empty %}
-    <p class="mb-3">
-        <a class="btn btn-lg {{ settings.style|default('primary') == 'outline' ? 'btn-outline-primary' : 'btn-primary' }}" href="{{ settings.url|default('#') }}">{{ settings.label }}</a>
-    </p>
+    <div class="te-block {{ align }}">
+        <a class="btn {{ style }} {{ { small: 'btn-sm', large: 'btn-lg' }[settings.size|default('normal')]|default('') }}" href="{{ odiseo_theme_editor_link(settings.link|default(settings.url|default(''))) }}"{% if settings.new_tab|default(false) %} target="_blank" rel="noopener noreferrer"{% endif %}>{{ settings.label }}</a>
+    </div>
 {% endif %}

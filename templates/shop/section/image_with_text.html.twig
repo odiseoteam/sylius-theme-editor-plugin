@@ -1,5 +1,4 @@
 {% set settings = hookable_metadata.configuration %}
-
 <section class="container mb-6">
     <div class="row align-items-center g-5 {{ settings.image_position|default('left') == 'right' ? 'flex-row-reverse' }}">
         <div class="col-12 col-md-6">
@@ -9,8 +8,8 @@
                 <div class="rounded-3 w-100 bg-body-secondary" style="aspect-ratio: 4 / 3"></div>
             {% endif %}
         </div>
-        <div class="col-12 col-md-6">
-            {% include '@OdiseoSyliusThemeEditorPlugin/shop/section/_blocks.html.twig' with { blocks: settings.blocks|default([]) } only %}
+        <div class="col-12 col-md-6 d-flex flex-column gap-3">
+            {% include '@OdiseoSyliusThemeEditorPlugin/shop/section/_blocks.html.twig' with { blocks: settings.blocks|default([]), context: hookable_metadata.context } only %}
         </div>
     </div>
 </section>

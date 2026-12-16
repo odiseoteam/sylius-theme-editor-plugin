@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Odiseo\SyliusThemeEditorPlugin\Unit\Layout;
 
+use Odiseo\SyliusThemeEditorPlugin\Layout\Block;
 use Odiseo\SyliusThemeEditorPlugin\Layout\LayoutApplier;
 use Odiseo\SyliusThemeEditorPlugin\Layout\SectionOverride;
 use PHPUnit\Framework\TestCase;
@@ -69,9 +70,9 @@ final class LayoutApplierTest extends TestCase
     public function testItRendersEnabledBlocksAndMarksThemOnlyInPreview(): void
     {
         $override = new SectionOverride(self::HOOK, 'promo', type: 'hero', blocks: [
-            ['id' => 'a', 'type' => 'heading', 'disabled' => false, 'settings' => ['text' => 'Hello']],
-            ['id' => 'b', 'type' => 'heading', 'disabled' => true, 'settings' => []],
-            ['id' => 'c', 'type' => 'not_a_block', 'disabled' => false, 'settings' => []],
+            new Block('a', 'heading', settings: ['text' => 'Hello']),
+            new Block('b', 'heading', disabled: true),
+            new Block('c', 'not_a_block'),
         ]);
 
         $live = $this->applier->create(self::HOOK, $override);
@@ -79,10 +80,34 @@ final class LayoutApplierTest extends TestCase
 
         self::assertNotNull($live);
         self::assertNotNull($preview);
-        self::assertSame([['id' => 'a', 'type' => 'heading', 'template' => 'heading.html.twig', 'settings' => ['text' => 'Hello'], 'open' => '', 'close' => '']], $live->configuration['blocks']);
+        self::assertSame([['id' => 'a', 'type' => 'heading', 'template' => 'heading.html.twig', 'settings' => ['text' => 'Hello'], 'bindings' => [], 'blocks' => [], 'open' => '', 'close' => '']], $live->configuration['blocks']);
         /** @var list<array{open: string}> $blocks */
         $blocks = $preview->configuration['blocks'];
         self::assertSame('<!--te-node:sylius_shop.homepage.index|promo|a-->', $blocks[0]['open']);
+    }
+
+    public function testContainerBlocksRenderTheChildrenTheyAccept(): void
+    {
+        $override = new SectionOverride(self::HOOK, 'promo', type: 'hero', blocks: [
+            new Block('g', 'group', children: [
+                new Block('h', 'heading'),
+                new Block('i', 'item'),
+                new Block('acc', 'accordion', children: [new Block('i2', 'item'), new Block('h2', 'heading')]),
+                new Block('hidden', 'group', disabled: true, children: [new Block('h3', 'heading')]),
+            ]),
+            new Block('orphan', 'item'),
+        ]);
+
+        $section = $this->applier->create(self::HOOK, $override, true);
+
+        self::assertNotNull($section);
+        /** @var list<array{id: string, open: string, blocks: list<array{id: string, open: string, blocks: list<array{id: string}>}>}> $blocks */
+        $blocks = $section->configuration['blocks'];
+        self::assertSame(['g'], array_column($blocks, 'id'));
+        self::assertSame(['h', 'acc'], array_column($blocks[0]['blocks'], 'id'));
+        self::assertSame(['i2'], array_column($blocks[0]['blocks'][1]['blocks'], 'id'));
+        // Nested blocks are keyed by their section, whatever their depth.
+        self::assertSame('<!--te-node:sylius_shop.homepage.index|promo|acc-->', $blocks[0]['blocks'][1]['open']);
     }
 
     public function testItBuildsAComponentForComponentSectionTypes(): void

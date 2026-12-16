@@ -1,0 +1,4 @@
+{% set background = settings.background|default('') matches '/^#[0-9a-fA-F]{6}$/' ? settings.background : null %}
+<div class="te-block" style="padding: {{ settings.padding|default(0) }}px; border-radius: {{ settings.radius|default(0) }}px;{% if background %} background-color: {{ background }};{% endif %}{% if settings.border|default(false) %} border: 1px solid var(--bs-border-color);{% endif %}">
+    {% include '@OdiseoSyliusThemeEditorPlugin/shop/section/_stack.html.twig' with { settings, blocks, context } only %}
+</div>

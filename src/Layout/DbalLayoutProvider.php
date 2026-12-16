@@ -92,7 +92,7 @@ final class DbalLayoutProvider implements LayoutProviderInterface, ResetInterfac
                 (bool) $row['disabled'],
                 $settings,
                 $props,
-                JsonColumn::blocks(JsonColumn::decode($row['blocks'])),
+                Block::listFromArray(JsonColumn::decode($row['blocks'])),
             );
         }
 
