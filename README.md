@@ -2,7 +2,7 @@
 
 A visual theme editor for Sylius 2: the merchant reorders, hides, configures and adds sections and blocks on the shop pages, changes the global theme settings, sees every change live and publishes it. No template editing, no cache clearing.
 
-![Editor](docs/editor-three-columns.jpg)
+![Editor](doc/images/editor-three-columns.jpg)
 
 The previous version (two columns, no blocks) is kept in the `v0.1-vanilla-editor` tag.
 

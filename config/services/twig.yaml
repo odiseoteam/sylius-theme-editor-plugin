@@ -1,0 +1,12 @@
+services:
+    odiseo_theme_editor.twig.extension:
+        class: Odiseo\SyliusThemeEditorPlugin\Twig\ThemeEditorExtension
+        tags: ['twig.extension']
+
+    odiseo_theme_editor.twig.runtime:
+        class: Odiseo\SyliusThemeEditorPlugin\Twig\ThemeEditorRuntime
+        arguments:
+            - '@odiseo_theme_editor.content.rich_text_sanitizer'
+            - '@odiseo_theme_editor.content.link_resolver'
+            - '@odiseo_theme_editor.content.source_resolver'
+        tags: ['twig.runtime']

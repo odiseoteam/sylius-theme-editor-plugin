@@ -1,0 +1,83 @@
+odiseo_sylius_theme_editor:
+    core_sections:
+        sylius_shop.base.header:
+            top_bar: { label: 'odiseo_theme_editor.core.announcement_bar', icon: 'tabler:speakerphone' }
+            content: { label: 'odiseo_theme_editor.core.header', icon: 'tabler:layout-navbar' }
+            navbar: { label: 'odiseo_theme_editor.core.navigation', icon: 'tabler:menu-2' }
+            flashes: { label: 'odiseo_theme_editor.core.flashes', icon: 'tabler:message' }
+        sylius_shop.base.header.top_bar:
+            info_message: { label: 'odiseo_theme_editor.core.message' }
+            currency_switcher: { label: 'odiseo_theme_editor.core.currency_switcher' }
+            locale_switcher: { label: 'odiseo_theme_editor.core.locale_switcher' }
+        sylius_shop.base.header.content:
+            logo: { label: 'odiseo_theme_editor.core.logo' }
+            security: { label: 'odiseo_theme_editor.core.account' }
+            cart: { label: 'odiseo_theme_editor.core.cart' }
+            taxon_hamburger: { label: 'odiseo_theme_editor.core.mobile_menu' }
+        sylius_shop.base.footer:
+            content: { label: 'odiseo_theme_editor.core.footer', icon: 'tabler:layout-bottombar' }
+        sylius_shop.base.footer.content:
+            menu: { label: 'odiseo_theme_editor.core.link_menu' }
+            payment_methods: { label: 'odiseo_theme_editor.core.payments' }
+            copy: { label: 'odiseo_theme_editor.core.copyright' }
+        sylius_shop.homepage.index:
+            banner: { label: 'odiseo_theme_editor.core.main_banner', icon: 'tabler:photo' }
+            latest_deals:
+                label: 'odiseo_theme_editor.core.deals'
+                icon: 'tabler:layout-grid'
+                fields:
+                    title: { label: 'odiseo_theme_editor.field.title', type: text, target: settings }
+                    limit: { label: 'odiseo_theme_editor.field.limit', type: range, target: props, min: 1, max: 12, step: 1 }
+            new_collection: { label: 'odiseo_theme_editor.core.new_collection', icon: 'tabler:photo' }
+            latest_products:
+                label: 'odiseo_theme_editor.core.latest_products'
+                icon: 'tabler:layout-grid'
+                fields:
+                    title: { label: 'odiseo_theme_editor.field.title', type: text, target: settings }
+                    limit: { label: 'odiseo_theme_editor.field.limit', type: range, target: props, min: 1, max: 24, step: 1 }
+        sylius_shop.product.show.content:
+            header: { label: 'odiseo_theme_editor.core.breadcrumbs' }
+            info: { label: 'odiseo_theme_editor.core.product_info', icon: 'tabler:tag' }
+            product_listing: { label: 'odiseo_theme_editor.core.related_products', icon: 'tabler:layout-grid' }
+        sylius_shop.product.show.content.info:
+            overview: { label: 'odiseo_theme_editor.core.overview', icon: 'tabler:photo' }
+            summary: { label: 'odiseo_theme_editor.core.summary', icon: 'tabler:shopping-cart', accepts_sections: true }
+        sylius_shop.product.show.content.info.summary:
+            header: { label: 'odiseo_theme_editor.core.product_name' }
+            average_rating: { label: 'odiseo_theme_editor.core.ratings' }
+            prices: { label: 'odiseo_theme_editor.core.price' }
+            catalog_promotions: { label: 'odiseo_theme_editor.core.promotions' }
+            add_to_cart: { label: 'odiseo_theme_editor.core.buy_button' }
+            short_description: { label: 'odiseo_theme_editor.core.short_description' }
+        sylius_shop.product.show.content.info.overview:
+            images: { label: 'odiseo_theme_editor.core.image_gallery' }
+            accordion: { label: 'odiseo_theme_editor.core.details' }
+
+        sylius_shop.product.index.content:
+            breadcrumbs: { label: 'odiseo_theme_editor.core.breadcrumbs' }
+            body: { label: 'odiseo_theme_editor.core.catalog', icon: 'tabler:layout-grid' }
+        sylius_shop.product.index.content.body:
+            sidebar: { label: 'odiseo_theme_editor.core.sidebar', icon: 'tabler:layout-sidebar' }
+            main: { label: 'odiseo_theme_editor.core.product_grid', icon: 'tabler:layout-grid' }
+        sylius_shop.product.index.content.body.sidebar:
+            taxonomy: { label: 'odiseo_theme_editor.core.category_menu' }
+        sylius_shop.product.index.content.body.main:
+            header: { label: 'odiseo_theme_editor.core.category_name' }
+            filters: { label: 'odiseo_theme_editor.core.filters' }
+            products: { label: 'odiseo_theme_editor.core.products' }
+            pagination: { label: 'odiseo_theme_editor.core.pagination' }
+        sylius_shop.cart.index.content:
+            form: { label: 'odiseo_theme_editor.core.cart_contents', icon: 'tabler:shopping-cart' }
+            suggested_products: { label: 'odiseo_theme_editor.core.suggested_products', icon: 'tabler:layout-grid' }
+        sylius_shop.theme_editor_page.show.content:
+            title: { label: 'odiseo_theme_editor.core.page_title', icon: 'tabler:heading' }
+            body: { label: 'odiseo_theme_editor.core.page_content', icon: 'tabler:align-left' }
+        sylius_shop.account.login.content:
+            login_container: { label: 'odiseo_theme_editor.core.login_form', icon: 'tabler:login' }
+            register_container: { label: 'odiseo_theme_editor.core.register_invitation', icon: 'tabler:user-plus' }
+        sylius_shop.account.register.content:
+            header: { label: 'odiseo_theme_editor.core.page_title', icon: 'tabler:heading' }
+            form: { label: 'odiseo_theme_editor.core.register_form', icon: 'tabler:user-plus' }
+        sylius_shop.contact.contact_request.content:
+            header: { label: 'odiseo_theme_editor.core.page_title', icon: 'tabler:heading' }
+            form: { label: 'odiseo_theme_editor.core.contact_form', icon: 'tabler:mail' }

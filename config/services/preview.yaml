@@ -1,0 +1,38 @@
+services:
+    odiseo_theme_editor.preview.token:
+        class: Odiseo\SyliusThemeEditorPlugin\Preview\PreviewToken
+        arguments: ['%kernel.secret%']
+
+    odiseo_theme_editor.layout.preview_context:
+        class: Odiseo\SyliusThemeEditorPlugin\Layout\PreviewContext
+        arguments: ['@request_stack', '@odiseo_theme_editor.preview.token']
+
+    odiseo_theme_editor.preview.hook_renderer:
+        class: Odiseo\SyliusThemeEditorPlugin\Preview\EditorHookRenderer
+        decorates: sylius_twig_hooks.renderer.hook
+        decoration_priority: 128
+        arguments:
+            - '@.inner'
+            - '@odiseo_theme_editor.layout.preview_context'
+            - '@odiseo_theme_editor.catalog'
+            - '@odiseo_theme_editor.layout.provider'
+            - '@odiseo_theme_editor.theme.css_builder'
+
+    odiseo_theme_editor.preview.hookable_renderer:
+        class: Odiseo\SyliusThemeEditorPlugin\Preview\PreviewHookableRenderer
+        decorates: sylius_twig_hooks.renderer.hookable
+        decoration_priority: 128
+        arguments:
+            - '@.inner'
+            - '@odiseo_theme_editor.layout.preview_context'
+            - '@odiseo_theme_editor.catalog'
+
+    odiseo_theme_editor.preview.url_generator:
+        class: Odiseo\SyliusThemeEditorPlugin\Preview\PreviewUrlGenerator
+        arguments:
+            - '@router'
+            - '@odiseo_theme_editor.preview.token'
+            - '@odiseo_theme_editor.content.shop_context'
+            - '@odiseo_theme_editor.content.link_catalog'
+            - '@sylius.repository.product'
+            - '@odiseo_theme_editor.repository.page'

@@ -2,8 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Odiseo\SyliusThemeEditorPlugin\Content;
+namespace Odiseo\SyliusThemeEditorPlugin\Repository;
 
+use Odiseo\SyliusThemeEditorPlugin\Entity\PageInterface;
 use Sylius\Component\Resource\Repository\RepositoryInterface;
 
 interface PageRepositoryInterface extends RepositoryInterface

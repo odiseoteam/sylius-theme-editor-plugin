@@ -1,0 +1,19 @@
+odiseo_sylius_theme_editor:
+    # Data of the page a text field can show instead of fixed content.
+    sources:
+        product:
+            label: 'odiseo_theme_editor.source.product'
+            fields:
+                name: { label: 'odiseo_theme_editor.source.name', type: text, path: name }
+                short_description: { label: 'odiseo_theme_editor.source.short_description', type: text, path: shortDescription }
+                description: { label: 'odiseo_theme_editor.source.description', type: richtext, path: description }
+        taxon:
+            label: 'odiseo_theme_editor.source.taxon'
+            fields:
+                name: { label: 'odiseo_theme_editor.source.name', type: text, path: name }
+                description: { label: 'odiseo_theme_editor.source.description', type: richtext, path: description }
+        page:
+            label: 'odiseo_theme_editor.source.page'
+            fields:
+                title: { label: 'odiseo_theme_editor.source.title', type: text, path: title }
+                content: { label: 'odiseo_theme_editor.source.content', type: richtext, path: content }

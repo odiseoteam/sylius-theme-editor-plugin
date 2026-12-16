@@ -1,0 +1,49 @@
+odiseo_theme_editor_admin_links:
+    path: /theme-editor/_links
+    methods: [GET]
+    controller: odiseo_theme_editor.controller.admin.content::links
+
+odiseo_theme_editor_admin_media:
+    path: /theme-editor/_media
+    methods: [GET]
+    controller: odiseo_theme_editor.controller.admin.content::media
+
+odiseo_theme_editor_admin_media_upload:
+    path: /theme-editor/_media
+    methods: [POST]
+    controller: odiseo_theme_editor.controller.admin.content::upload
+
+odiseo_theme_editor_admin_index:
+    path: /theme-editor
+    methods: [GET]
+    controller: odiseo_theme_editor.controller.admin.editor::index
+
+odiseo_theme_editor_admin_edit:
+    path: /theme-editor/{page}
+    methods: [GET]
+    controller: odiseo_theme_editor.controller.admin.editor::edit
+    requirements: { page: '[a-z_]+' }
+
+odiseo_theme_editor_admin_state:
+    path: /theme-editor/{page}/state
+    methods: [GET]
+    controller: odiseo_theme_editor.controller.admin.editor::state
+    requirements: { page: '[a-z_]+' }
+
+odiseo_theme_editor_admin_draft:
+    path: /theme-editor/{page}/draft
+    methods: [PUT]
+    controller: odiseo_theme_editor.controller.admin.editor::saveDraft
+    requirements: { page: '[a-z_]+' }
+
+odiseo_theme_editor_admin_publish:
+    path: /theme-editor/{page}/publish
+    methods: [POST]
+    controller: odiseo_theme_editor.controller.admin.editor::publish
+    requirements: { page: '[a-z_]+' }
+
+odiseo_theme_editor_admin_discard:
+    path: /theme-editor/{page}/discard
+    methods: [POST]
+    controller: odiseo_theme_editor.controller.admin.editor::discard
+    requirements: { page: '[a-z_]+' }

@@ -6,10 +6,10 @@ namespace Odiseo\SyliusThemeEditorPlugin\Preview;
 
 use Odiseo\SyliusThemeEditorPlugin\Catalog\SectionCatalog;
 use Odiseo\SyliusThemeEditorPlugin\Content\LinkCatalog;
-use Odiseo\SyliusThemeEditorPlugin\Content\PageInterface;
-use Odiseo\SyliusThemeEditorPlugin\Content\PageRepositoryInterface;
 use Odiseo\SyliusThemeEditorPlugin\Content\ShopContext;
+use Odiseo\SyliusThemeEditorPlugin\Entity\PageInterface;
 use Odiseo\SyliusThemeEditorPlugin\Layout\PreviewContext;
+use Odiseo\SyliusThemeEditorPlugin\Repository\PageRepositoryInterface;
 use Sylius\Component\Core\Model\ChannelInterface;
 use Sylius\Component\Core\Model\ProductInterface;
 use Sylius\Component\Core\Model\TaxonInterface;

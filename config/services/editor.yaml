@@ -1,0 +1,28 @@
+services:
+    odiseo_theme_editor.editor.code_layout:
+        class: Odiseo\SyliusThemeEditorPlugin\Editor\CodeLayout
+        arguments: ['@sylius_twig_hooks.registry.hookables']
+
+    odiseo_theme_editor.editor.field_cleaner:
+        class: Odiseo\SyliusThemeEditorPlugin\Editor\FieldCleaner
+        arguments: ['@odiseo_theme_editor.content.rich_text_sanitizer']
+
+    odiseo_theme_editor.editor.presets:
+        class: Odiseo\SyliusThemeEditorPlugin\Editor\Presets
+        arguments: ['@odiseo_theme_editor.catalog', '@translator']
+
+    odiseo_theme_editor.editor.state_builder:
+        class: Odiseo\SyliusThemeEditorPlugin\Editor\EditorStateBuilder
+        arguments:
+            - '@odiseo_theme_editor.editor.code_layout'
+            - '@odiseo_theme_editor.layout.repository'
+            - '@odiseo_theme_editor.catalog'
+            - '@odiseo_theme_editor.editor.presets'
+            - '@translator'
+
+    odiseo_theme_editor.editor.draft_normalizer:
+        class: Odiseo\SyliusThemeEditorPlugin\Editor\DraftNormalizer
+        arguments:
+            - '@odiseo_theme_editor.editor.code_layout'
+            - '@odiseo_theme_editor.catalog'
+            - '@odiseo_theme_editor.editor.field_cleaner'

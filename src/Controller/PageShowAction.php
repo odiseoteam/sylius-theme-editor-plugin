@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Odiseo\SyliusThemeEditorPlugin\Controller;
 
-use Odiseo\SyliusThemeEditorPlugin\Content\PageRepositoryInterface;
+use Odiseo\SyliusThemeEditorPlugin\Repository\PageRepositoryInterface;
 use Sylius\Component\Locale\Context\LocaleContextInterface;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;

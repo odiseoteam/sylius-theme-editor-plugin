@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Odiseo\SyliusThemeEditorPlugin\Entity;
 
-use Odiseo\SyliusThemeEditorPlugin\Content\PageTranslationInterface;
 use Sylius\Component\Resource\Model\AbstractTranslation;
 
 class PageTranslation extends AbstractTranslation implements PageTranslationInterface

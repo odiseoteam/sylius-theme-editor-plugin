@@ -1,0 +1,41 @@
+services:
+    odiseo_theme_editor.content.shop_context:
+        class: Odiseo\SyliusThemeEditorPlugin\Content\ShopContext
+        arguments: ['@sylius.repository.channel']
+
+    odiseo_theme_editor.content.rich_text_sanitizer:
+        class: Odiseo\SyliusThemeEditorPlugin\Content\RichTextSanitizer
+
+    odiseo_theme_editor.content.link_catalog:
+        class: Odiseo\SyliusThemeEditorPlugin\Content\LinkCatalog
+        arguments:
+            - '@sylius.repository.product'
+            - '@sylius.repository.taxon'
+            - '@odiseo_theme_editor.repository.page'
+            - '@odiseo_theme_editor.content.shop_context'
+
+    odiseo_theme_editor.content.link_resolver:
+        class: Odiseo\SyliusThemeEditorPlugin\Content\LinkResolver
+        arguments:
+            - '@odiseo_theme_editor.content.link_catalog'
+            - '@router'
+            - '@sylius.context.locale'
+        tags: [{ name: kernel.reset, method: reset }]
+
+    odiseo_theme_editor.content.source_resolver:
+        class: Odiseo\SyliusThemeEditorPlugin\Content\SourceResolver
+        arguments:
+            - '@odiseo_theme_editor.catalog'
+            - '@property_accessor'
+            - '@odiseo_theme_editor.content.rich_text_sanitizer'
+            - '@request_stack'
+            - '@sylius.repository.taxon'
+            - '@sylius.context.locale'
+        tags: [{ name: kernel.reset, method: reset }]
+
+    odiseo_theme_editor.content.media_library:
+        class: Odiseo\SyliusThemeEditorPlugin\Content\MediaLibrary
+        arguments:
+            - '%sylius_core.public_dir%/media/theme-editor'
+            - '/media/theme-editor'
+            - '@slugger'

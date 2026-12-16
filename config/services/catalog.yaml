@@ -1,0 +1,11 @@
+services:
+    odiseo_theme_editor.catalog:
+        class: Odiseo\SyliusThemeEditorPlugin\Catalog\SectionCatalog
+        arguments:
+            - '%odiseo_theme_editor.groups%'
+            - '%odiseo_theme_editor.pages%'
+            - '%odiseo_theme_editor.block_types%'
+            - '%odiseo_theme_editor.section_types%'
+            - '%odiseo_theme_editor.core_sections%'
+            - '%odiseo_theme_editor.sources%'
+            - '%odiseo_theme_editor.theme_settings%'

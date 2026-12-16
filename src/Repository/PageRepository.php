@@ -4,8 +4,7 @@ declare(strict_types=1);
 
 namespace Odiseo\SyliusThemeEditorPlugin\Repository;
 
-use Odiseo\SyliusThemeEditorPlugin\Content\PageInterface;
-use Odiseo\SyliusThemeEditorPlugin\Content\PageRepositoryInterface;
+use Odiseo\SyliusThemeEditorPlugin\Entity\PageInterface;
 use Sylius\Bundle\ResourceBundle\Doctrine\ORM\EntityRepository;
 
 class PageRepository extends EntityRepository implements PageRepositoryInterface

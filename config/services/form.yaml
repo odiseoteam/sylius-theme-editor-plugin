@@ -1,0 +1,19 @@
+services:
+    odiseo_theme_editor.form.type.page:
+        class: Odiseo\SyliusThemeEditorPlugin\Form\Type\PageType
+        arguments: ['%odiseo_theme_editor.model.page.class%', ['sylius']]
+        tags: ['form.type']
+
+    odiseo_theme_editor.form.type.page_translation:
+        class: Odiseo\SyliusThemeEditorPlugin\Form\Type\PageTranslationType
+        arguments: ['%odiseo_theme_editor.model.page_translation.class%', ['sylius']]
+        tags: ['form.type']
+
+    sylius_admin.twig.component.theme_editor_page.form:
+        class: Sylius\Bundle\UiBundle\Twig\Component\ResourceFormComponent
+        arguments:
+            - '@odiseo_theme_editor.repository.page'
+            - '@form.factory'
+            - '%odiseo_theme_editor.model.page.class%'
+            - Odiseo\SyliusThemeEditorPlugin\Form\Type\PageType
+        tags: [{ name: sylius.live_component.admin, key: 'sylius_admin:theme_editor_page:form' }]

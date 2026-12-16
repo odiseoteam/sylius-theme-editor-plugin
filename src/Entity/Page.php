@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Odiseo\SyliusThemeEditorPlugin\Entity;
 
-use Odiseo\SyliusThemeEditorPlugin\Content\PageInterface;
-use Odiseo\SyliusThemeEditorPlugin\Content\PageTranslationInterface;
 use Sylius\Component\Resource\Model\TimestampableTrait;
 use Sylius\Component\Resource\Model\ToggleableTrait;
 use Sylius\Component\Resource\Model\TranslatableTrait;

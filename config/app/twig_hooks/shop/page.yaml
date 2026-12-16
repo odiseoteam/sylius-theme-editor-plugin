@@ -1,0 +1,13 @@
+sylius_twig_hooks:
+    hooks:
+        # Content page of the shop: the editor adds sections around its title and body.
+        'sylius_shop.theme_editor_page.show':
+            content:
+                template: '@OdiseoSyliusThemeEditorPlugin/shop/page/show/content.html.twig'
+        'sylius_shop.theme_editor_page.show.content':
+            title:
+                template: '@OdiseoSyliusThemeEditorPlugin/shop/page/show/title.html.twig'
+                priority: 100
+            body:
+                template: '@OdiseoSyliusThemeEditorPlugin/shop/page/show/body.html.twig'
+                priority: 0

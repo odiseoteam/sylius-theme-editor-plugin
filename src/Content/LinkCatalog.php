@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Odiseo\SyliusThemeEditorPlugin\Content;
 
+use Odiseo\SyliusThemeEditorPlugin\Entity\PageInterface;
+use Odiseo\SyliusThemeEditorPlugin\Repository\PageRepositoryInterface;
 use Sylius\Component\Core\Model\ProductInterface;
 use Sylius\Component\Core\Model\TaxonInterface;
 use Sylius\Component\Core\Repository\ProductRepositoryInterface;

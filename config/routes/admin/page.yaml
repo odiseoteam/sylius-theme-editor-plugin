@@ -1,0 +1,17 @@
+odiseo_theme_editor_admin_page:
+    resource: |
+        alias: odiseo_theme_editor.page
+        section: admin
+        templates: "@SyliusAdmin\\shared\\crud"
+        except: ['show']
+        redirect: update
+        grid: odiseo_theme_editor_page
+        permission: true
+        form:
+            type: Odiseo\SyliusThemeEditorPlugin\Form\Type\PageType
+        vars:
+            all:
+                hook_prefix: 'odiseo_theme_editor.admin.page'
+            index:
+                icon: 'tabler:file-text'
+    type: sylius.resource

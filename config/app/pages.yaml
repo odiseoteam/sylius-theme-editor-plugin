@@ -1,0 +1,49 @@
+odiseo_sylius_theme_editor:
+    groups:
+        header: { label: 'odiseo_theme_editor.group.header', hook: 'sylius_shop.base.header' }
+        footer: { label: 'odiseo_theme_editor.group.footer', hook: 'sylius_shop.base.footer' }
+
+    pages:
+        home:
+            label: 'odiseo_theme_editor.page.home'
+            icon: 'tabler:home'
+            hook: 'sylius_shop.homepage.index'
+            route: 'sylius_shop_homepage'
+        product:
+            label: 'odiseo_theme_editor.page.product'
+            icon: 'tabler:tag'
+            hook: 'sylius_shop.product.show.content'
+            route: 'sylius_shop_product_show'
+            resource: product
+        taxon:
+            label: 'odiseo_theme_editor.page.taxon'
+            icon: 'tabler:category'
+            hook: 'sylius_shop.product.index.content'
+            route: 'sylius_shop_product_index'
+            resource: taxon
+        cart:
+            label: 'odiseo_theme_editor.page.cart'
+            icon: 'tabler:shopping-cart'
+            hook: 'sylius_shop.cart.index.content'
+            route: 'sylius_shop_cart_summary'
+        content_page:
+            label: 'odiseo_theme_editor.page.content_page'
+            icon: 'tabler:file-text'
+            hook: 'sylius_shop.theme_editor_page.show.content'
+            route: 'odiseo_theme_editor_shop_page_show'
+            resource: page
+        login:
+            label: 'odiseo_theme_editor.page.login'
+            icon: 'tabler:login'
+            hook: 'sylius_shop.account.login.content'
+            route: 'sylius_shop_login'
+        register:
+            label: 'odiseo_theme_editor.page.register'
+            icon: 'tabler:user-plus'
+            hook: 'sylius_shop.account.register.content'
+            route: 'sylius_shop_register'
+        contact:
+            label: 'odiseo_theme_editor.page.contact'
+            icon: 'tabler:mail'
+            hook: 'sylius_shop.contact.contact_request.content'
+            route: 'sylius_shop_contact_request'

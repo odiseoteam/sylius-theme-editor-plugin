@@ -1,0 +1,19 @@
+sylius_resource:
+    resources:
+        odiseo_theme_editor.page:
+            driver: doctrine/orm
+            classes:
+                model: Odiseo\SyliusThemeEditorPlugin\Entity\Page
+                interface: Odiseo\SyliusThemeEditorPlugin\Entity\PageInterface
+                form: Odiseo\SyliusThemeEditorPlugin\Form\Type\PageType
+                repository: Odiseo\SyliusThemeEditorPlugin\Repository\PageRepository
+                controller: Sylius\Bundle\ResourceBundle\Controller\ResourceController
+                factory: Sylius\Component\Resource\Factory\Factory
+            translation:
+                classes:
+                    model: Odiseo\SyliusThemeEditorPlugin\Entity\PageTranslation
+                    interface: Odiseo\SyliusThemeEditorPlugin\Entity\PageTranslationInterface
+                    form: Odiseo\SyliusThemeEditorPlugin\Form\Type\PageTranslationType
+                    repository: Sylius\Bundle\ResourceBundle\Doctrine\ORM\EntityRepository
+                    controller: Sylius\Bundle\ResourceBundle\Controller\ResourceController
+                    factory: Sylius\Component\Resource\Factory\Factory

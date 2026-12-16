@@ -1,0 +1,44 @@
+services:
+    odiseo_theme_editor.controller.admin.csrf:
+        class: Odiseo\SyliusThemeEditorPlugin\Controller\Admin\EditorCsrf
+        arguments: ['@security.csrf.token_manager']
+
+    odiseo_theme_editor.controller.admin.content:
+        class: Odiseo\SyliusThemeEditorPlugin\Controller\Admin\ContentController
+        public: true
+        arguments:
+            - '@odiseo_theme_editor.content.link_catalog'
+            - '@odiseo_theme_editor.content.media_library'
+            - '@odiseo_theme_editor.controller.admin.csrf'
+
+    odiseo_theme_editor.controller.page_show:
+        class: Odiseo\SyliusThemeEditorPlugin\Controller\PageShowAction
+        public: true
+        arguments:
+            - '@twig'
+            - '@odiseo_theme_editor.repository.page'
+            - '@sylius.context.locale'
+
+    odiseo_theme_editor.controller.admin.editor:
+        class: Odiseo\SyliusThemeEditorPlugin\Controller\Admin\EditorController
+        public: true
+        arguments:
+            - '@twig'
+            - '@router'
+            - '@odiseo_theme_editor.controller.admin.csrf'
+            - '@odiseo_theme_editor.catalog'
+            - '@odiseo_theme_editor.editor.state_builder'
+            - '@odiseo_theme_editor.editor.draft_normalizer'
+            - '@odiseo_theme_editor.layout.repository'
+            - '@odiseo_theme_editor.preview.url_generator'
+            - '@translator'
+
+    odiseo_theme_editor.controller.section_preview:
+        class: Odiseo\SyliusThemeEditorPlugin\Controller\SectionPreviewAction
+        public: true
+        arguments:
+            - '@twig'
+            - '@odiseo_theme_editor.layout.preview_context'
+            - '@odiseo_theme_editor.catalog'
+            - '@odiseo_theme_editor.layout.provider'
+            - '@odiseo_theme_editor.editor.presets'

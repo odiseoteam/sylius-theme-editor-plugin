@@ -1,0 +1,16 @@
+sylius_twig_hooks:
+    hooks:
+        'odiseo_theme_editor.admin.page.create.content':
+            form:
+                component: 'sylius_admin:theme_editor_page:form'
+                props:
+                    resource: '@=_context.resource'
+                    form: '@=_context.form'
+                    template: '@OdiseoSyliusThemeEditorPlugin/admin/page/form.html.twig'
+        # The generic sections of the Sylius CRUD would render the whole form again.
+        'odiseo_theme_editor.admin.page.create.content.form':
+            sections:
+                enabled: false
+        'odiseo_theme_editor.admin.page.create.content.form.translations':
+            fields:
+                template: '@OdiseoSyliusThemeEditorPlugin/admin/page/form/translation.html.twig'
