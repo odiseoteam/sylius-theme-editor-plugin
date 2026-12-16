@@ -104,6 +104,7 @@ odiseo_theme_editor:
         session_expired: "Tu sesión terminó. Tus cambios siguen acá."
         session_login: "Volver a ingresar"
         assets_missing: "El editor no cargó. Revisá que los assets del admin del plugin estén compilados."
+        preview_not_connected: "La vista previa cargó pero no pudo conectarse con el editor. Revisá que los assets de la tienda del plugin estén compilados."
     group:
         header: "Encabezado"
         template: "Plantilla"

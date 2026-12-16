@@ -1,0 +1,30 @@
+{
+    "name": "@odiseoteam/sylius-theme-editor-plugin",
+    "description": "Shop side of the Sylius theme editor: the page inside the editor's frame. Visitors never download it.",
+    "license": "MIT",
+    "version": "0.1.0",
+    "type": "module",
+    "symfony": {
+        "controllers": {
+            "theme-editor-preview": {
+                "main": "controllers/theme_editor_preview_controller.js",
+                "name": "theme-editor-preview",
+                "webpackMode": "lazy",
+                "fetch": "lazy",
+                "enabled": true,
+                "autoimport": {
+                    "@odiseoteam/sylius-theme-editor-plugin/styles/theme-editor-preview.css": true
+                }
+            }
+        }
+    },
+    "peerDependencies": {
+        "@hotwired/stimulus": "^3.0.0"
+    },
+    "files": [
+        "./package.json",
+        "./controllers",
+        "./styles",
+        "./theme-editor"
+    ]
+}

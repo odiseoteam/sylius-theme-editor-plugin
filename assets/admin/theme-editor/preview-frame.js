@@ -1,9 +1,15 @@
 // The desktop preview never renders narrower than this: it is scaled down to fit instead.
 const DESKTOP_MIN_WIDTH = 1200;
+// How long a loaded page may take to answer before something is wrong with its scripts.
+const ANSWER_TIMEOUT = 10000;
 
 /** The iframe with the shop: its size, and the messages it exchanges with the editor. */
 export class PreviewFrame {
-    constructor({ frame, wrap, onMessage, onScale, signal }) {
+    #answered = true;
+    #timer = null;
+
+    /** @param onSilence called when a page loads but its controller never answers */
+    constructor({ frame, wrap, onMessage, onScale, onSilence, signal }) {
         this.frame = frame;
         this.wrap = wrap;
         this.onScale = onScale;
@@ -12,16 +18,26 @@ export class PreviewFrame {
 
         window.addEventListener('message', (event) => {
             if (event.origin === window.location.origin && event.source === frame.contentWindow && event.data) {
+                this.#answered = true;
                 onMessage(event.data);
             }
         }, { signal });
 
+        frame.addEventListener('load', () => {
+            clearTimeout(this.#timer);
+            this.#timer = setTimeout(() => this.#answered || onSilence(), ANSWER_TIMEOUT);
+        }, { signal });
+
         const observer = new ResizeObserver(() => this.fit());
         observer.observe(wrap);
-        signal.addEventListener('abort', () => observer.disconnect());
+        signal.addEventListener('abort', () => {
+            clearTimeout(this.#timer);
+            observer.disconnect();
+        });
     }
 
     load(url) {
+        this.#answered = false;
         this.frame.src = url;
     }
 

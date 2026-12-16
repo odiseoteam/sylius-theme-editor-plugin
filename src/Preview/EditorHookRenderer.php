@@ -12,7 +12,7 @@ use Sylius\TwigHooks\Hook\Renderer\HookRendererInterface;
 
 /**
  * Adds the theme settings CSS to the shop. In preview it also marks each editable root hook, so the
- * editor can swap it, and loads the bridge that talks to the editor.
+ * editor can swap it, and starts the controller that talks to the editor.
  */
 final class EditorHookRenderer implements HookRendererInterface
 {
@@ -56,11 +56,7 @@ final class EditorHookRenderer implements HookRendererInterface
         }
 
         if (in_array(self::JAVASCRIPTS_HOOK, $hookNames, true)) {
-            return $html . sprintf(
-                '<style>%s</style><script>%s</script>',
-                (string) file_get_contents(\dirname(__DIR__, 2) . '/assets/preview/bridge.css'),
-                (string) file_get_contents(\dirname(__DIR__, 2) . '/assets/preview/bridge.js'),
-            );
+            return $html . '<div data-controller="theme-editor-preview" hidden></div>';
         }
 
         return $html;

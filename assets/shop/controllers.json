@@ -1,4 +1,14 @@
 {
-    "controllers": [],
+    "controllers": {
+        "@odiseoteam/sylius-theme-editor-plugin": {
+            "theme-editor-preview": {
+                "enabled": true,
+                "fetch": "lazy",
+                "autoimport": {
+                    "@odiseoteam/sylius-theme-editor-plugin/styles/theme-editor-preview.css": true
+                }
+            }
+        }
+    },
     "entrypoints": []
 }

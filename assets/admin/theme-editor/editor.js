@@ -44,6 +44,7 @@ export class Editor {
             wrap: this.els.frameWrap,
             onMessage: (message) => this.#receive(message),
             onScale: () => this.#syncPreview(),
+            onSilence: () => this.setStatus(this.t('preview_not_connected')),
             signal: this.lifetime.signal,
         });
         this.saver = new DraftSaver({
