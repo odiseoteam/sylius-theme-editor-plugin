@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Odiseo\SyliusThemeEditorPlugin\Content;
 
-use Odiseo\SyliusThemeEditorPlugin\Editor\FieldCleaner;
 use Sylius\Component\Core\Model\ProductInterface;
 use Sylius\Component\Core\Model\TaxonInterface;
 use Sylius\Component\Locale\Context\LocaleContextInterface;
@@ -29,7 +28,7 @@ final class LinkResolver implements ResetInterface
     public function resolve(?string $value): string
     {
         $value = trim((string) $value);
-        if (1 !== preg_match(FieldCleaner::REFERENCE_PATTERN, $value)) {
+        if (1 !== preg_match(LinkCatalog::REFERENCE_PATTERN, $value)) {
             return '' === $value ? self::FALLBACK : $value;
         }
 

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Odiseo\SyliusThemeEditorPlugin\Editor;
 
 use Odiseo\SyliusThemeEditorPlugin\Catalog\SectionCatalog;
+use Odiseo\SyliusThemeEditorPlugin\Content\LinkCatalog;
 use Odiseo\SyliusThemeEditorPlugin\Content\RichTextSanitizer;
 
 /**
@@ -21,9 +22,6 @@ final class FieldCleaner
     private const IMAGE_PATTERN = '~^(https?://|/)~i';
 
     private const LINK_PATTERN = '~^(https?://|/|#|mailto:|tel:)~i';
-
-    /** A link to a resource of the shop: resolved to its URL when the page renders. */
-    public const REFERENCE_PATTERN = '/^(home|(product|taxon|page):[A-Za-z0-9_.\-]{1,255})$/';
 
     private const MAX_LENGTH = ['text' => 255, 'textarea' => 2000, 'url' => 2000, 'image' => 2000, 'link' => 2000];
 
@@ -72,7 +70,7 @@ final class FieldCleaner
         $valid = match ($field['type']) {
             'url' => 1 === preg_match(self::URL_PATTERN, $value),
             'image' => 1 === preg_match(self::IMAGE_PATTERN, $value),
-            'link' => 1 === preg_match(self::LINK_PATTERN, $value) || 1 === preg_match(self::REFERENCE_PATTERN, $value),
+            'link' => 1 === preg_match(self::LINK_PATTERN, $value) || 1 === preg_match(LinkCatalog::REFERENCE_PATTERN, $value),
             default => true,
         };
         if (!$valid) {

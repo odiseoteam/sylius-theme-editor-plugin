@@ -7,7 +7,7 @@
         "theme-editor",
         "page-builder"
     ],
-    "description": "Proof of concept: edit Sylius shop sections stored in the database on top of Twig Hooks",
+    "description": "Visual theme editor for Sylius: sections, blocks and theme settings with live preview, draft and publish",
     "license": "MIT",
     "require": {
         "php": "^8.2",

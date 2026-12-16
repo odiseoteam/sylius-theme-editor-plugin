@@ -15,6 +15,9 @@ use Sylius\Component\Taxonomy\Repository\TaxonRepositoryInterface;
  */
 final class LinkCatalog
 {
+    /** A link to a resource of the shop: resolved to its URL when the page renders. */
+    public const REFERENCE_PATTERN = '/^(home|(product|taxon|page):[A-Za-z0-9_.\-]{1,255})$/';
+
     public const HOME = 'home';
 
     public const TYPES = ['product', 'taxon', 'page'];

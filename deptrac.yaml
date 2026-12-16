@@ -1,0 +1,30 @@
+# The layout engine knows nothing about who edits it: the admin editor is one way in, and others
+# can be added next to it without touching how layouts are stored and applied.
+deptrac:
+    paths:
+        - ./src
+
+    layers:
+        - name: Engine
+          collectors:
+              - type: directory
+                value: src/(Catalog|Layout|Scope)/.*
+
+        - name: Content
+          collectors:
+              - type: directory
+                value: src/(Content|Entity|Preview|Repository|Theme)/.*
+
+        - name: Edges
+          collectors:
+              - type: directory
+                value: src/(Controller|DependencyInjection|Editor|EventListener|Fixture|Form|Hook|Menu|Migrations|Twig)/.*
+
+    ruleset:
+        Engine:
+            - Content
+        Content:
+            - Engine
+        Edges:
+            - Engine
+            - Content
