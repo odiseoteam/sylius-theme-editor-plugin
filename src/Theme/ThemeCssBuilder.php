@@ -32,6 +32,9 @@ final class ThemeCssBuilder
         $rules[] = $this->schemeCss->page($page);
 
         // Every scheme is written: any section may pick one.
+        if ([] !== $catalog->getColorSchemes()) {
+            $rules[] = $this->schemeCss->shared();
+        }
         foreach ($catalog->getColorSchemes() as $code => $scheme) {
             $colors = $scheme['colors'];
             foreach (SectionCatalog::SCHEME_ROLES as $role) {

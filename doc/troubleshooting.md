@@ -51,9 +51,9 @@ text is still there.
 
 ## The logo does not change
 
-The shop uses a Sylius theme with its own `shared/logo.html.twig`. A theme wins over the editor: remove
-that template from the theme, or include `@SyliusShopOriginal/shared/logo.html.twig` from it only
-when `odiseo_theme_editor_logo()` is empty.
+The shop uses a Sylius theme with its own `shared/logo.html.twig`. A theme wins over the editor: in
+that template, show the logo `odiseo_theme_editor_logo()` gives when it gives one, and the theme's own
+markup otherwise.
 
 ## "This file is not an accepted image"
 

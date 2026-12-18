@@ -16,7 +16,12 @@ final class SvgInspector
     private const ELEMENTS = [
         'svg', 'g', 'path', 'rect', 'circle', 'ellipse', 'line', 'polyline', 'polygon', 'text', 'tspan',
         'title', 'desc', 'metadata', 'defs', 'style', 'linearGradient', 'radialGradient', 'stop',
-        'clipPath', 'mask', 'use', 'symbol',
+        'clipPath', 'mask', 'use', 'symbol', 'pattern', 'marker',
+        // Effects drawing programs export, such as shadows. Not feImage: it loads a picture.
+        'filter', 'feBlend', 'feColorMatrix', 'feComponentTransfer', 'feComposite', 'feConvolveMatrix',
+        'feDiffuseLighting', 'feDisplacementMap', 'feDistantLight', 'feDropShadow', 'feFlood', 'feFuncA',
+        'feFuncB', 'feFuncG', 'feFuncR', 'feGaussianBlur', 'feMerge', 'feMergeNode', 'feMorphology',
+        'feOffset', 'fePointLight', 'feSpecularLighting', 'feSpotLight', 'feTile', 'feTurbulence',
     ];
 
     /** Where drawing programs keep their notes. Browsers do nothing with them. */
@@ -29,7 +34,7 @@ final class SvgInspector
     ];
 
     /** A reference to something outside the file, or a way to run code. */
-    private const UNSAFE_VALUE = '~url\(\s*[\'"]?\s*(?!#)|javascript:|expression\(|\\\\~i';
+    private const UNSAFE_VALUE = '~url\(\s*[\'"]?\s*(?!#)|image-set\(|javascript:|expression\(|\\\\~i';
 
     public function isDrawing(string $svg): bool
     {

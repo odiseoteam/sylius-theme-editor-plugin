@@ -27,16 +27,31 @@ final class ColorSchemeCss
         return ':root{' . implode(';', $variables) . '}' . $this->rules('', $colors);
     }
 
-    /** @param array{background: string, text: string, primary: string} $colors */
+    /**
+     * A scheme only sets variables on its own element, so a scheme inside another one wins over it:
+     * the rules that use them are the same for all, in shared().
+     *
+     * @param array{background: string, text: string, primary: string} $colors
+     */
     public function scheme(string $code, array $colors): string
     {
-        $prefix = '.te-scheme--' . $code . ' ';
+        $variables = $this->variables($colors);
+        $variables[] = '--te-primary:' . $colors['primary'];
+        $variables[] = '--te-primary-hover:' . Color::darken($colors['primary'], self::HOVER);
+        $variables[] = '--te-on-primary:' . Color::readableOn($colors['primary']);
+        $variables[] = '--te-text-rgb:' . Color::rgb($colors['text']);
 
-        return sprintf('.te-scheme--%s{%s}', $code, implode(';', $this->variables($colors)))
-            . $this->rules($prefix, $colors)
+        return sprintf('.te-scheme--%s{%s}', $code, implode(';', $variables));
+    }
+
+    /** The rules of every scheme, over the variables each one sets. Written once. */
+    public function shared(): string
+    {
+        return $this->buttons('.te-scheme ', 'var(--te-primary)', 'var(--te-primary-hover)', 'var(--te-on-primary)')
+            . $this->textRules('.te-scheme ')
             // Sylius paints a few things black or light gray whatever the theme says.
-            . sprintf('%1$s.bg-black{background-color:transparent!important}%1$s.text-black{color:var(--bs-body-color)!important}', $prefix)
-            . sprintf('%s.btn-transparent:hover{background-color:rgba(%s,.08)}', $prefix, Color::rgb($colors['text']));
+            . '.te-scheme .bg-black{background-color:transparent!important}.te-scheme .text-black{color:var(--bs-body-color)!important}'
+            . '.te-scheme .btn-transparent:hover{background-color:rgba(var(--te-text-rgb),.08)}';
     }
 
     /**
@@ -84,28 +99,35 @@ final class ColorSchemeCss
         $rules = '';
         $primary = $colors['primary'] ?? null;
         if (null !== $primary) {
-            $hover = Color::darken($primary, self::HOVER);
-            $label = Color::readableOn($primary);
-            // Sylius sets the text of primary buttons to white outside the variables.
-            $rules .= sprintf(
-                '%1$s.btn-primary{color:%4$s;--bs-btn-color:%4$s;--bs-btn-bg:%2$s;--bs-btn-border-color:%2$s;--bs-btn-hover-color:%4$s;--bs-btn-hover-bg:%3$s;--bs-btn-hover-border-color:%3$s;--bs-btn-active-color:%4$s;--bs-btn-active-bg:%3$s;--bs-btn-active-border-color:%3$s;--bs-btn-disabled-color:%4$s;--bs-btn-disabled-bg:%2$s;--bs-btn-disabled-border-color:%2$s}',
-                $prefix,
-                $primary,
-                $hover,
-                $label,
-            );
-            $rules .= sprintf(
-                '%1$s.btn-outline-primary{--bs-btn-color:%2$s;--bs-btn-border-color:%2$s;--bs-btn-hover-color:%3$s;--bs-btn-hover-bg:%2$s;--bs-btn-hover-border-color:%2$s;--bs-btn-active-color:%3$s;--bs-btn-active-bg:%2$s;--bs-btn-active-border-color:%2$s}',
-                $prefix,
-                $primary,
-                $label,
-            );
+            $rules .= $this->buttons($prefix, $primary, Color::darken($primary, self::HOVER), Color::readableOn($primary));
         }
         if (null !== ($colors['text'] ?? null)) {
-            $rules .= sprintf('%1$s.nav-link,%1$s.btn-transparent{color:var(--bs-body-color)}%1$s.nav-link:hover,%1$s.text-primary-emphasis{color:var(--bs-link-color)!important}', $prefix);
+            $rules .= $this->textRules($prefix);
         }
 
         return $rules;
+    }
+
+    private function buttons(string $prefix, string $primary, string $hover, string $label): string
+    {
+        // Sylius sets the text of primary buttons to white outside the variables.
+        return sprintf(
+            '%1$s.btn-primary{color:%4$s;--bs-btn-color:%4$s;--bs-btn-bg:%2$s;--bs-btn-border-color:%2$s;--bs-btn-hover-color:%4$s;--bs-btn-hover-bg:%3$s;--bs-btn-hover-border-color:%3$s;--bs-btn-active-color:%4$s;--bs-btn-active-bg:%3$s;--bs-btn-active-border-color:%3$s;--bs-btn-disabled-color:%4$s;--bs-btn-disabled-bg:%2$s;--bs-btn-disabled-border-color:%2$s}',
+            $prefix,
+            $primary,
+            $hover,
+            $label,
+        ) . sprintf(
+            '%1$s.btn-outline-primary{--bs-btn-color:%2$s;--bs-btn-border-color:%2$s;--bs-btn-hover-color:%3$s;--bs-btn-hover-bg:%2$s;--bs-btn-hover-border-color:%2$s;--bs-btn-active-color:%3$s;--bs-btn-active-bg:%2$s;--bs-btn-active-border-color:%2$s}',
+            $prefix,
+            $primary,
+            $label,
+        );
+    }
+
+    private function textRules(string $prefix): string
+    {
+        return sprintf('%1$s.nav-link,%1$s.btn-transparent{color:var(--bs-body-color)}%1$s.nav-link:hover,%1$s.text-primary-emphasis{color:var(--bs-link-color)!important}', $prefix);
     }
 
     private function pair(string $name, string $hex): string
