@@ -23,6 +23,7 @@ const CONTROLS = {
     toggle: { render: toggle, inline: true },
     color: { render: color, inline: true },
     color_scheme: { render: scheme, unlabelled: true },
+    font: { render: select, inline: true },
 };
 const BINDABLE = ['text', 'textarea', 'richtext'];
 

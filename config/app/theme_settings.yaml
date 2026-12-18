@@ -9,7 +9,8 @@ odiseo_sylius_theme_editor:
         typography:
             label: 'odiseo_theme_editor.theme.typography'
             fields:
-                font_body: { label: 'odiseo_theme_editor.theme.font', type: select, default: theme, options: { theme: 'odiseo_theme_editor.option.font.theme', system: 'odiseo_theme_editor.option.font.system', serif: 'odiseo_theme_editor.option.font.serif', mono: 'odiseo_theme_editor.option.font.mono' } }
+                font_body: { label: 'odiseo_theme_editor.theme.font', type: font, default: theme }
+                font_heading: { label: 'odiseo_theme_editor.theme.font_heading', type: font, default: body, options: { body: 'odiseo_theme_editor.option.font.same_as_text' } }
                 base_size: { label: 'odiseo_theme_editor.theme.base_size', type: range, min: 14, max: 20, step: 1, unit: px }
                 heading_weight: { label: 'odiseo_theme_editor.theme.heading_weight', type: segmented, default: theme, options: { theme: 'odiseo_theme_editor.option.weight.theme', normal: 'odiseo_theme_editor.option.weight.normal', bold: 'odiseo_theme_editor.option.weight.bold' } }
         buttons:

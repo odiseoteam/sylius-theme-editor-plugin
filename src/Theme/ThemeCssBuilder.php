@@ -9,14 +9,12 @@ use Odiseo\SyliusThemeEditorPlugin\Catalog\SectionCatalog;
 /** Turns the stored theme settings into CSS over the Bootstrap variables the shop theme uses. */
 final class ThemeCssBuilder
 {
-    private const FONTS = [
-        'system' => 'system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
-        'serif' => 'Georgia, "Times New Roman", Times, serif',
-        'mono' => 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace',
-    ];
+    private const HEADINGS = 'h1,h2,h3,h4,h5,h6,.h1,.h2,.h3,.h4,.h5,.h6';
 
-    public function __construct(private readonly ColorSchemeCss $schemeCss)
-    {
+    public function __construct(
+        private readonly ColorSchemeCss $schemeCss,
+        private readonly FontFaceCss $fontFaceCss,
+    ) {
     }
 
     /** @param array<string, mixed> $settings */
@@ -43,11 +41,20 @@ final class ThemeCssBuilder
         }
 
         $root = [];
-        $font = self::FONTS[is_string($settings['font_body'] ?? null) ? $settings['font_body'] : ''] ?? null;
-        if (null !== $font) {
-            $root[] = '--bs-body-font-family:' . $font;
+        $fonts = $catalog->getFonts();
+        $body = $fonts[is_string($settings['font_body'] ?? null) ? $settings['font_body'] : ''] ?? null;
+        $heading = $fonts[is_string($settings['font_heading'] ?? null) ? $settings['font_heading'] : ''] ?? null;
+        $used = [];
+        if (null !== $body && null !== $body['family']) {
+            $root[] = '--bs-body-font-family:' . $body['family'];
             $rules[] = 'body{font-family:var(--bs-body-font-family)}';
+            $used[$body['family']] = $body;
         }
+        if (null !== $heading && null !== $heading['family']) {
+            $rules[] = sprintf('%s{font-family:%s}', self::HEADINGS, $heading['family']);
+            $used[$heading['family']] = $heading;
+        }
+        array_unshift($rules, $this->fontFaceCss->build(array_values($used)));
 
         $size = $this->integer($settings['base_size'] ?? null, 12, 24);
         if (null !== $size) {
@@ -56,7 +63,7 @@ final class ThemeCssBuilder
 
         $weight = ['normal' => 400, 'bold' => 700][is_string($settings['heading_weight'] ?? null) ? $settings['heading_weight'] : ''] ?? null;
         if (null !== $weight) {
-            $rules[] = sprintf('h1,h2,h3,h4,h5,h6,.h1,.h2,.h3,.h4,.h5,.h6{font-weight:%d}', $weight);
+            $rules[] = sprintf('%s{font-weight:%d}', self::HEADINGS, $weight);
         }
 
         $radius = $this->integer($settings['radius'] ?? null, 0, 48);

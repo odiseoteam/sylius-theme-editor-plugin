@@ -21,7 +21,7 @@ final class OdiseoSyliusThemeEditorExtension extends Extension implements Prepen
         $config = $this->processConfiguration(new Configuration(), $configs);
 
         $config = $this->withChoices($config);
-        foreach (['groups', 'pages', 'block_types', 'section_types', 'core_sections', 'sources', 'theme_settings', 'color_schemes'] as $key) {
+        foreach (['groups', 'pages', 'block_types', 'section_types', 'core_sections', 'sources', 'theme_settings', 'color_schemes', 'fonts'] as $key) {
             $container->setParameter('odiseo_theme_editor.' . $key, $config[$key] ?? []);
         }
 
@@ -30,7 +30,9 @@ final class OdiseoSyliusThemeEditorExtension extends Extension implements Prepen
     }
 
     /**
-     * Fields that pick a color scheme offer the configured ones.
+     * Fields that pick a color scheme or a font offer the configured ones, after their own. A font
+     * field with options of its own, such as headings that follow the text, does not offer the
+     * shop's font: it has nothing to set.
      *
      * @param array<string, array<string, mixed>> $config
      *
@@ -38,22 +40,31 @@ final class OdiseoSyliusThemeEditorExtension extends Extension implements Prepen
      */
     private function withChoices(array $config): array
     {
-        $schemes = [];
+        // Fonts without a family are the shop's own.
+        $choices = ['color_scheme' => [], 'font' => []];
         foreach ($config['color_schemes'] ?? [] as $code => $scheme) {
-            $schemes[$code] = is_array($scheme) ? ($scheme['label'] ?? $code) : $code;
+            $choices['color_scheme'][$code] = is_array($scheme) ? ($scheme['label'] ?? $code) : $code;
+        }
+        $shopFonts = [];
+        foreach ($config['fonts'] ?? [] as $code => $font) {
+            $choices['font'][$code] = is_array($font) ? ($font['label'] ?? $code) : $code;
+            if (!is_array($font) || null === ($font['family'] ?? null)) {
+                $shopFonts[] = $code;
+            }
         }
 
+        $withFamily = array_diff_key($choices['font'], array_flip($shopFonts));
         foreach (['block_types', 'section_types', 'theme_settings'] as $key) {
             foreach ($config[$key] ?? [] as $code => $definition) {
                 if (is_array($definition)) {
-                    $config[$key][$code] = self::fill($definition, $schemes);
+                    $config[$key][$code] = self::fill($definition, $choices, $withFamily);
                 }
             }
         }
         foreach ($config['core_sections'] ?? [] as $hook => $sections) {
             $filled = [];
             foreach (is_array($sections) ? $sections : [] as $name => $section) {
-                $filled[$name] = is_array($section) ? self::fill($section, $schemes) : $section;
+                $filled[$name] = is_array($section) ? self::fill($section, $choices, $withFamily) : $section;
             }
             $config['core_sections'][$hook] = $filled;
         }
@@ -63,19 +74,22 @@ final class OdiseoSyliusThemeEditorExtension extends Extension implements Prepen
 
     /**
      * @param array<mixed> $definition something with fields
-     * @param array<mixed> $schemes label by code
+     * @param array<string, array<mixed>> $choices labels by code, by field type
+     * @param array<mixed> $withFamily the fonts that set one
      *
      * @return array<mixed>
      */
-    private static function fill(array $definition, array $schemes): array
+    private static function fill(array $definition, array $choices, array $withFamily): array
     {
         $fields = $definition['fields'] ?? null;
         if (!is_array($fields)) {
             return $definition;
         }
         foreach ($fields as $name => $field) {
-            if (is_array($field) && 'color_scheme' === ($field['type'] ?? null)) {
-                $field['options'] = $schemes;
+            $type = is_array($field) ? ($field['type'] ?? null) : null;
+            if (is_array($field) && is_string($type) && isset($choices[$type])) {
+                $own = is_array($field['options'] ?? null) ? $field['options'] : [];
+                $field['options'] = $own + ('font' === $type && [] !== $own ? $withFamily : $choices[$type]);
                 $fields[$name] = $field;
             }
         }

@@ -18,7 +18,7 @@ final class ThemeCssBuilderTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->builder = new ThemeCssBuilder(new ColorSchemeCss());
+        $this->builder = new ThemeCssBuilder(new ColorSchemeCss(), FontFaceCssTest::css());
         $this->catalog = CatalogFactory::create();
     }
 
@@ -60,6 +60,35 @@ final class ThemeCssBuilderTest extends TestCase
         self::assertStringContainsString('.btn{--bs-btn-border-radius:12px}', $css);
         self::assertStringContainsString('--bs-body-font-family:Georgia', $css);
         self::assertStringContainsString('.container{max-width:1400px}', $css);
+    }
+
+    public function testOnlyTheChosenFontsAreDeclared(): void
+    {
+        self::assertStringNotContainsString('@font-face', $this->builder->build([], $this->catalog));
+
+        $css = $this->builder->build(['font_body' => 'manrope', 'font_heading' => 'lora'], $this->catalog);
+
+        self::assertSame(4, substr_count($css, '@font-face'));
+        self::assertStringContainsString("--bs-body-font-family:'Manrope', system-ui, sans-serif", $css);
+        self::assertStringContainsString("h1,h2,h3,h4,h5,h6,.h1,.h2,.h3,.h4,.h5,.h6{font-family:'Lora', Georgia, serif}", $css);
+    }
+
+    public function testTheSameFontTwiceIsDeclaredOnce(): void
+    {
+        self::assertSame(2, substr_count($this->builder->build(['font_body' => 'lora', 'font_heading' => 'lora'], $this->catalog), '@font-face'));
+    }
+
+    public function testHeadingsFollowTheTextUnlessToldOtherwise(): void
+    {
+        $css = $this->builder->build(['font_body' => 'lora', 'font_heading' => 'body'], $this->catalog);
+
+        self::assertStringNotContainsString('h1,h2,h3,h4,h5,h6,.h1,.h2,.h3,.h4,.h5,.h6{font-family', $css);
+    }
+
+    public function testAFontThatIsGoneIsIgnored(): void
+    {
+        self::assertStringNotContainsString('font-family', $this->builder->build(['font_body' => 'gone', 'font_heading' => 'gone'], $this->catalog));
+        self::assertStringNotContainsString('font-family', $this->builder->build(['font_body' => 'theme'], $this->catalog));
     }
 
     public function testItIgnoresValuesThatCouldBreakOutOfTheStylesheet(): void

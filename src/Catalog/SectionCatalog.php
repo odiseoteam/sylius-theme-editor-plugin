@@ -14,6 +14,7 @@ namespace Odiseo\SyliusThemeEditorPlugin\Catalog;
  * @phpstan-type SectionType array{label: string, category: string, icon: string, template: string|null, component: string|null, props: array<string, mixed>, root: bool, nested: bool, fields: array<string, Field>, blocks: list<string>, preset_blocks: array<mixed>}
  * @phpstan-type Source array{label: string, fields: array<string, array{label: string, type: string, path: string}>}
  * @phpstan-type ColorScheme array{label: string, colors: array{background: string, text: string, primary: string}}
+ * @phpstan-type Font array{label: string, family: string|null, weights: string|null, files: array<string, string>}
  */
 final class SectionCatalog
 {
@@ -45,6 +46,7 @@ final class SectionCatalog
      * @param array<string, Source> $sources
      * @param array<string, array{label: string, fields: array<string, Field>}> $themeSettings
      * @param array<string, ColorScheme> $colorSchemes
+     * @param array<string, Font> $fonts
      */
     public function __construct(
         private readonly array $groups,
@@ -55,6 +57,7 @@ final class SectionCatalog
         private readonly array $sources,
         private readonly array $themeSettings,
         private readonly array $colorSchemes = [],
+        private readonly array $fonts = [],
     ) {
     }
 
@@ -256,6 +259,12 @@ final class SectionCatalog
     public function getColorSchemes(): array
     {
         return $this->colorSchemes;
+    }
+
+    /** @return array<string, Font> */
+    public function getFonts(): array
+    {
+        return $this->fonts;
     }
 
     /** The theme setting that holds one color of a scheme. */

@@ -77,6 +77,18 @@ final class CatalogFactory
                 'default' => ['label' => 'Shop', 'colors' => ['background' => '#ffffff', 'text' => '#212529', 'primary' => '#22b99a']],
                 'dark' => ['label' => 'Dark', 'colors' => ['background' => '#18212f', 'text' => '#f8fafc', 'primary' => '#5eead4']],
             ],
+            [
+                'theme' => ['label' => 'Shop', 'family' => null, 'weights' => null, 'files' => []],
+                'serif' => ['label' => 'Serif', 'family' => "Georgia, 'Times New Roman', Times, serif", 'weights' => null, 'files' => []],
+                'manrope' => ['label' => 'Manrope', 'family' => "'Manrope', system-ui, sans-serif", 'weights' => '200 800', 'files' => [
+                    'latin' => 'bundles/odiseosyliusthemeeditorplugin/fonts/manrope/manrope-latin.woff2',
+                    'latin-ext' => 'bundles/odiseosyliusthemeeditorplugin/fonts/manrope/manrope-latin-ext.woff2',
+                ]],
+                'lora' => ['label' => 'Lora', 'family' => "'Lora', Georgia, serif", 'weights' => '400 700', 'files' => [
+                    'latin' => 'bundles/odiseosyliusthemeeditorplugin/fonts/lora/lora-latin.woff2',
+                    'latin-ext' => 'bundles/odiseosyliusthemeeditorplugin/fonts/lora/lora-latin-ext.woff2',
+                ]],
+            ],
         );
     }
 

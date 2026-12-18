@@ -221,6 +221,7 @@ odiseo_theme_editor:
             highlight: "Destacado"
         font:
             theme: "La del tema"
+            same_as_text: "Igual que el texto"
             system: "Del sistema"
             serif: "Serif"
             mono: "Monoespaciada"
@@ -359,7 +360,8 @@ odiseo_theme_editor:
         primary: "Botones y enlaces"
         background: "Fondo"
         text: "Texto"
-        font: "Fuente"
+        font: "Texto"
+        font_heading: "Títulos"
         base_size: "Tamaño base"
         heading_weight: "Peso de los títulos"
         radius: "Radio de las esquinas"
