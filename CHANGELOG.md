@@ -14,14 +14,18 @@ break compatibility.
   of the header and the footer.
 - Sections to add: hero, image with text, rich text, columns, FAQ, product list, custom section and
   spacer, built with blocks that nest.
-- Theme settings: colors, typography, button radius and page width.
+- Theme settings: one-click styles, color schemes, logo, browser icon, fonts for text and headings,
+  button radius and page width.
+- Color schemes that sections pick from, Sylius's header, navigation, footer and product lists
+  included.
+- Ten open-license fonts served by the shop itself.
 - Content pages, with a title, a slug and a body per language.
 - Draft, publish and discard, undo and redo, copy and paste, keyboard shortcuts.
 - One design per channel.
 - Detection of concurrent edits: when somebody else changed the same part, the editor asks which
   version stays.
-- Image library with uploads, and links to products, categories and pages that follow them when
-  their address changes.
+- Image library with uploads, SVG among them, and links to products, categories and pages that
+  follow them when their address changes.
 - Dynamic sources: a text can show data of the product, category or page.
 - Migrations for MySQL, MariaDB and PostgreSQL.
 - Demo content in the `default` fixtures suite.

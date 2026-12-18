@@ -97,10 +97,65 @@ resource. `type` is `text` or `richtext`.
 
 ## `theme_settings`
 
-Groups of fields for the whole shop. These ones change the CSS of the shop: `primary`, `background`,
-`text`, `font_body`, `base_size`, `heading_weight`, `radius` and `page_width`. One you add is stored
-and edited the same way, and it is up to you to use it: read it with
+Groups of fields for the whole shop. These ones change the shop: `logo`, `logo_width`, `favicon`,
+`font_body`, `font_heading`, `base_size`, `heading_weight`, `radius` and `page_width`. One you add is
+stored and edited the same way, and it is up to you to use it: read it with
 `LayoutProviderInterface::getThemeSettings()`.
+
+| Key | Default | |
+|---|---|---|
+| `label` | required | |
+| `fields` | `[]` | See [Fields](#fields) |
+| `styled` | `true` | Whether a [style](#theme_presets) sets its fields. `false` for the logo |
+
+## `color_schemes`
+
+The schemes a section picks from, by code. `default` is the page itself: its colors are stored under
+`background`, `text` and `primary`. The colors of the others, as
+`scheme_<code>_background` and so on.
+
+```yaml
+color_schemes:
+    night:
+        label: 'Night'
+        colors: { background: '#0b1020', text: '#f1f5f9', primary: '#a78bfa' }
+```
+
+`colors` are what a scheme shows until the merchant changes them, as `#rrggbb`. A code is lowercase
+letters, digits and underscores.
+
+## `fonts`
+
+The fonts of the text and the headings, by code.
+
+| Key | Default | |
+|---|---|---|
+| `label` | required | |
+| `family` | `null` | The CSS `font-family`. `null` keeps the one of the shop |
+| `weights` | `null` | The weights the files have: `400`, or a range such as `100 900` |
+| `files` | `[]` | woff2 files by subset, `latin` and `latin-ext`: asset paths or addresses |
+
+A font with files declares the first family of `family`, which has to be quoted: `"'Lora', serif"`.
+Only the fonts in use are declared in the page, and the browser downloads only the subsets the page
+needs. The ten that ship are under the SIL Open Font License, with its text next to each one in
+[`Resources/public/fonts`](../Resources/public/fonts).
+
+## `theme_presets`
+
+The one-click styles, by code.
+
+```yaml
+theme_presets:
+    night:
+        label: 'Night'
+        schemes:
+            default: { background: '#ffffff', text: '#0b1020', primary: '#6d28d9' }
+            dark: { background: '#0b1020', text: '#f1f5f9', primary: '#a78bfa' }
+        settings: { font_heading: fraunces, radius: 8 }
+```
+
+Applying one sets every field of the groups with `styled: true` and every color of every scheme:
+what it leaves out goes back to the shop's own.
 
 ## Fields
 
@@ -115,6 +170,8 @@ A field has a name, a `label`, a `type` and, if it makes sense for it, a `defaul
 | `toggle` | `true` or `false` | |
 | `select`, `segmented` | One of the options | `options`: value to label |
 | `color` | `#rrggbb` | |
+| `color_scheme` | The code of a scheme | The schemes are its options |
+| `font` | The code of a font | The fonts are its options, after its own `options` |
 | `image` | The address of an image | |
 | `link` | A product, category or page, or an address | |
 | `url` | An address | |

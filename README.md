@@ -8,14 +8,14 @@
 
 ## Introduction
 
-This plugin lets a merchant change how a Sylius 2 shop looks from the admin: its colors and typography, and what each page shows and in which order. It edits the pages Sylius already renders, so there is no new theme to adopt and no template to rewrite.
+This plugin lets a merchant change how a Sylius 2 shop looks from the admin: its logo, colors and fonts, and what each page shows and in which order. It edits the pages Sylius already renders, so there is no new theme to adopt and no template to rewrite.
 
 ![The theme editor](doc/images/editor-home.jpg)
 
 ### What makes this plugin different?
 
 - ✅ **The whole shop, not only new pages** - Home, product, category, cart, login, registration, contact, the header and the footer. Move or hide the price, the buy button or the related products
-- ✅ **Global styles** - Colors, typography, buttons and page width, applied to the shop theme you already have
+- ✅ **Global styles** - Logo, color schemes that sections pick from, self-hosted fonts and one-click styles, applied to the shop theme you already have
 - ✅ **Works with your plugins** - What other plugins add to those pages through Twig Hooks shows up in the editor on its own
 - ✅ **Draft and publish** - Visitors see nothing until you publish, and the preview is the real shop
 - ✅ **Sections and blocks** - Hero, columns, FAQ, rich text and more, built with blocks that nest
@@ -36,7 +36,7 @@ This plugin lets a merchant change how a Sylius 2 shop looks from the admin: its
     <tr>
         <td width="50%" align="center">
             <a href="doc/editing.md#theme-settings"><img src="doc/images/editor-theme.jpg" alt="Theme settings" /></a>
-            <br /><sub><b>Theme settings:</b> Colors and typography of the whole shop</sub>
+            <br /><sub><b>Theme settings:</b> Styles, color schemes, logo and fonts</sub>
         </td>
         <td width="50%" align="center">
             <a href="doc/editing.md#sections"><img src="doc/images/editor-product.jpg" alt="Editing the product page" /></a>

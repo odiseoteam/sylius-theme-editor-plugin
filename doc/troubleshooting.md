@@ -43,6 +43,23 @@ minutes.
 Only the pages under `pages` can be edited, and only what is rendered by hooks. A template overridden
 without its hooks shows fewer sections. See [Extending](extending.md#a-page).
 
+## A font does not change
+
+The files are missing from `public/bundles/odiseosyliusthemeeditorplugin/fonts`: run
+`bin/console assets:install`. Until then the shop shows the font that follows in the family, so the
+text is still there.
+
+## The logo does not change
+
+The shop uses a Sylius theme with its own `shared/logo.html.twig`. A theme wins over the editor: remove
+that template from the theme, or include `@SyliusShopOriginal/shared/logo.html.twig` from it only
+when `odiseo_theme_editor_logo()` is empty.
+
+## "This file is not an accepted image"
+
+For an SVG: it has a script, an event attribute such as `onload`, a link, an embedded image or
+something it loads from elsewhere. Export it again as a plain SVG.
+
 ## "The web server rejected the image"
 
 PHP accepts the size but the web server does not. In nginx the limit is 1 MB until you raise it:
