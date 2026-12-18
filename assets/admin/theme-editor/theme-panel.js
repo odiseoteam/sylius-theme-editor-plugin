@@ -1,8 +1,9 @@
 import { h } from './dom.js';
 import { fieldControl } from './fields/index.js';
-import { paintSample, schemeColors, schemeSample } from './theme.js';
+import { isApplied, paintSample, schemeColors, schemeSample } from './theme.js';
 
 const SCHEMES = 'schemes';
+const STYLES = 'styles';
 
 // Drawn by the header and the footer, not by the theme styles: those hooks are rendered again.
 const IN_HEADER_AND_FOOTER = ['logo', 'logo_width'];
@@ -48,12 +49,28 @@ function schemes(editor) {
     }));
 }
 
-/** The theme settings tab: color schemes, then the groups of the configuration. */
+/** Each style shows its name over the schemes it would give. */
+function styles(editor) {
+    const { theme } = editor.state;
+    const colorsOf = (preset, scheme) => Object.fromEntries(scheme.fields.map(({ name, role }) => [role, preset.values[name] ?? scheme.colors[role]]));
+
+    return accordion(editor, STYLES, h('span', {}, editor.t('styles')), () => [h('div', { class: 'te-styles' }, ...theme.presets.map((preset) => {
+        const applied = isApplied(theme, preset);
+
+        return h('button', { type: 'button', class: `te-style${applied ? ' is-active' : ''}`, 'aria-pressed': String(applied), onclick: () => editor.applyStyle(preset.code) },
+            h('span', { class: 'te-style-samples' }, ...theme.schemes.map((scheme) => schemeSample(colorsOf(preset, scheme)))),
+            h('span', { class: 'te-style-name' }, preset.label),
+        );
+    }))]);
+}
+
+/** The theme settings tab: styles, color schemes, then the groups of the configuration. */
 export function themePanel(editor) {
     const { theme } = editor.state;
 
     return [
         h('h2', { class: 'te-panel-title' }, editor.t('theme_settings')),
+        theme.presets.length > 0 && styles(editor),
         theme.schemes.length > 0 && schemes(editor),
         ...theme.groups.map((group) => accordion(editor, group.code, h('span', {}, group.label),
             () => group.fields.map((field) => fieldControl(editor, field, theme.values, {}, change(editor, field.name))))),

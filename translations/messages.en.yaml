@@ -8,6 +8,7 @@ odiseo_theme_editor:
         exit: "Exit the editor"
         sections: "Sections"
         scheme_none: "None"
+        styles: "Styles"
         color_schemes: "Color schemes"
         theme_settings: "Theme settings"
         theme_name: "Store theme"
@@ -366,6 +367,12 @@ odiseo_theme_editor:
         heading_weight: "Heading weight"
         radius: "Corner radius"
         page_width: "Maximum width"
+    style:
+        original: "Original look"
+        studio: "Studio"
+        botanic: "Botanic"
+        coast: "Coast"
+        market: "Market"
     scheme:
         default: "Shop"
         soft: "Soft"

@@ -9,6 +9,7 @@ imports:
     - { resource: "app/theme_settings.yaml" }
     - { resource: "app/color_schemes.yaml" }
     - { resource: "app/fonts.yaml" }
+    - { resource: "app/theme_presets.yaml" }
     - { resource: "app/resources/**/*.yaml" }
     - { resource: "app/grids/**/*.yaml" }
     - { resource: "app/twig_hooks/**/*.yaml" }

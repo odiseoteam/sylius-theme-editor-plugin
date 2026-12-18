@@ -190,3 +190,12 @@ html:has(.te-body), .te-body { overflow: hidden; }
 .te-scheme-option.is-active { border-color: var(--tblr-primary); }
 .te-scheme-option > span:last-child { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .te-scheme-sample.is-none { background: repeating-linear-gradient(135deg, transparent 0 6px, var(--te-line) 6px 7px); }
+
+/* Styles */
+.te-styles { display: grid; gap: 8px; }
+.te-style { display: flex; flex-direction: column; gap: 6px; padding: 8px; color: inherit; text-align: left; background: transparent; border: 1px solid var(--te-line); border-radius: 8px; }
+.te-style:hover { background: var(--te-hover); }
+.te-style.is-active { border-color: var(--tblr-primary); box-shadow: 0 0 0 1px var(--tblr-primary); }
+.te-style-samples { display: flex; gap: 4px; }
+.te-style-samples .te-scheme-sample { flex: 1; width: auto; }
+.te-style-name { font-weight: 500; }

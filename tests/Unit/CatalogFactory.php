@@ -89,6 +89,12 @@ final class CatalogFactory
                     'latin-ext' => 'bundles/odiseosyliusthemeeditorplugin/fonts/lora/lora-latin-ext.woff2',
                 ]],
             ],
+            [
+                'night' => ['label' => 'Night', 'schemes' => [
+                    'default' => ['background' => '#ffffff', 'text' => '#111111', 'primary' => '#0f766e'],
+                    'dark' => ['background' => '#000000', 'text' => '#eeeeee', 'primary' => '#fbbf24'],
+                ], 'settings' => ['radius' => 4]],
+            ],
         );
     }
 

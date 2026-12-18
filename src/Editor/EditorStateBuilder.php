@@ -276,7 +276,7 @@ final class EditorStateBuilder
 
         $groups = [];
         foreach ($catalog->getThemeSettings() as $code => $group) {
-            $groups[] = ['code' => $code, 'label' => $this->translator->trans($group['label']), 'fields' => $this->describe($group['fields'])];
+            $groups[] = ['code' => $code, 'label' => $this->translator->trans($group['label']), 'styled' => $group['styled'], 'fields' => $this->describe($group['fields'])];
         }
 
         $schemes = [];
@@ -289,7 +289,12 @@ final class EditorStateBuilder
             $schemes[] = ['code' => $code, 'label' => $this->translator->trans($scheme['label']), 'colors' => $scheme['colors'], 'fields' => $fields];
         }
 
-        return ['groups' => $groups, 'schemes' => $schemes, 'values' => (object) array_intersect_key($settings, $catalog->getThemeFields())];
+        $presets = [];
+        foreach ($catalog->getThemePresets() as $code => $preset) {
+            $presets[] = ['code' => $code, 'label' => $this->translator->trans($preset['label']), 'values' => (object) $preset['values']];
+        }
+
+        return ['groups' => $groups, 'schemes' => $schemes, 'presets' => $presets, 'values' => (object) array_intersect_key($settings, $catalog->getThemeFields())];
     }
 
     /**

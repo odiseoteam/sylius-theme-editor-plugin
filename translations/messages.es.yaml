@@ -8,6 +8,7 @@ odiseo_theme_editor:
         exit: "Salir del editor"
         sections: "Secciones"
         scheme_none: "Ninguno"
+        styles: "Estilos"
         color_schemes: "Esquemas de color"
         theme_settings: "Ajustes del tema"
         theme_name: "Tema de la tienda"
@@ -366,6 +367,12 @@ odiseo_theme_editor:
         heading_weight: "Peso de los títulos"
         radius: "Radio de las esquinas"
         page_width: "Ancho máximo"
+    style:
+        original: "Aspecto original"
+        studio: "Estudio"
+        botanic: "Botánico"
+        coast: "Costa"
+        market: "Mercado"
     scheme:
         default: "Tienda"
         soft: "Suave"

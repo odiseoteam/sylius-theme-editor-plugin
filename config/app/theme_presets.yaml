@@ -1,0 +1,37 @@
+odiseo_sylius_theme_editor:
+    # One click sets every styled theme setting: the ones a style leaves out go back to the shop's own.
+    theme_presets:
+        original:
+            label: 'odiseo_theme_editor.style.original'
+        studio:
+            label: 'odiseo_theme_editor.style.studio'
+            schemes:
+                default: { background: '#ffffff', text: '#18181b', primary: '#18181b' }
+                soft: { background: '#f4f4f5', text: '#18181b', primary: '#18181b' }
+                dark: { background: '#18181b', text: '#fafafa', primary: '#fafafa' }
+                brand: { background: '#e4e4e7', text: '#18181b', primary: '#18181b' }
+            settings: { font_heading: space_grotesk, font_body: dm_sans, radius: 0, heading_weight: bold }
+        botanic:
+            label: 'odiseo_theme_editor.style.botanic'
+            schemes:
+                default: { background: '#fffdf8', text: '#26332b', primary: '#2f6b4f' }
+                soft: { background: '#eef3ea', text: '#26332b', primary: '#2f6b4f' }
+                dark: { background: '#1f3a2d', text: '#f5f3ea', primary: '#e3c77b' }
+                brand: { background: '#2f6b4f', text: '#ffffff', primary: '#ffffff' }
+            settings: { font_heading: lora, font_body: nunito_sans, radius: 24, heading_weight: normal }
+        coast:
+            label: 'odiseo_theme_editor.style.coast'
+            schemes:
+                default: { background: '#ffffff', text: '#14304a', primary: '#0369a1' }
+                soft: { background: '#e8f4fb', text: '#14304a', primary: '#0369a1' }
+                dark: { background: '#0c2740', text: '#eef7fd', primary: '#7dd3fc' }
+                brand: { background: '#0369a1', text: '#ffffff', primary: '#fde68a' }
+            settings: { font_heading: fraunces, font_body: manrope, radius: 12, heading_weight: normal }
+        market:
+            label: 'odiseo_theme_editor.style.market'
+            schemes:
+                default: { background: '#ffffff', text: '#1f1a17', primary: '#c2410c' }
+                soft: { background: '#fff3e8', text: '#1f1a17', primary: '#c2410c' }
+                dark: { background: '#1f1a17', text: '#fff7ed', primary: '#fdba74' }
+                brand: { background: '#b93a0b', text: '#ffffff', primary: '#ffffff' }
+            settings: { font_heading: oswald, font_body: source_serif_4, radius: 4, heading_weight: bold }

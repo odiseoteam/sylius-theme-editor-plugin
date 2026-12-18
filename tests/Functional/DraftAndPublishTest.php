@@ -117,6 +117,18 @@ final class DraftAndPublishTest extends ThemeEditorTestCase
         self::assertSame('#eeeeee', $theme['values']['scheme_dark_text']);
     }
 
+    public function testTheEditorOffersTheStyles(): void
+    {
+        /** @var array{presets: list<array{code: string, label: string, values: array<string, mixed>}>, groups: list<array{code: string, styled: bool}>} $theme */
+        $theme = $this->state('home')['theme'];
+
+        self::assertSame(['original', 'studio', 'botanic', 'coast', 'market'], array_column($theme['presets'], 'code'));
+        self::assertSame('Studio', $theme['presets'][1]['label']);
+        self::assertSame('#18181b', $theme['presets'][1]['values']['text']);
+        self::assertSame([], $theme['presets'][0]['values']);
+        self::assertSame(['brand' => false, 'typography' => true, 'buttons' => true, 'layout' => true], array_column($theme['groups'], 'styled', 'code'));
+    }
+
     public function testChangingAColorWritesOneRow(): void
     {
         $this->saveTheme(['primary' => '#d6336c']);

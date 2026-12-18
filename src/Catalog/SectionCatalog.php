@@ -15,6 +15,7 @@ namespace Odiseo\SyliusThemeEditorPlugin\Catalog;
  * @phpstan-type Source array{label: string, fields: array<string, array{label: string, type: string, path: string}>}
  * @phpstan-type ColorScheme array{label: string, colors: array{background: string, text: string, primary: string}}
  * @phpstan-type Font array{label: string, family: string|null, weights: string|null, files: array<string, string>}
+ * @phpstan-type ThemePreset array{label: string, schemes: array<string, array<string, string>>, settings: array<string, mixed>}
  */
 final class SectionCatalog
 {
@@ -44,9 +45,10 @@ final class SectionCatalog
      * @param array<string, SectionType> $sectionTypes
      * @param array<string, array<string, array{label: string, icon: string|null, accepts_sections: bool, fields: array<string, Field>}>> $coreSections
      * @param array<string, Source> $sources
-     * @param array<string, array{label: string, fields: array<string, Field>}> $themeSettings
+     * @param array<string, array{label: string, fields: array<string, Field>, styled?: bool}> $themeSettings
      * @param array<string, ColorScheme> $colorSchemes
      * @param array<string, Font> $fonts
+     * @param array<string, ThemePreset> $themePresets
      */
     public function __construct(
         private readonly array $groups,
@@ -58,6 +60,7 @@ final class SectionCatalog
         private readonly array $themeSettings,
         private readonly array $colorSchemes = [],
         private readonly array $fonts = [],
+        private readonly array $themePresets = [],
     ) {
     }
 
@@ -233,10 +236,10 @@ final class SectionCatalog
         return $this->coreSections[$hook][$name]['fields'] ?? [];
     }
 
-    /** @return array<string, array{label: string, fields: array<string, Field>}> */
+    /** @return array<string, array{label: string, fields: array<string, Field>, styled: bool}> */
     public function getThemeSettings(): array
     {
-        return $this->themeSettings;
+        return array_map(static fn (array $group): array => $group + ['styled' => true], $this->themeSettings);
     }
 
     /** @return array<string, Field> every theme field, without the grouping, the colors of the schemes included */
@@ -259,6 +262,29 @@ final class SectionCatalog
     public function getColorSchemes(): array
     {
         return $this->colorSchemes;
+    }
+
+    /**
+     * The one-click styles, as the theme settings each one sets.
+     *
+     * @return array<string, array{label: string, values: array<string, mixed>}>
+     */
+    public function getThemePresets(): array
+    {
+        $presets = [];
+        foreach ($this->themePresets as $code => $preset) {
+            $values = [];
+            foreach ($preset['schemes'] as $scheme => $colors) {
+                foreach (self::SCHEME_ROLES as $role) {
+                    if (isset($colors[$role])) {
+                        $values[self::schemeField($scheme, $role)] = $colors[$role];
+                    }
+                }
+            }
+            $presets[$code] = ['label' => $preset['label'], 'values' => $values + $preset['settings']];
+        }
+
+        return $presets;
     }
 
     /** @return array<string, Font> */

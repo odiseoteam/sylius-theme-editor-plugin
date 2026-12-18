@@ -11,6 +11,7 @@ services:
             - '%odiseo_theme_editor.theme_settings%'
             - '%odiseo_theme_editor.color_schemes%'
             - '%odiseo_theme_editor.fonts%'
+            - '%odiseo_theme_editor.theme_presets%'
 
     odiseo_theme_editor.catalog.provider:
         class: Odiseo\SyliusThemeEditorPlugin\Catalog\ConfiguredSectionCatalogProvider

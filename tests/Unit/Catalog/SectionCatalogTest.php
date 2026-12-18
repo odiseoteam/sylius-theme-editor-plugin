@@ -26,6 +26,22 @@ final class SectionCatalogTest extends TestCase
         self::assertArrayHasKey('radius', $fields);
     }
 
+    public function testAStyleIsFlattenedIntoThemeSettings(): void
+    {
+        $presets = CatalogFactory::create()->getThemePresets();
+
+        self::assertSame('Night', $presets['night']['label']);
+        self::assertSame([
+            'background' => '#ffffff',
+            'text' => '#111111',
+            'primary' => '#0f766e',
+            'scheme_dark_background' => '#000000',
+            'scheme_dark_text' => '#eeeeee',
+            'scheme_dark_primary' => '#fbbf24',
+            'radius' => 4,
+        ], $presets['night']['values']);
+    }
+
     public function testItListsTheSchemes(): void
     {
         $schemes = CatalogFactory::create()->getColorSchemes();
