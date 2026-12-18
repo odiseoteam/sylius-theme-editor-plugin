@@ -48,6 +48,7 @@ final class FieldCleaner
                 return is_bool($value) ? $value : null;
             case 'select':
             case 'segmented':
+            case 'color_scheme':
                 return is_string($value) && isset($field['options'][$value]) ? $value : null;
         }
 

@@ -18,8 +18,7 @@ odiseo_sylius_theme_editor:
                 alignment: { label: 'odiseo_theme_editor.field.alignment', type: segmented, default: center, options: { left: 'odiseo_theme_editor.option.side.left', center: 'odiseo_theme_editor.option.side.center', right: 'odiseo_theme_editor.option.side.right' } }
                 full_width: { label: 'odiseo_theme_editor.field.full_width', type: toggle, default: false }
                 h_look: { label: 'odiseo_theme_editor.heading.appearance', type: header }
-                background: { label: 'odiseo_theme_editor.field.background', type: color, default: '#e7f5ff' }
-                text_color: { label: 'odiseo_theme_editor.field.text_color', type: segmented, default: dark, options: { dark: 'odiseo_theme_editor.option.text_color.dark', light: 'odiseo_theme_editor.option.text_color.light' } }
+                scheme: { label: 'odiseo_theme_editor.field.scheme', type: color_scheme, default: soft }
         rich_text:
             label: 'odiseo_theme_editor.section.rich_text'
             category: 'odiseo_theme_editor.category.text'
@@ -35,7 +34,7 @@ odiseo_sylius_theme_editor:
                 width: { label: 'odiseo_theme_editor.field.width', type: segmented, default: normal, options: { narrow: 'odiseo_theme_editor.option.width.narrow', normal: 'odiseo_theme_editor.option.width.normal', wide: 'odiseo_theme_editor.option.width.wide' } }
                 padding: { label: 'odiseo_theme_editor.field.padding', type: range, default: 32, min: 0, max: 120, step: 4, unit: px }
                 h_look: { label: 'odiseo_theme_editor.heading.appearance', type: header }
-                background: { label: 'odiseo_theme_editor.field.background', type: color }
+                scheme: { label: 'odiseo_theme_editor.field.scheme', type: color_scheme }
         image_with_text:
             label: 'odiseo_theme_editor.section.image_with_text'
             category: 'odiseo_theme_editor.category.image'
@@ -49,6 +48,8 @@ odiseo_sylius_theme_editor:
             fields:
                 image_url: { label: 'odiseo_theme_editor.field.image', type: image }
                 image_position: { label: 'odiseo_theme_editor.field.image_position', type: segmented, default: left, options: { left: 'odiseo_theme_editor.option.side.left', right: 'odiseo_theme_editor.option.side.right' } }
+                h_look: { label: 'odiseo_theme_editor.heading.appearance', type: header }
+                scheme: { label: 'odiseo_theme_editor.field.scheme', type: color_scheme }
         custom:
             label: 'odiseo_theme_editor.section.custom'
             category: 'odiseo_theme_editor.category.layout'
@@ -68,8 +69,7 @@ odiseo_sylius_theme_editor:
                 width: { label: 'odiseo_theme_editor.field.width', type: segmented, default: page, options: { narrow: 'odiseo_theme_editor.option.width.narrow', page: 'odiseo_theme_editor.option.width.page', full: 'odiseo_theme_editor.option.width.full' } }
                 padding: { label: 'odiseo_theme_editor.field.padding', type: range, default: 48, min: 0, max: 160, step: 4, unit: px }
                 h_look: { label: 'odiseo_theme_editor.heading.appearance', type: header }
-                background: { label: 'odiseo_theme_editor.field.background', type: color }
-                text_color: { label: 'odiseo_theme_editor.field.text_color', type: segmented, default: dark, options: { dark: 'odiseo_theme_editor.option.text_color.dark', light: 'odiseo_theme_editor.option.text_color.light' } }
+                scheme: { label: 'odiseo_theme_editor.field.scheme', type: color_scheme }
         columns:
             label: 'odiseo_theme_editor.section.columns'
             category: 'odiseo_theme_editor.category.text'
@@ -103,6 +103,7 @@ odiseo_sylius_theme_editor:
             fields:
                 title: { label: 'odiseo_theme_editor.field.title', type: text, default: 'odiseo_theme_editor.default.product_list_title' }
                 limit: { label: 'odiseo_theme_editor.field.limit', type: range, target: props, default: 4, min: 1, max: 12, step: 1 }
+                scheme: { label: 'odiseo_theme_editor.field.scheme', type: color_scheme }
         spacer:
             label: 'odiseo_theme_editor.section.spacer'
             category: 'odiseo_theme_editor.category.layout'

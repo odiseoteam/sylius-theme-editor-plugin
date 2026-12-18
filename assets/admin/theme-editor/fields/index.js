@@ -5,6 +5,7 @@ import { image } from './image.js';
 import { link } from './link.js';
 import { number, range, segmented, select, text, toggle } from './basic.js';
 import { richText } from './rich-text.js';
+import { scheme } from './scheme.js';
 
 // A control per field type. Each gets { editor, id, field, value, placeholder, current, set } and
 // returns its element; `inline` ones sit next to their label, `unlabelled` ones name themselves.
@@ -21,6 +22,7 @@ const CONTROLS = {
     segmented: { render: segmented, inline: true, unlabelled: true },
     toggle: { render: toggle, inline: true },
     color: { render: color, inline: true },
+    color_scheme: { render: scheme, unlabelled: true },
 };
 const BINDABLE = ['text', 'textarea', 'richtext'];
 

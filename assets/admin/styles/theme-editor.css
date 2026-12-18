@@ -182,3 +182,9 @@ html:has(.te-body), .te-body { overflow: hidden; }
 .te-scheme-body { padding: 0 8px 8px; }
 .te-scheme-sample { position: relative; display: inline-flex; flex: none; align-items: center; justify-content: center; width: 40px; height: 32px; font-size: 13px; font-weight: 600; border: 1px solid var(--te-line); border-radius: 6px; }
 .te-scheme-sample i { position: absolute; right: 4px; bottom: 4px; width: 8px; height: 8px; border-radius: 50%; }
+.te-scheme-options { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 6px; }
+.te-scheme-option { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 4px; color: inherit; font-size: 12px; background: transparent; border: 1px solid transparent; border-radius: 8px; }
+.te-scheme-option:hover { background: var(--te-hover); }
+.te-scheme-option.is-active { border-color: var(--tblr-primary); }
+.te-scheme-option > span:last-child { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.te-scheme-sample.is-none { background: repeating-linear-gradient(135deg, transparent 0 6px, var(--te-line) 6px 7px); }

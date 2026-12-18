@@ -110,6 +110,18 @@ final class SectionCatalog
         return false;
     }
 
+    /** Whether the hook is the header or the footer, or a hook below them. */
+    public function isGroupHook(string $hook): bool
+    {
+        foreach ($this->groups as $group) {
+            if ($group['hook'] === $hook || str_starts_with($hook, $group['hook'] . '.')) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     /** 1 for a root hook, 2 for the hook of one of its sections and so on; null when the editor does not reach it. */
     public function depthOf(string $hook): ?int
     {

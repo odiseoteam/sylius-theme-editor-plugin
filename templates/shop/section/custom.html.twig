@@ -1,7 +1,6 @@
 {% set settings = hookable_metadata.configuration %}
-{% set background = settings.background|default('') matches '/^#[0-9a-fA-F]{6}$/' ? settings.background : null %}
 {% set width = settings.width|default('page') %}
-<section class="{{ settings.text_color|default('dark') == 'light' ? 'text-white' }}" style="padding: {{ settings.padding|default(48) }}px 0;{% if background %} background-color: {{ background }};{% endif %}">
+<section class="{{ odiseo_theme_editor_scheme(settings.scheme|default(null)) }}" style="padding: {{ settings.padding|default(48) }}px 0">
     <div class="{{ width == 'full' ? 'container-fluid' : 'container' }}"{% if width == 'narrow' %} style="max-width: 760px"{% endif %}>
         {% include '@OdiseoSyliusThemeEditorPlugin/shop/section/_stack.html.twig' with { settings, blocks: settings.blocks|default([]), context: hookable_metadata.context } only %}
     </div>

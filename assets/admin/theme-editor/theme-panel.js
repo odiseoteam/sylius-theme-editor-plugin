@@ -1,22 +1,8 @@
 import { h } from './dom.js';
 import { fieldControl } from './fields/index.js';
-import { schemeColors } from './theme.js';
+import { paintSample, schemeColors, schemeSample } from './theme.js';
 
 const SCHEMES = 'schemes';
-
-/** A small square of the scheme: its background, its text and its buttons. */
-export function schemeSample(colors, className = 'te-scheme-sample') {
-    const sample = h('span', { class: className, 'aria-hidden': 'true' }, 'Aa', h('i', {}));
-    paintSample(sample, colors);
-
-    return sample;
-}
-
-function paintSample(sample, colors) {
-    sample.style.background = colors.background;
-    sample.style.color = colors.text;
-    sample.lastChild.style.background = colors.primary;
-}
 
 function accordion(editor, code, head, body) {
     const open = editor.ui.openTheme.has(code);

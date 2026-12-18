@@ -16,6 +16,9 @@ final class CatalogFactory
 
     public const PRODUCT = 'sylius_shop.product.show.content';
 
+    /** As the extension leaves it: with the schemes as options. */
+    public const SCHEME_FIELD = ['label' => 'Colors', 'type' => 'color_scheme', 'options' => ['default' => 'Shop', 'dark' => 'Dark']];
+
     public static function create(): SectionCatalog
     {
         return new SectionCatalog(
@@ -38,6 +41,7 @@ final class CatalogFactory
                     'fields' => [
                         'title' => ['label' => 'Title', 'type' => 'text'],
                         'background' => ['label' => 'Background', 'type' => 'color'],
+                        'scheme' => self::SCHEME_FIELD,
                         'height' => ['label' => 'Height', 'type' => 'segmented', 'options' => ['small' => 'Small', 'large' => 'Large']],
                         'full_width' => ['label' => 'Full width', 'type' => 'toggle'],
                         'link' => ['label' => 'Link', 'type' => 'url'],
@@ -46,7 +50,7 @@ final class CatalogFactory
                 'products' => [
                     'label' => 'Products', 'category' => 'Products', 'icon' => 'tabler:layout-grid', 'template' => null, 'component' => 'sylius_shop:product:list', 'props' => ['template' => 'list.html.twig'],
                     'root' => true, 'nested' => false, 'blocks' => [], 'preset_blocks' => [],
-                    'fields' => ['limit' => ['label' => 'Limit', 'type' => 'range', 'target' => 'props', 'min' => 1, 'max' => 12]],
+                    'fields' => ['limit' => ['label' => 'Limit', 'type' => 'range', 'target' => 'props', 'min' => 1, 'max' => 12], 'scheme' => self::SCHEME_FIELD],
                 ],
                 'note' => [
                     'label' => 'Note', 'category' => 'Text', 'icon' => 'tabler:align-left', 'template' => 'note.html.twig', 'component' => null, 'props' => [],
@@ -59,6 +63,7 @@ final class CatalogFactory
                     'latest_deals' => ['label' => 'Deals', 'icon' => null, 'accepts_sections' => false, 'fields' => [
                         'title' => ['label' => 'Title', 'type' => 'text', 'target' => 'settings'],
                         'limit' => ['label' => 'Limit', 'type' => 'number', 'target' => 'props', 'min' => 1, 'max' => 12],
+                        'scheme' => self::SCHEME_FIELD + ['target' => 'settings'],
                     ]],
                     'banner' => ['label' => 'Banner', 'icon' => null, 'accepts_sections' => true, 'fields' => []],
                 ],

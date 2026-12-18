@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Odiseo\SyliusThemeEditorPlugin\Twig;
 
+use Odiseo\SyliusThemeEditorPlugin\Catalog\SectionCatalogProviderInterface;
 use Odiseo\SyliusThemeEditorPlugin\Content\LinkResolver;
 use Odiseo\SyliusThemeEditorPlugin\Content\RichTextSanitizer;
 use Odiseo\SyliusThemeEditorPlugin\Content\SourceResolver;
@@ -15,6 +16,7 @@ final class ThemeEditorRuntime implements RuntimeExtensionInterface
         private readonly RichTextSanitizer $sanitizer,
         private readonly LinkResolver $linkResolver,
         private readonly SourceResolver $sourceResolver,
+        private readonly SectionCatalogProviderInterface $catalogs,
     ) {
     }
 
@@ -39,6 +41,12 @@ final class ThemeEditorRuntime implements RuntimeExtensionInterface
         }
 
         return 1 === preg_match('~^(https?://|/)[^\s"<>]+$~', $url) ? ['kind' => 'file', 'src' => $url] : null;
+    }
+
+    /** The classes of a color scheme, or nothing when it is not one of the configured ones. */
+    public function scheme(mixed $code): string
+    {
+        return is_string($code) && isset($this->catalogs->current()->getColorSchemes()[$code]) ? 'te-scheme te-scheme--' . $code : '';
     }
 
     public function link(mixed $value): string

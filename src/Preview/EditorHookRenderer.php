@@ -23,7 +23,7 @@ final class EditorHookRenderer implements HookRendererInterface
     private const JAVASCRIPTS_HOOK = 'sylius_shop.base#javascripts';
 
     /** What the added sections and blocks need besides the theme's own styles. */
-    private const BASE_CSS = '.te-block{margin:0}.te-cell{min-width:0}.te-rich>:last-child{margin-bottom:0}.te-ratio{object-fit:cover;width:100%}.te-scheme{background-color:var(--bs-body-bg);color:var(--bs-body-color)}';
+    private const BASE_CSS = '.te-block{margin:0}.te-cell{min-width:0}.te-rich>:last-child{margin-bottom:0}.te-ratio{object-fit:cover;width:100%}.te-scheme{background-color:var(--bs-body-bg);color:var(--bs-body-color)}.te-scheme-section{display:flow-root;padding-top:5rem}';
 
     public function __construct(
         private readonly HookRendererInterface $inner,

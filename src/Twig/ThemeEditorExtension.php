@@ -23,6 +23,7 @@ final class ThemeEditorExtension extends AbstractExtension
             new TwigFunction('odiseo_theme_editor_link', [ThemeEditorRuntime::class, 'link']),
             new TwigFunction('odiseo_theme_editor_video', [ThemeEditorRuntime::class, 'video']),
             new TwigFunction('odiseo_theme_editor_block_settings', [ThemeEditorRuntime::class, 'blockSettings']),
+            new TwigFunction('odiseo_theme_editor_scheme', [ThemeEditorRuntime::class, 'scheme']),
         ];
     }
 }

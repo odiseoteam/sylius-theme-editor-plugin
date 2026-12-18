@@ -7,6 +7,7 @@ odiseo_theme_editor:
         title: "Theme editor"
         exit: "Exit the editor"
         sections: "Sections"
+        scheme_none: "None"
         color_schemes: "Color schemes"
         theme_settings: "Theme settings"
         theme_name: "Store theme"
@@ -157,6 +158,7 @@ odiseo_theme_editor:
         columns: "Columns"
         faq: "FAQ"
     field:
+        scheme: "Color scheme"
         text: "Text"
         size: "Size"
         label: "Label"
@@ -166,8 +168,6 @@ odiseo_theme_editor:
         height: "Height"
         alignment: "Alignment"
         full_width: "Full width"
-        background: "Background color"
-        text_color: "Text"
         width: "Width"
         padding: "Vertical padding"
         image_position: "Image position"
@@ -209,9 +209,6 @@ odiseo_theme_editor:
             left: "Left"
             center: "Center"
             right: "Right"
-        text_color:
-            dark: "Dark"
-            light: "Light"
         width:
             narrow: "Narrow"
             normal: "Normal"

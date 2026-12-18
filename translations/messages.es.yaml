@@ -7,6 +7,7 @@ odiseo_theme_editor:
         title: "Editor visual"
         exit: "Salir del editor"
         sections: "Secciones"
+        scheme_none: "Ninguno"
         color_schemes: "Esquemas de color"
         theme_settings: "Ajustes del tema"
         theme_name: "Tema de la tienda"
@@ -157,6 +158,7 @@ odiseo_theme_editor:
         columns: "Columnas"
         faq: "Preguntas frecuentes"
     field:
+        scheme: "Esquema de color"
         text: "Texto"
         size: "Tamaño"
         label: "Etiqueta"
@@ -166,8 +168,6 @@ odiseo_theme_editor:
         height: "Alto"
         alignment: "Alineación"
         full_width: "Ancho completo"
-        background: "Color de fondo"
-        text_color: "Texto"
         width: "Ancho"
         padding: "Espaciado vertical"
         image_position: "Posición de la imagen"
@@ -209,9 +209,6 @@ odiseo_theme_editor:
             left: "Izquierda"
             center: "Centro"
             right: "Derecha"
-        text_color:
-            dark: "Oscuro"
-            light: "Claro"
         width:
             narrow: "Angosto"
             normal: "Normal"
