@@ -14,12 +14,16 @@ final class MediaLibrary
 {
     private const MAX_SIZE = 5 * 1024 * 1024;
 
-    private const EXTENSIONS = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp', 'image/gif' => 'gif', 'image/avif' => 'avif'];
+    private const EXTENSIONS = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp', 'image/gif' => 'gif', 'image/avif' => 'avif', 'image/svg+xml' => 'svg'];
+
+    /** What the server may call an SVG, depending on how it starts. Only the inspector decides. */
+    private const SVG_TYPES = ['image/svg+xml', 'text/xml', 'application/xml', 'text/html', 'text/plain'];
 
     public function __construct(
         private readonly string $directory,
         private readonly string $publicPath,
         private readonly SluggerInterface $slugger,
+        private readonly SvgInspector $svgInspector,
     ) {
     }
 
@@ -82,8 +86,16 @@ final class MediaLibrary
     /** The name an image is kept with: the same image always gets the same one. */
     private function name(File $file, string $originalName): string
     {
-        $extension = self::EXTENSIONS[(string) $file->getMimeType()] ?? null;
-        if (null === $extension || false === @getimagesize($file->getPathname())) {
+        $type = (string) $file->getMimeType();
+        if (in_array($type, self::SVG_TYPES, true)) {
+            $extension = $this->svgInspector->isDrawing((string) file_get_contents($file->getPathname())) ? 'svg' : null;
+        } else {
+            $extension = self::EXTENSIONS[$type] ?? null;
+            if (false === @getimagesize($file->getPathname())) {
+                $extension = null;
+            }
+        }
+        if (null === $extension) {
             throw new InvalidImageException('The file is not an accepted image.');
         }
 

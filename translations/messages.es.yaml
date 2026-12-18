@@ -112,7 +112,7 @@ odiseo_theme_editor:
         conflict_theirs: "Cargar la suya"
         conflict_mine: "Quedarme con la mía"
         channel: "Canal"
-        image_invalid: "Este archivo no es una imagen aceptada. Usá JPG, PNG, WebP, GIF o AVIF."
+        image_invalid: "Este archivo no es una imagen aceptada. Usá JPG, PNG, WebP, GIF, AVIF o un SVG sin scripts ni archivos externos."
         image_too_large: "La imagen es demasiado grande. El límite es {limit}."
         image_server_limit: "El servidor web rechazó la imagen: su límite de tamaño es menor que {limit}."
     group:
