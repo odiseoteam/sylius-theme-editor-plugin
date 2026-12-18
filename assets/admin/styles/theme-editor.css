@@ -125,6 +125,8 @@ html:has(.te-body), .te-body { overflow: hidden; }
 .te-image-thumb { display: grid; place-items: center; width: 100%; aspect-ratio: 16 / 9; padding: 0; overflow: hidden; color: var(--te-muted); background: var(--te-hover); border: 1px dashed var(--te-line); border-radius: 8px; }
 .te-image-thumb:hover { border-color: var(--te-accent); }
 .te-image-thumb img { width: 100%; height: 100%; object-fit: cover; }
+/* Drawings, logos mostly, are shown whole. */
+.te-image-thumb img[src$=".svg"] { padding: 12px; object-fit: contain; }
 .te-image-thumb.is-empty { display: flex; flex-direction: column; justify-content: center; gap: 4px; }
 .te-image-actions { display: flex; gap: 6px; margin-top: 6px; }
 .te-image-actions .btn { flex: 1; }

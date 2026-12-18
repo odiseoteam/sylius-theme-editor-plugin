@@ -10,4 +10,6 @@ services:
             - '@odiseo_theme_editor.content.link_resolver'
             - '@odiseo_theme_editor.content.source_resolver'
             - '@odiseo_theme_editor.catalog.provider'
+            - '@odiseo_theme_editor.layout.provider'
+            - '@sylius.context.channel'
         tags: ['twig.runtime']

@@ -8,15 +8,24 @@ use Odiseo\SyliusThemeEditorPlugin\Catalog\SectionCatalogProviderInterface;
 use Odiseo\SyliusThemeEditorPlugin\Content\LinkResolver;
 use Odiseo\SyliusThemeEditorPlugin\Content\RichTextSanitizer;
 use Odiseo\SyliusThemeEditorPlugin\Content\SourceResolver;
+use Odiseo\SyliusThemeEditorPlugin\Layout\LayoutProviderInterface;
+use Sylius\Component\Channel\Context\ChannelContextInterface;
+use Sylius\Component\Channel\Context\ChannelNotFoundException;
 use Twig\Extension\RuntimeExtensionInterface;
 
 final class ThemeEditorRuntime implements RuntimeExtensionInterface
 {
+    private const IMAGE_PATTERN = '~^(https?://|/)~i';
+
+    private const LOGO_WIDTH = [40, 320, 160];
+
     public function __construct(
         private readonly RichTextSanitizer $sanitizer,
         private readonly LinkResolver $linkResolver,
         private readonly SourceResolver $sourceResolver,
         private readonly SectionCatalogProviderInterface $catalogs,
+        private readonly LayoutProviderInterface $layoutProvider,
+        private readonly ChannelContextInterface $channelContext,
     ) {
     }
 
@@ -49,6 +58,30 @@ final class ThemeEditorRuntime implements RuntimeExtensionInterface
         return is_string($code) && isset($this->catalogs->current()->getColorSchemes()[$code]) ? 'te-scheme te-scheme--' . $code : '';
     }
 
+    /** @return array{url: string, width: int, alt: string}|null null shows the shop's own logo */
+    public function logo(): ?array
+    {
+        $settings = $this->layoutProvider->getThemeSettings();
+        $url = $this->image($settings['logo'] ?? null);
+        if (null === $url) {
+            return null;
+        }
+
+        [$min, $max, $default] = self::LOGO_WIDTH;
+        $width = $settings['logo_width'] ?? null;
+
+        return [
+            'url' => $url,
+            'width' => is_int($width) && $width >= $min && $width <= $max ? $width : $default,
+            'alt' => $this->channelName(),
+        ];
+    }
+
+    public function favicon(): ?string
+    {
+        return $this->image($this->layoutProvider->getThemeSettings()['favicon'] ?? null);
+    }
+
     public function link(mixed $value): string
     {
         return $this->linkResolver->resolve(is_string($value) ? $value : null);
@@ -65,5 +98,19 @@ final class ThemeEditorRuntime implements RuntimeExtensionInterface
     public function blockSettings(array $block, array|\ArrayAccess $context = []): array
     {
         return $this->sourceResolver->apply($block['type'], $block['settings'], $block['bindings'], $context);
+    }
+
+    private function image(mixed $url): ?string
+    {
+        return is_string($url) && 1 === preg_match(self::IMAGE_PATTERN, $url) ? $url : null;
+    }
+
+    private function channelName(): string
+    {
+        try {
+            return (string) $this->channelContext->getChannel()->getName();
+        } catch (ChannelNotFoundException) {
+            return '';
+        }
     }
 }

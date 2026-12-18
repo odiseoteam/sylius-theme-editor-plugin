@@ -4,6 +4,9 @@ import { paintSample, schemeColors, schemeSample } from './theme.js';
 
 const SCHEMES = 'schemes';
 
+// Drawn by the header and the footer, not by the theme styles: those hooks are rendered again.
+const IN_HEADER_AND_FOOTER = ['logo', 'logo_width'];
+
 function accordion(editor, code, head, body) {
     const open = editor.ui.openTheme.has(code);
 
@@ -17,7 +20,10 @@ function accordion(editor, code, head, body) {
 }
 
 const change = (editor, name, after = () => {}) => () => {
-    editor.commit([], { tag: `theme:${name}`, sidebar: false, inspector: false });
+    const hooks = IN_HEADER_AND_FOOTER.includes(name)
+        ? editor.state.groups.filter((group) => 'template' !== group.code).map((group) => group.hook)
+        : [];
+    editor.commit(hooks, { tag: `theme:${name}`, sidebar: false, inspector: false });
     after();
 };
 

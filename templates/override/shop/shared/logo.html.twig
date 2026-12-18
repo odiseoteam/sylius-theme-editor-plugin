@@ -1,0 +1,7 @@
+{# Sylius's logo, unless one was chosen in the editor. Header, footer, checkout and error pages use it. #}
+{% set logo = odiseo_theme_editor_logo() %}
+{% if logo %}
+    <img class="te-logo" src="{{ logo.url }}" alt="{{ logo.alt }}" style="width: {{ logo.width }}px">
+{% else %}
+    {% include '@SyliusShopOriginal/shared/logo.html.twig' %}
+{% endif %}

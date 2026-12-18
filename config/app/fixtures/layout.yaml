@@ -10,8 +10,9 @@ sylius_fixtures:
                     options:
                         images:
                             beach: '@SyliusShopBundle/Resources/assets/images/homepage-banner.webp'
+                            logo: '@OdiseoSyliusThemeEditorPlugin/config/app/fixtures/images/logo.svg'
 
-                        theme: { primary: '#0f766e', scheme_soft_background: '#f0fdfa', heading_weight: bold, radius: 24 }
+                        theme: { logo: 'media:logo', logo_width: 176, primary: '#0f766e', scheme_soft_background: '#f0fdfa', heading_weight: bold, radius: 24 }
 
                         zones:
                             sylius_shop.homepage.index:

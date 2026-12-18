@@ -349,6 +349,10 @@ odiseo_theme_editor:
         register_form: "Registration form"
         contact_form: "Contact form"
     theme:
+        brand: "Logo and icon"
+        logo: "Logo"
+        logo_width: "Logo width"
+        favicon: "Browser icon"
         typography: "Typography"
         buttons: "Buttons"
         page: "Page"

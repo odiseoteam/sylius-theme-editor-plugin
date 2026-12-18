@@ -1,5 +1,11 @@
 odiseo_sylius_theme_editor:
     theme_settings:
+        brand:
+            label: 'odiseo_theme_editor.theme.brand'
+            fields:
+                logo: { label: 'odiseo_theme_editor.theme.logo', type: image }
+                logo_width: { label: 'odiseo_theme_editor.theme.logo_width', type: range, default: 160, min: 40, max: 320, step: 4, unit: px }
+                favicon: { label: 'odiseo_theme_editor.theme.favicon', type: image }
         typography:
             label: 'odiseo_theme_editor.theme.typography'
             fields:

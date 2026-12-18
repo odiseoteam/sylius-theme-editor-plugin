@@ -24,6 +24,8 @@ final class ThemeEditorExtension extends AbstractExtension
             new TwigFunction('odiseo_theme_editor_video', [ThemeEditorRuntime::class, 'video']),
             new TwigFunction('odiseo_theme_editor_block_settings', [ThemeEditorRuntime::class, 'blockSettings']),
             new TwigFunction('odiseo_theme_editor_scheme', [ThemeEditorRuntime::class, 'scheme']),
+            new TwigFunction('odiseo_theme_editor_logo', [ThemeEditorRuntime::class, 'logo']),
+            new TwigFunction('odiseo_theme_editor_favicon', [ThemeEditorRuntime::class, 'favicon']),
         ];
     }
 }
