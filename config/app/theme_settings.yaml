@@ -1,11 +1,5 @@
 odiseo_sylius_theme_editor:
     theme_settings:
-        colors:
-            label: 'odiseo_theme_editor.theme.colors'
-            fields:
-                primary: { label: 'odiseo_theme_editor.theme.primary', type: color }
-                background: { label: 'odiseo_theme_editor.theme.background', type: color }
-                text: { label: 'odiseo_theme_editor.theme.text', type: color }
         typography:
             label: 'odiseo_theme_editor.theme.typography'
             fields:

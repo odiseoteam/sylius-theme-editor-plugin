@@ -23,7 +23,7 @@ final class EditorHookRenderer implements HookRendererInterface
     private const JAVASCRIPTS_HOOK = 'sylius_shop.base#javascripts';
 
     /** What the added sections and blocks need besides the theme's own styles. */
-    private const BASE_CSS = '.te-block{margin:0}.te-cell{min-width:0}.te-rich>:last-child{margin-bottom:0}.te-ratio{object-fit:cover;width:100%}';
+    private const BASE_CSS = '.te-block{margin:0}.te-cell{min-width:0}.te-rich>:last-child{margin-bottom:0}.te-ratio{object-fit:cover;width:100%}.te-scheme{background-color:var(--bs-body-bg);color:var(--bs-body-color)}';
 
     public function __construct(
         private readonly HookRendererInterface $inner,
@@ -40,7 +40,7 @@ final class EditorHookRenderer implements HookRendererInterface
         $preview = $this->previewContext->isPreview();
 
         if (in_array(self::STYLESHEETS_HOOK, $hookNames, true)) {
-            $css = self::BASE_CSS . $this->themeCssBuilder->build($this->layoutProvider->getThemeSettings());
+            $css = self::BASE_CSS . $this->themeCssBuilder->build($this->layoutProvider->getThemeSettings(), $this->catalogs->current());
 
             return $html . sprintf('<style id="%s">%s</style>', self::STYLE_ID, $css);
         }

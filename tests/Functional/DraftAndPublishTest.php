@@ -91,6 +91,32 @@ final class DraftAndPublishTest extends ThemeEditorTestCase
         self::assertStringContainsString('--bs-primary:#d6336c', (string) $this->client->getResponse()->getContent());
     }
 
+    public function testSchemeColorsReachTheShopOncePublished(): void
+    {
+        $this->saveTheme(['primary' => '#0f766e', 'scheme_dark_background' => '#101820']);
+        $this->publish();
+
+        $style = $this->shop()->filter('#te-theme-style')->text();
+
+        self::assertStringContainsString(':root{--bs-primary:#0f766e', $style);
+        self::assertStringContainsString('.te-scheme--dark{--bs-body-bg:#101820', $style);
+    }
+
+    public function testTheEditorDescribesEachScheme(): void
+    {
+        $this->saveTheme(['scheme_dark_text' => '#eeeeee']);
+
+        /** @var array{schemes: list<array{code: string, label: string, colors: array<string, string>, fields: list<array{name: string, role: string}>}>, values: array<string, mixed>} $theme */
+        $theme = $this->state('home')['theme'];
+
+        self::assertSame(['default', 'soft', 'dark', 'brand'], array_column($theme['schemes'], 'code'));
+        self::assertSame('Dark', $theme['schemes'][2]['label']);
+        self::assertSame('#18212f', $theme['schemes'][2]['colors']['background']);
+        self::assertSame(['scheme_dark_background', 'scheme_dark_text', 'scheme_dark_primary'], array_column($theme['schemes'][2]['fields'], 'name'));
+        self::assertSame(['background', 'text', 'primary'], array_column($theme['schemes'][0]['fields'], 'name'));
+        self::assertSame('#eeeeee', $theme['values']['scheme_dark_text']);
+    }
+
     public function testChangingAColorWritesOneRow(): void
     {
         $this->saveTheme(['primary' => '#d6336c']);

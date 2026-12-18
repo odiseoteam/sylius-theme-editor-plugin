@@ -20,7 +20,7 @@ final class OdiseoSyliusThemeEditorExtension extends Extension implements Prepen
         /** @var array<string, array<string, mixed>> $config */
         $config = $this->processConfiguration(new Configuration(), $configs);
 
-        foreach (['groups', 'pages', 'block_types', 'section_types', 'core_sections', 'sources', 'theme_settings'] as $key) {
+        foreach (['groups', 'pages', 'block_types', 'section_types', 'core_sections', 'sources', 'theme_settings', 'color_schemes'] as $key) {
             $container->setParameter('odiseo_theme_editor.' . $key, $config[$key] ?? []);
         }
 

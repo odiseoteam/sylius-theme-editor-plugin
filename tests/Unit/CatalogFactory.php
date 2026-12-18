@@ -67,7 +67,11 @@ final class CatalogFactory
                 'name' => ['label' => 'Name', 'type' => 'text', 'path' => 'name'],
                 'description' => ['label' => 'Description', 'type' => 'richtext', 'path' => 'description'],
             ]]],
-            ['colors' => ['label' => 'Colors', 'fields' => ['primary' => ['label' => 'Primary', 'type' => 'color']]]],
+            ['page' => ['label' => 'Page', 'fields' => ['radius' => ['label' => 'Radius', 'type' => 'range', 'min' => 0, 'max' => 24]]]],
+            [
+                'default' => ['label' => 'Shop', 'colors' => ['background' => '#ffffff', 'text' => '#212529', 'primary' => '#22b99a']],
+                'dark' => ['label' => 'Dark', 'colors' => ['background' => '#18212f', 'text' => '#f8fafc', 'primary' => '#5eead4']],
+            ],
         );
     }
 

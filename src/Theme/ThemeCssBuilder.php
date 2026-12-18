@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Odiseo\SyliusThemeEditorPlugin\Theme;
 
+use Odiseo\SyliusThemeEditorPlugin\Catalog\SectionCatalog;
+
 /** Turns the stored theme settings into CSS over the Bootstrap variables the shop theme uses. */
 final class ThemeCssBuilder
 {
@@ -13,30 +15,34 @@ final class ThemeCssBuilder
         'mono' => 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace',
     ];
 
-    /** @param array<string, mixed> $settings */
-    public function build(array $settings): string
+    public function __construct(private readonly ColorSchemeCss $schemeCss)
     {
-        $root = [];
+    }
+
+    /** @param array<string, mixed> $settings */
+    public function build(array $settings, SectionCatalog $catalog): string
+    {
         $rules = [];
 
-        $primary = $this->color($settings['primary'] ?? null);
-        if (null !== $primary) {
-            $dark = $this->darken($primary, 0.85);
-            $root[] = sprintf('--bs-primary:%1$s;--bs-primary-rgb:%2$s;--bs-link-color:%1$s;--bs-link-color-rgb:%2$s;--bs-link-hover-color:%3$s;--bs-link-hover-color-rgb:%4$s', $primary, $this->rgb($primary), $dark, $this->rgb($dark));
-            $rules[] = sprintf('.btn-primary{--bs-btn-bg:%1$s;--bs-btn-border-color:%1$s;--bs-btn-hover-bg:%2$s;--bs-btn-hover-border-color:%2$s;--bs-btn-active-bg:%2$s;--bs-btn-active-border-color:%2$s;--bs-btn-disabled-bg:%1$s;--bs-btn-disabled-border-color:%1$s}', $primary, $dark);
-            $rules[] = sprintf('.btn-outline-primary{--bs-btn-color:%1$s;--bs-btn-border-color:%1$s;--bs-btn-hover-bg:%1$s;--bs-btn-hover-border-color:%1$s;--bs-btn-active-bg:%1$s;--bs-btn-active-border-color:%1$s}', $primary);
+        $page = [];
+        foreach (SectionCatalog::SCHEME_ROLES as $role) {
+            $color = $this->color($settings[$role] ?? null);
+            if (null !== $color) {
+                $page[$role] = $color;
+            }
+        }
+        $rules[] = $this->schemeCss->page($page);
+
+        // Every scheme is written: any section may pick one.
+        foreach ($catalog->getColorSchemes() as $code => $scheme) {
+            $colors = $scheme['colors'];
+            foreach (SectionCatalog::SCHEME_ROLES as $role) {
+                $colors[$role] = $this->color($settings[SectionCatalog::schemeField($code, $role)] ?? null) ?? strtolower($colors[$role]);
+            }
+            $rules[] = $this->schemeCss->scheme($code, $colors);
         }
 
-        $background = $this->color($settings['background'] ?? null);
-        if (null !== $background) {
-            $root[] = sprintf('--bs-body-bg:%s;--bs-body-bg-rgb:%s', $background, $this->rgb($background));
-        }
-
-        $text = $this->color($settings['text'] ?? null);
-        if (null !== $text) {
-            $root[] = sprintf('--bs-body-color:%1$s;--bs-body-color-rgb:%2$s;--bs-heading-color:%1$s', $text, $this->rgb($text));
-        }
-
+        $root = [];
         $font = self::FONTS[is_string($settings['font_body'] ?? null) ? $settings['font_body'] : ''] ?? null;
         if (null !== $font) {
             $root[] = '--bs-body-font-family:' . $font;
@@ -64,10 +70,10 @@ final class ThemeCssBuilder
         }
 
         if ([] !== $root) {
-            array_unshift($rules, ':root{' . implode(';', $root) . '}');
+            $rules[] = ':root{' . implode(';', $root) . '}';
         }
 
-        return implode("\n", $rules);
+        return implode("\n", array_filter($rules));
     }
 
     private function color(mixed $value): ?string
@@ -78,18 +84,5 @@ final class ThemeCssBuilder
     private function integer(mixed $value, int $min, int $max): ?int
     {
         return is_int($value) && $value >= $min && $value <= $max ? $value : null;
-    }
-
-    private function rgb(string $hex): string
-    {
-        return implode(',', array_map('hexdec', str_split(substr($hex, 1), 2)));
-    }
-
-    private function darken(string $hex, float $factor): string
-    {
-        return '#' . implode('', array_map(
-            static fn (string $channel): string => str_pad(dechex((int) round(hexdec($channel) * $factor)), 2, '0', \STR_PAD_LEFT),
-            str_split(substr($hex, 1), 2),
-        ));
     }
 }

@@ -7,6 +7,7 @@ imports:
     - { resource: "app/section_types.yaml" }
     - { resource: "app/core_sections.yaml" }
     - { resource: "app/theme_settings.yaml" }
+    - { resource: "app/color_schemes.yaml" }
     - { resource: "app/resources/**/*.yaml" }
     - { resource: "app/grids/**/*.yaml" }
     - { resource: "app/twig_hooks/**/*.yaml" }

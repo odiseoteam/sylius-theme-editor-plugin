@@ -173,3 +173,12 @@ html:has(.te-body), .te-body { overflow: hidden; }
 .te-dialog-body { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 24px; padding: 16px; }
 .te-shortcut { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 8px; background: var(--te-hover); border-radius: 6px; }
 .te-shortcut kbd { font-size: 11px; }
+
+/* Color schemes */
+.te-scheme-card { border: 1px solid var(--te-line); border-radius: 8px; margin-bottom: 8px; }
+.te-scheme-head { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px; color: inherit; text-align: left; background: transparent; border: 0; border-radius: 8px; }
+.te-scheme-head:hover { background: var(--te-hover); }
+.te-scheme-head > span:nth-child(2) { flex: 1; font-weight: 500; }
+.te-scheme-body { padding: 0 8px 8px; }
+.te-scheme-sample { position: relative; display: inline-flex; flex: none; align-items: center; justify-content: center; width: 40px; height: 32px; font-size: 13px; font-weight: 600; border: 1px solid var(--te-line); border-radius: 6px; }
+.te-scheme-sample i { position: absolute; right: 4px; bottom: 4px; width: 8px; height: 8px; border-radius: 50%; }

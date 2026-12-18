@@ -22,3 +22,7 @@ services:
 
     odiseo_theme_editor.theme.css_builder:
         class: Odiseo\SyliusThemeEditorPlugin\Theme\ThemeCssBuilder
+        arguments: ['@odiseo_theme_editor.theme.color_scheme_css']
+
+    odiseo_theme_editor.theme.color_scheme_css:
+        class: Odiseo\SyliusThemeEditorPlugin\Theme\ColorSchemeCss
