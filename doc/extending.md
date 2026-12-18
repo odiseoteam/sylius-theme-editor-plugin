@@ -23,13 +23,13 @@ odiseo_sylius_theme_editor:
                 - { type: text, values: { text: '<p>The best T-shirt I have ever had.</p>', size: large } }
             fields:
                 author: { label: 'Author', type: text, default: 'Jane Doe' }
-                background: { label: 'Background', type: color }
+                scheme: { label: 'Color scheme', type: color_scheme }
 ```
 
 ```twig
 {# templates/theme_editor/section/testimonial.html.twig #}
 {% set settings = hookable_metadata.configuration %}
-<section class="py-6"{% if settings.background is defined %} style="background-color: {{ settings.background }}"{% endif %}>
+<section class="py-6 {{ odiseo_theme_editor_scheme(settings.scheme|default(null)) }}">
     <div class="container text-center">
         {% include '@OdiseoSyliusThemeEditorPlugin/shop/section/_blocks.html.twig' with {
             blocks: settings.blocks|default([]),
@@ -79,6 +79,7 @@ configuration and include `_blocks.html.twig` in the template, as the section ab
 |---|---|
 | `odiseo_theme_editor_link(value)` | The address a link field points to, in the language of the visitor |
 | `value\|odiseo_theme_editor_rich_text\|raw` | The HTML of a rich text field, cleaned |
+| `odiseo_theme_editor_scheme(value)` | The classes of a color scheme, or nothing when it is not one |
 
 ## Settings for a section that already exists
 
@@ -95,6 +96,31 @@ odiseo_sylius_theme_editor:
                 fields:
                     title: { label: 'Title', type: text }
 ```
+
+A section of Sylius or of another plugin gets a scheme the same way, with a `color_scheme` field:
+the editor wraps it in the classes, since its template knows nothing about them.
+
+## A color scheme, a font, a style
+
+```yaml
+odiseo_sylius_theme_editor:
+    color_schemes:
+        night: { label: 'Night', colors: { background: '#0b1020', text: '#f1f5f9', primary: '#a78bfa' } }
+    fonts:
+        brand:
+            label: 'Brand'
+            family: "'Brand Sans', system-ui, sans-serif"
+            weights: '300 800'
+            files: { latin: 'fonts/brand-sans-latin.woff2' }
+    theme_presets:
+        night:
+            label: 'Night'
+            schemes: { dark: { background: '#0b1020', text: '#f1f5f9', primary: '#a78bfa' } }
+            settings: { font_heading: brand }
+```
+
+A file is an asset path, served from the `public` directory of the application, or an address.
+A font with no files is one the shop already loads, or one the visitor has.
 
 ## A page
 

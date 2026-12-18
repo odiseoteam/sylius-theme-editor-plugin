@@ -10,9 +10,16 @@ use Sylius\TwigHooks\Hookable\AbstractHookable;
 use Sylius\TwigHooks\Hookable\HookableComponent;
 use Sylius\TwigHooks\Hookable\HookableTemplate;
 
-/** Applies a stored layout to the hookables configured in code: hides, tweaks, adds and sorts them. */
+/**
+ * Applies a stored layout to the hookables configured in code: hides, tweaks, adds and sorts them.
+ *
+ * @phpstan-import-type Field from SectionCatalog
+ */
 final class LayoutApplier
 {
+    /** The scheme a section rendered by a template that is not ours is wrapped with. */
+    public const WRAP_KEY = 'te_scheme';
+
     /**
      * @param array<AbstractHookable> $hookables enabled hookables, in the order the code gives them
      * @param array<string> $hooksNames
@@ -32,7 +39,7 @@ final class LayoutApplier
             $code[] = $hookable->name;
             $override = ($layouts[$hookable->hookName] ?? null)?->sections[$hookable->name] ?? null;
             if (true !== $override?->disabled) {
-                $sections[$hookable->name] = null === $override ? $hookable : $this->override($hookable, $override);
+                $sections[$hookable->name] = null === $override ? $hookable : $this->override($hookable, $override, $catalog->getFields($hookable->hookName, $hookable->name, null));
             }
         }
 
@@ -71,7 +78,7 @@ final class LayoutApplier
         ]);
 
         if (null !== $type['component']) {
-            return new HookableComponent($hookName, $override->name, $type['component'], array_replace($type['props'], $override->props), [], $configuration);
+            return new HookableComponent($hookName, $override->name, $type['component'], array_replace($type['props'], $override->props), [], $this->withScheme($configuration, $type['fields']));
         }
 
         return null === $type['template'] ? null : new HookableTemplate($hookName, $override->name, $type['template'], [], $configuration);
@@ -109,12 +116,33 @@ final class LayoutApplier
     }
 
     /**
+     * Marks the configuration with the scheme picked in its color scheme field, if it still exists.
+     *
+     * @param array<string, mixed> $configuration
+     * @param array<string, Field> $fields
+     *
+     * @return array<string, mixed>
+     */
+    private function withScheme(array $configuration, array $fields): array
+    {
+        foreach ($fields as $name => $field) {
+            $value = $configuration[$name] ?? null;
+            if ('color_scheme' === $field['type'] && is_string($value) && isset($field['options'][$value])) {
+                $configuration[self::WRAP_KEY] = $value;
+            }
+        }
+
+        return $configuration;
+    }
+
+    /**
      * The same hookable with other settings. Its own array has the constructor arguments of the
      * installed Twig Hooks version: 0.9 has no conditions.
      */
-    private function override(AbstractHookable $hookable, SectionOverride $override): AbstractHookable
+    /** @param array<string, Field> $fields */
+    private function override(AbstractHookable $hookable, SectionOverride $override, array $fields): AbstractHookable
     {
-        $configuration = array_replace($hookable->configuration, $override->settings);
+        $configuration = $this->withScheme(array_replace($hookable->configuration, $override->settings), $fields);
 
         if ($hookable instanceof HookableTemplate) {
             /** @var array{hookName: string, name: string, template: string, context: array<string, mixed>, configuration: array<string, mixed>, priority: int} $arguments */

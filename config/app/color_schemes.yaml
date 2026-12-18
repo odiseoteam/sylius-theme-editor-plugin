@@ -1,0 +1,15 @@
+odiseo_sylius_theme_editor:
+    # "default" is the page: its colors start as the ones of Sylius's own theme.
+    color_schemes:
+        default:
+            label: 'odiseo_theme_editor.scheme.default'
+            colors: { background: '#ffffff', text: '#212529', primary: '#22b99a' }
+        soft:
+            label: 'odiseo_theme_editor.scheme.soft'
+            colors: { background: '#f1f5f9', text: '#212529', primary: '#0f766e' }
+        dark:
+            label: 'odiseo_theme_editor.scheme.dark'
+            colors: { background: '#18212f', text: '#f8fafc', primary: '#5eead4' }
+        brand:
+            label: 'odiseo_theme_editor.scheme.brand'
+            colors: { background: '#0f766e', text: '#ffffff', primary: '#ffffff' }

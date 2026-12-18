@@ -16,6 +16,9 @@ final class CatalogFactory
 
     public const PRODUCT = 'sylius_shop.product.show.content';
 
+    /** As the extension leaves it: with the schemes as options. */
+    public const SCHEME_FIELD = ['label' => 'Colors', 'type' => 'color_scheme', 'options' => ['default' => 'Shop', 'dark' => 'Dark']];
+
     public static function create(): SectionCatalog
     {
         return new SectionCatalog(
@@ -38,6 +41,7 @@ final class CatalogFactory
                     'fields' => [
                         'title' => ['label' => 'Title', 'type' => 'text'],
                         'background' => ['label' => 'Background', 'type' => 'color'],
+                        'scheme' => self::SCHEME_FIELD,
                         'height' => ['label' => 'Height', 'type' => 'segmented', 'options' => ['small' => 'Small', 'large' => 'Large']],
                         'full_width' => ['label' => 'Full width', 'type' => 'toggle'],
                         'link' => ['label' => 'Link', 'type' => 'url'],
@@ -46,7 +50,7 @@ final class CatalogFactory
                 'products' => [
                     'label' => 'Products', 'category' => 'Products', 'icon' => 'tabler:layout-grid', 'template' => null, 'component' => 'sylius_shop:product:list', 'props' => ['template' => 'list.html.twig'],
                     'root' => true, 'nested' => false, 'blocks' => [], 'preset_blocks' => [],
-                    'fields' => ['limit' => ['label' => 'Limit', 'type' => 'range', 'target' => 'props', 'min' => 1, 'max' => 12]],
+                    'fields' => ['limit' => ['label' => 'Limit', 'type' => 'range', 'target' => 'props', 'min' => 1, 'max' => 12], 'scheme' => self::SCHEME_FIELD],
                 ],
                 'note' => [
                     'label' => 'Note', 'category' => 'Text', 'icon' => 'tabler:align-left', 'template' => 'note.html.twig', 'component' => null, 'props' => [],
@@ -59,6 +63,7 @@ final class CatalogFactory
                     'latest_deals' => ['label' => 'Deals', 'icon' => null, 'accepts_sections' => false, 'fields' => [
                         'title' => ['label' => 'Title', 'type' => 'text', 'target' => 'settings'],
                         'limit' => ['label' => 'Limit', 'type' => 'number', 'target' => 'props', 'min' => 1, 'max' => 12],
+                        'scheme' => self::SCHEME_FIELD + ['target' => 'settings'],
                     ]],
                     'banner' => ['label' => 'Banner', 'icon' => null, 'accepts_sections' => true, 'fields' => []],
                 ],
@@ -67,7 +72,29 @@ final class CatalogFactory
                 'name' => ['label' => 'Name', 'type' => 'text', 'path' => 'name'],
                 'description' => ['label' => 'Description', 'type' => 'richtext', 'path' => 'description'],
             ]]],
-            ['colors' => ['label' => 'Colors', 'fields' => ['primary' => ['label' => 'Primary', 'type' => 'color']]]],
+            ['page' => ['label' => 'Page', 'fields' => ['radius' => ['label' => 'Radius', 'type' => 'range', 'min' => 0, 'max' => 24]]]],
+            [
+                'default' => ['label' => 'Shop', 'colors' => ['background' => '#ffffff', 'text' => '#212529', 'primary' => '#22b99a']],
+                'dark' => ['label' => 'Dark', 'colors' => ['background' => '#18212f', 'text' => '#f8fafc', 'primary' => '#5eead4']],
+            ],
+            [
+                'theme' => ['label' => 'Shop', 'family' => null, 'weights' => null, 'files' => []],
+                'serif' => ['label' => 'Serif', 'family' => "Georgia, 'Times New Roman', Times, serif", 'weights' => null, 'files' => []],
+                'manrope' => ['label' => 'Manrope', 'family' => "'Manrope', system-ui, sans-serif", 'weights' => '200 800', 'files' => [
+                    'latin' => 'bundles/odiseosyliusthemeeditorplugin/fonts/manrope/manrope-latin.woff2',
+                    'latin-ext' => 'bundles/odiseosyliusthemeeditorplugin/fonts/manrope/manrope-latin-ext.woff2',
+                ]],
+                'lora' => ['label' => 'Lora', 'family' => "'Lora', Georgia, serif", 'weights' => '400 700', 'files' => [
+                    'latin' => 'bundles/odiseosyliusthemeeditorplugin/fonts/lora/lora-latin.woff2',
+                    'latin-ext' => 'bundles/odiseosyliusthemeeditorplugin/fonts/lora/lora-latin-ext.woff2',
+                ]],
+            ],
+            [
+                'night' => ['label' => 'Night', 'schemes' => [
+                    'default' => ['background' => '#ffffff', 'text' => '#111111', 'primary' => '#0f766e'],
+                    'dark' => ['background' => '#000000', 'text' => '#eeeeee', 'primary' => '#fbbf24'],
+                ], 'settings' => ['radius' => 4]],
+            ],
         );
     }
 

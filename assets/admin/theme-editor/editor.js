@@ -9,6 +9,7 @@ import { Popover } from './popover.js';
 import { PreviewFrame } from './preview-frame.js';
 import { openShortcuts, runShortcut } from './shortcuts.js';
 import { rememberResource, Sidebar } from './sidebar.js';
+import { applyPreset } from './theme.js';
 import { createBlock, createSection, displayName, find, isCore, pasteTarget, recreate, sectionKeyOf, transferNode, walk } from './tree.js';
 import { ZoneTracker } from './zones.js';
 
@@ -326,6 +327,15 @@ export class Editor {
         this.ui.expanded.add(parentKey);
         this.#reveal(child.key);
         this.commit([entry.group.hook]);
+    }
+
+    /** One click, one step to undo: the whole look of a style. */
+    applyStyle(code) {
+        const preset = this.state.theme.presets.find((item) => item.code === code);
+        if (preset) {
+            applyPreset(this.state.theme, preset);
+            this.commit([], { inspector: false });
+        }
     }
 
     toggleVisible(key) {

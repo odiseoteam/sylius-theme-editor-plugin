@@ -10,8 +10,9 @@ sylius_fixtures:
                     options:
                         images:
                             beach: '@SyliusShopBundle/Resources/assets/images/homepage-banner.webp'
+                            logo: '@OdiseoSyliusThemeEditorPlugin/config/app/fixtures/images/logo.svg'
 
-                        theme: { primary: '#0f766e', heading_weight: bold, radius: 24 }
+                        theme: { logo: 'media:logo', logo_width: 176, primary: '#0f766e', scheme_soft_background: '#f0fdfa', heading_weight: bold, radius: 24 }
 
                         zones:
                             sylius_shop.homepage.index:
@@ -19,7 +20,7 @@ sylius_fixtures:
                                 sections: &home_sections
                                     demo_hero:
                                         type: hero
-                                        settings: &hero_settings { image_url: 'media:beach', height: large, alignment: right, full_width: true, background: '#ccfbf1' }
+                                        settings: &hero_settings { image_url: 'media:beach', height: large, alignment: right, full_width: true, scheme: soft }
                                         blocks:
                                             - { id: heading, type: heading, settings: { text: 'New season, made to last', size: display } }
                                             - &hero_text { id: text, type: text, settings: { text: '<p>Organic cotton, honest prices.</p>', size: large } }
@@ -28,7 +29,7 @@ sylius_fixtures:
                                     latest_deals: { settings: { title: "This week's picks" } }
                                     demo_benefits:
                                         type: columns
-                                        settings: { background: '#f0fdfa' }
+                                        settings: { scheme: soft }
                                         label: 'Why shop with us'
                                         blocks:
                                             - id: columns
@@ -75,12 +76,16 @@ sylius_fixtures:
                                 sections:
                                     demo_shipping: { type: note, settings: { text: 'Free shipping over $50. Order before noon and it leaves today.', style: highlight } }
 
+                            sylius_shop.base.header:
+                                sections:
+                                    top_bar: { settings: { scheme: dark } }
+
                             sylius_shop.base.footer:
                                 order: [demo_about, content]
                                 sections:
                                     demo_about:
                                         type: rich_text
-                                        settings: { background: '#f0fdfa', padding: 48 }
+                                        settings: { scheme: brand, padding: 48 }
                                         blocks:
                                             - { id: title, type: heading, settings: { text: 'Clothes you keep', size: h3 } }
                                             - { id: text, type: text, settings: { text: '<p>We design every piece ourselves and make it in small batches.</p>' } }

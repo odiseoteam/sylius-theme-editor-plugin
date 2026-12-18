@@ -10,6 +10,7 @@ init:
 		cp compose.override.dist.yml compose.override.yml; \
 	fi
 	@ENV=$(ENV) DOCKER_USER=$(DOCKER_USER) $(DOCKER_COMPOSE) run --rm php composer install --no-interaction --no-scripts --no-plugins
+	@make -s install-assets
 	@make -s build-assets
 	@ENV=$(ENV) DOCKER_USER=$(DOCKER_USER) $(DOCKER_COMPOSE) up -d
 
@@ -82,6 +83,10 @@ composer-unused:
 
 test-js:
 	@ENV=$(ENV) DOCKER_USER=$(DOCKER_USER) $(DOCKER_COMPOSE) run --rm nodejs "yarn install --no-lockfile --silent && yarn test"
+
+# The fonts of the editor, among others, are served from the bundles directory.
+install-assets:
+	@ENV=$(ENV) DOCKER_USER=$(DOCKER_USER) $(DOCKER_COMPOSE) run --rm php vendor/bin/console assets:install vendor/sylius/test-application/public
 
 # Yarn keeps its copy of the plugin's own packages until their version changes, so it goes first.
 build-assets:

@@ -76,6 +76,33 @@ final class LayoutApplierTest extends TestCase
         self::assertSame(array_replace($code[1]->toArray(), ['configuration' => ['title' => 'New']]), $result[1]->toArray());
     }
 
+    public function testACoreSectionCarriesItsScheme(): void
+    {
+        $result = $this->apply(new ZoneLayout(sections: [
+            'latest_deals' => new SectionOverride('latest_deals', settings: ['scheme' => 'dark']),
+            'banner' => new SectionOverride('banner', settings: ['scheme' => 'dark']),
+        ]));
+
+        self::assertSame('dark', $result[1]->configuration[LayoutApplier::WRAP_KEY] ?? null);
+        // The banner declares no such field: its template may use "scheme" for something else.
+        self::assertArrayNotHasKey(LayoutApplier::WRAP_KEY, $result[0]->configuration);
+    }
+
+    public function testASectionRenderedByAComponentCarriesItsScheme(): void
+    {
+        $result = $this->apply(new ZoneLayout(['products', 'hero'], [
+            'products' => new SectionOverride('products', type: 'products', settings: ['scheme' => 'dark']),
+            'hero' => new SectionOverride('hero', type: 'hero', settings: ['scheme' => 'dark']),
+        ]));
+
+        $products = $this->byName($result, 'products');
+        $hero = $this->byName($result, 'hero');
+        self::assertSame('dark', $products->configuration[LayoutApplier::WRAP_KEY] ?? null);
+        // Its own template puts the class.
+        self::assertArrayNotHasKey(LayoutApplier::WRAP_KEY, $hero->configuration);
+        self::assertSame('dark', $hero->configuration['scheme']);
+    }
+
     public function testAnUnknownSectionTypeIsSkipped(): void
     {
         // The plugin that declared it was uninstalled.
@@ -181,6 +208,18 @@ final class LayoutApplierTest extends TestCase
             new HookableTemplate(self::HOOK, 'new_collection', 'new_collection.html.twig', priority: 100),
             new HookableComponent(self::HOOK, 'latest_products', 'sylius_shop:product:list', ['limit' => 8], priority: 0),
         ];
+    }
+
+    /** @param list<AbstractHookable> $hookables */
+    private function byName(array $hookables, string $name): AbstractHookable
+    {
+        foreach ($hookables as $hookable) {
+            if ($name === $hookable->name) {
+                return $hookable;
+            }
+        }
+
+        self::fail('There is no ' . $name);
     }
 
     /**

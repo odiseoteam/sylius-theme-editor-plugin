@@ -276,10 +276,25 @@ final class EditorStateBuilder
 
         $groups = [];
         foreach ($catalog->getThemeSettings() as $code => $group) {
-            $groups[] = ['code' => $code, 'label' => $this->translator->trans($group['label']), 'fields' => $this->describe($group['fields'])];
+            $groups[] = ['code' => $code, 'label' => $this->translator->trans($group['label']), 'styled' => $group['styled'], 'fields' => $this->describe($group['fields'])];
         }
 
-        return ['groups' => $groups, 'values' => (object) array_intersect_key($settings, $catalog->getThemeFields())];
+        $schemes = [];
+        foreach ($catalog->getColorSchemes() as $code => $scheme) {
+            $fields = [];
+            foreach (SectionCatalog::SCHEME_ROLES as $role) {
+                $name = SectionCatalog::schemeField($code, $role);
+                $fields[] = ['name' => $name, 'role' => $role, 'label' => $this->translator->trans('odiseo_theme_editor.theme.' . $role), 'type' => 'color'];
+            }
+            $schemes[] = ['code' => $code, 'label' => $this->translator->trans($scheme['label']), 'colors' => $scheme['colors'], 'fields' => $fields];
+        }
+
+        $presets = [];
+        foreach ($catalog->getThemePresets() as $code => $preset) {
+            $presets[] = ['code' => $code, 'label' => $this->translator->trans($preset['label']), 'values' => (object) $preset['values']];
+        }
+
+        return ['groups' => $groups, 'schemes' => $schemes, 'presets' => $presets, 'values' => (object) array_intersect_key($settings, $catalog->getThemeFields())];
     }
 
     /**

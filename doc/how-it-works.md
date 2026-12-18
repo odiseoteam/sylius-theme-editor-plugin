@@ -38,7 +38,13 @@ revisions of everything on screen and follows the same rule.
 - `SectionOrder` merges the stored order with the one in code. A section that a plugin installed
   later stays where its author put it, next to the one that precedes it in code.
 - A problem reading the layout is logged, and the shop renders as configured in code.
-- `EditorHookRenderer` adds the CSS of the theme settings.
+- `EditorHookRenderer` adds the CSS of the theme settings: Bootstrap variables on `:root` for the
+  page, and on a class for each color scheme, `.te-scheme--dark` for example. Only the fonts in use
+  are declared.
+- Our sections put the class of their scheme themselves. Sylius's are wrapped in it by
+  `SchemeHookableRenderer`.
+- The logo replaces Sylius's `@SyliusShop/shared/logo.html.twig` through the Twig loader, ahead of
+  the shop's own overrides, which stay reachable as `@SyliusShopOriginal`.
 
 ## Previewing
 

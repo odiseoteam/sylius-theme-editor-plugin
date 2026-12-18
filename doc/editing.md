@@ -40,7 +40,7 @@ the **⋯** menu you can:
 |---|---|
 | Hero | A large banner with an image or a color, and text and buttons over it |
 | Image with text | An image on one side, text on the other |
-| Rich text | Centered text, with an optional background |
+| Rich text | Centered text |
 | Columns | Three columns with icons, ready to be edited |
 | FAQ | Questions that open and close |
 | Product list | The latest products |
@@ -52,8 +52,8 @@ These can also be renamed, duplicated, copied, pasted and removed.
 ## Blocks
 
 Sections you add are made of blocks: heading, text, button, image, icon, video, divider, spacer,
-accordion and **group**. A group holds other blocks in a column or in a row, with its own background
-and border, and groups can go inside groups.
+accordion and **group**. A group holds other blocks in a column or in a row, with its own color
+scheme and border, and groups can go inside groups.
 
 In the product, category and content pages a text can show a piece of data instead of a fixed text:
 the name of the product, the description of the category. Use the button next to the field to connect
@@ -64,17 +64,38 @@ address can be typed in.
 
 ## Images
 
-Images are uploaded from the field itself and stay in a library to be used again. JPG, PNG, WebP, GIF
-and AVIF, up to 5 MB, or less if the server does not allow that much.
+Images are uploaded from the field itself and stay in a library to be used again. JPG, PNG, WebP, GIF,
+AVIF and SVG, up to 5 MB, or less if the server does not allow that much.
+
+An SVG that could run code or load something from elsewhere is refused. What drawing programs export
+is accepted.
 
 ## Theme settings
 
-The palette button at the top opens the settings of the whole shop: colors, typography, the shape of
-the buttons and the width of the page.
+The palette button at the top opens the settings of the whole shop.
 
 ![Theme settings](images/editor-theme.jpg)
 
+- **Styles:** a whole look in one click: colors, fonts and the shape of the buttons. It changes
+  neither the logo nor the scheme each section picked. One undo takes it back, and nothing is
+  published until you save. **Original look** goes back to the shop's own.
+- **Color schemes:** four sets of colors, each with a background, a text color and a color for
+  buttons and links. **Shop** is the page itself; **Soft**, **Dark** and **Brand** are for the
+  sections that pick them. Change a scheme and every section that uses it follows.
+- **Logo and icon:** the logo of the header, the footer, the checkout and the error pages, its width,
+  and the icon of the browser tab. Without a logo the shop shows its own.
+- **Typography:** a font for the text and another one for the headings, among ten that the shop
+  serves itself, and their size and weight.
+- **Buttons** and **Page:** the corners of the buttons and the width of the content.
+
 A setting left empty uses what the theme brings.
+
+### Color schemes in sections
+
+Sections and groups have a **Color scheme** field. The ones Sylius ships have it too: the
+announcement bar, the header, the navigation, the footer and the product lists of the home. Text,
+headings, links and buttons take the colors of the scheme; buttons get black or white text,
+whichever reads better.
 
 ## Seeing it on a phone
 
@@ -111,6 +132,7 @@ On a Mac, <kbd>⌘</kbd> instead of <kbd>Ctrl</kbd>.
 - There is no history of published versions.
 - All the products share one design, and so do the categories and the content pages.
 - The editor itself needs a computer screen. The shop it edits does not.
+- There is one logo: a scheme with a dark background shows the same one.
 
 ---
 

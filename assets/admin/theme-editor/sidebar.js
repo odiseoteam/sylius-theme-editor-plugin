@@ -1,8 +1,8 @@
 import { h, storage } from './dom.js';
-import { fieldControl } from './fields/index.js';
 import { LINK_ICONS } from './fields/link.js';
 import { plainText } from './html.js';
 import { emptyMessage, menuItem, picker, searchBox } from './picker.js';
+import { themePanel } from './theme-panel.js';
 import { childTypes, displayName, find, isCore, nestedTypes, rootTypes } from './tree.js';
 
 const TEXT_FIELDS = ['text', 'title', 'label'];
@@ -31,7 +31,7 @@ export class Sidebar {
 
     render() {
         const { state, ui } = this.editor;
-        const panel = 'theme' === ui.tab ? () => this.#themePanel() : () => this.#treePanel();
+        const panel = 'theme' === ui.tab ? () => themePanel(this.editor) : () => this.#treePanel();
         this.element.replaceChildren(...[this.#channelSelector(), ...(state ? panel() : [])].filter(Boolean));
     }
 
@@ -133,29 +133,6 @@ export class Sidebar {
         const value = node.values[field];
 
         return 'string' === typeof value ? plainText(value) || null : null;
-    }
-
-    // --- theme settings ----------------------------------------------------------------------
-
-    #themePanel() {
-        const { editor } = this;
-        const { theme } = editor.state;
-
-        return [
-            h('h2', { class: 'te-panel-title' }, editor.t('theme_settings')),
-            ...theme.groups.map((group) => {
-                const open = editor.ui.openTheme.has(group.code);
-                const change = (field) => () => editor.commit([], { tag: `theme:${field.name}`, sidebar: false, inspector: false });
-
-                return h('section', { class: 'te-accordion' },
-                    h('button', { type: 'button', class: 'te-accordion-head', 'data-action': 'theme-group', 'data-group': group.code, 'aria-expanded': String(open) },
-                        h('span', {}, group.label),
-                        h('span', { class: 'te-row-icon', html: editor.icon(open ? 'tabler:chevron-down' : 'tabler:chevron-right') }),
-                    ),
-                    open && h('div', { class: 'te-accordion-body' }, ...group.fields.map((field) => fieldControl(editor, field, theme.values, {}, change(field)))),
-                );
-            }),
-        ];
     }
 
     // --- clicks ------------------------------------------------------------------------------
