@@ -9,6 +9,7 @@ use Odiseo\SyliusThemeEditorPlugin\Layout\LayoutStorageInterface;
 use Odiseo\SyliusThemeEditorPlugin\Scope\LayoutScopeResolverInterface;
 use Sylius\Component\Channel\Repository\ChannelRepositoryInterface;
 use Sylius\Component\Core\Model\ChannelInterface;
+use Symfony\Component\DomCrawler\Crawler;
 
 final class ColorSchemeTest extends ThemeEditorTestCase
 {
@@ -27,7 +28,7 @@ final class ColorSchemeTest extends ThemeEditorTestCase
         ])]);
         $this->publish();
 
-        $hero = $this->shop()->filter('.te-scheme--dark')->reduce(static fn ($node): bool => str_contains($node->text(), 'Night sale'));
+        $hero = $this->shop()->filter('.te-scheme--dark')->reduce(static fn (Crawler $node): bool => str_contains($node->text(), 'Night sale'));
 
         self::assertCount(1, $hero);
         self::assertStringContainsString('te-scheme te-scheme--dark', (string) $hero->attr('class'));
