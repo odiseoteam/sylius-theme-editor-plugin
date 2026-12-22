@@ -4,31 +4,105 @@ declare(strict_types=1);
 
 namespace Tests\Odiseo\SyliusThemeEditorPlugin\Unit\Theme;
 
+use Odiseo\SyliusThemeEditorPlugin\Catalog\SectionCatalog;
+use Odiseo\SyliusThemeEditorPlugin\Theme\ColorSchemeCss;
 use Odiseo\SyliusThemeEditorPlugin\Theme\ThemeCssBuilder;
 use PHPUnit\Framework\TestCase;
+use Tests\Odiseo\SyliusThemeEditorPlugin\Unit\CatalogFactory;
 
 final class ThemeCssBuilderTest extends TestCase
 {
-    public function testItIsEmptyWithoutSettings(): void
+    private ThemeCssBuilder $builder;
+
+    private SectionCatalog $catalog;
+
+    protected function setUp(): void
     {
-        self::assertSame('', (new ThemeCssBuilder())->build([]));
+        $this->builder = new ThemeCssBuilder(new ColorSchemeCss(), FontFaceCssTest::css());
+        $this->catalog = CatalogFactory::create();
     }
 
-    public function testItMapsSettingsToBootstrapVariables(): void
+    public function testNothingChosenLeavesThePageAsItIs(): void
     {
-        $css = (new ThemeCssBuilder())->build(['primary' => '#D6336C', 'radius' => 12, 'font_body' => 'serif', 'page_width' => 1400]);
+        $css = $this->builder->build([], $this->catalog);
 
-        self::assertStringContainsString('--bs-primary:#d6336c;--bs-primary-rgb:214,51,108', $css);
-        self::assertStringContainsString('.btn-primary{--bs-btn-bg:#d6336c', $css);
+        self::assertStringNotContainsString(':root', $css);
+        self::assertStringContainsString('.te-scheme--dark{--bs-body-bg:#18212f', $css);
+    }
+
+    public function testOneColorChosenLeavesTheOthersAsTheShopHasThem(): void
+    {
+        $css = $this->builder->build(['primary' => '#D6336C'], $this->catalog);
+
+        self::assertStringContainsString(':root{--bs-primary:#d6336c', $css);
+        self::assertStringNotContainsString(':root{--bs-body-bg', $css);
+    }
+
+    public function testTheShopSchemeOfASectionFollowsThePage(): void
+    {
+        $css = $this->builder->build(['background' => '#101010'], $this->catalog);
+
+        self::assertStringContainsString('.te-scheme--default{--bs-body-bg:#101010', $css);
+        self::assertStringContainsString('--bs-body-color:#212529', $css);
+    }
+
+    public function testASchemeColorChosenReplacesItsOriginal(): void
+    {
+        $css = $this->builder->build(['scheme_dark_background' => '#000000'], $this->catalog);
+
+        self::assertStringContainsString('.te-scheme--dark{--bs-body-bg:#000000', $css);
+    }
+
+    public function testItMapsTheOtherSettingsToBootstrapVariables(): void
+    {
+        $css = $this->builder->build(['radius' => 12, 'font_body' => 'serif', 'page_width' => 1400], $this->catalog);
+
         self::assertStringContainsString('.btn{--bs-btn-border-radius:12px}', $css);
         self::assertStringContainsString('--bs-body-font-family:Georgia', $css);
         self::assertStringContainsString('.container{max-width:1400px}', $css);
     }
 
+    public function testOnlyTheChosenFontsAreDeclared(): void
+    {
+        self::assertStringNotContainsString('@font-face', $this->builder->build([], $this->catalog));
+
+        $css = $this->builder->build(['font_body' => 'manrope', 'font_heading' => 'lora'], $this->catalog);
+
+        self::assertSame(4, substr_count($css, '@font-face'));
+        self::assertStringContainsString("--bs-body-font-family:'Manrope', system-ui, sans-serif", $css);
+        self::assertStringContainsString("h1,h2,h3,h4,h5,h6,.h1,.h2,.h3,.h4,.h5,.h6{font-family:'Lora', Georgia, serif}", $css);
+    }
+
+    public function testTheSameFontTwiceIsDeclaredOnce(): void
+    {
+        self::assertSame(2, substr_count($this->builder->build(['font_body' => 'lora', 'font_heading' => 'lora'], $this->catalog), '@font-face'));
+    }
+
+    public function testHeadingsFollowTheTextUnlessToldOtherwise(): void
+    {
+        $css = $this->builder->build(['font_body' => 'lora', 'font_heading' => 'body'], $this->catalog);
+
+        self::assertStringNotContainsString('h1,h2,h3,h4,h5,h6,.h1,.h2,.h3,.h4,.h5,.h6{font-family', $css);
+    }
+
+    public function testAFontThatIsGoneIsIgnored(): void
+    {
+        self::assertStringNotContainsString('font-family', $this->builder->build(['font_body' => 'gone', 'font_heading' => 'gone'], $this->catalog));
+        self::assertStringNotContainsString('font-family', $this->builder->build(['font_body' => 'theme'], $this->catalog));
+    }
+
     public function testItIgnoresValuesThatCouldBreakOutOfTheStylesheet(): void
     {
-        $css = (new ThemeCssBuilder())->build(['primary' => 'red}</style><script>', 'radius' => '12px}', 'font_body' => 'x;}', 'base_size' => 900]);
+        $css = $this->builder->build([
+            'primary' => 'red}</style><script>',
+            'scheme_dark_text' => 'red}</style><script>',
+            'radius' => '12px}',
+            'font_body' => 'x;}',
+            'base_size' => 900,
+        ], $this->catalog);
 
-        self::assertSame('', $css);
+        self::assertStringNotContainsString(':root', $css);
+        self::assertStringNotContainsString('<', $css);
+        self::assertStringContainsString('.te-scheme--dark{--bs-body-bg:#18212f;--bs-body-bg-rgb:24,33,47;--bs-body-color:#f8fafc', $css);
     }
 }

@@ -40,3 +40,10 @@ services:
             - '@odiseo_theme_editor.content.link_catalog'
             - '@sylius.repository.product'
             - '@odiseo_theme_editor.repository.page'
+
+    odiseo_theme_editor.theme.scheme_hookable_renderer:
+        class: Odiseo\SyliusThemeEditorPlugin\Theme\SchemeHookableRenderer
+        decorates: sylius_twig_hooks.renderer.hookable
+        # Inside the preview markers, so the wrapper moves and hides with its section.
+        decoration_priority: 200
+        arguments: ['@.inner', '@odiseo_theme_editor.catalog.provider']

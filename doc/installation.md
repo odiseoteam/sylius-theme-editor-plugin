@@ -111,6 +111,13 @@ yarn build
 Both are lazy: administrators download the editor when they open it, and visitors of the shop never
 download anything.
 
+The fonts are served from `public/bundles`. Sylius copies them there when Composer installs the
+plugin; if your project does not run that step, run it yourself:
+
+```bash
+bin/console assets:install
+```
+
 Skip the admin one and the editor says that it did not load. Skip the shop one and it opens, but
 the preview does not answer: nothing can be selected by clicking on it.
 
@@ -126,14 +133,16 @@ always run:
 
 ```bash
 bin/console doctrine:migrations:migrate
+bin/console assets:install
 yarn install --force
 yarn build
 ```
 
 ## Demo content
 
-The plugin adds a demo to the `default` fixtures suite: a home page with a hero, a highlighted note
-on the product page, two content pages and one change waiting to be published.
+The plugin adds a demo to the `default` fixtures suite: a logo, a home page with a hero, a highlighted note
+on the product page, sections in color schemes, two content pages and one change waiting to be
+published.
 
 ```bash
 bin/console sylius:fixtures:load

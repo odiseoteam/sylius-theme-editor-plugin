@@ -1,0 +1,78 @@
+odiseo_sylius_theme_editor:
+    # "family" is what CSS gets; a font with files declares the first one in it. Without "family", the
+    # shop keeps its own.
+    fonts:
+        theme: { label: 'odiseo_theme_editor.option.font.theme' }
+        system: { label: 'odiseo_theme_editor.option.font.system', family: "system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" }
+        serif: { label: 'odiseo_theme_editor.option.font.serif', family: "Georgia, 'Times New Roman', Times, serif" }
+        mono: { label: 'odiseo_theme_editor.option.font.mono', family: 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' }
+        dm_sans:
+            label: 'DM Sans'
+            family: "'DM Sans', system-ui, sans-serif"
+            weights: '100 1000'
+            files:
+                latin: 'bundles/odiseosyliusthemeeditorplugin/fonts/dm-sans/dm-sans-latin.woff2'
+                latin-ext: 'bundles/odiseosyliusthemeeditorplugin/fonts/dm-sans/dm-sans-latin-ext.woff2'
+        manrope:
+            label: 'Manrope'
+            family: "'Manrope', system-ui, sans-serif"
+            weights: '200 800'
+            files:
+                latin: 'bundles/odiseosyliusthemeeditorplugin/fonts/manrope/manrope-latin.woff2'
+                latin-ext: 'bundles/odiseosyliusthemeeditorplugin/fonts/manrope/manrope-latin-ext.woff2'
+        nunito_sans:
+            label: 'Nunito Sans'
+            family: "'Nunito Sans', system-ui, sans-serif"
+            weights: '200 1000'
+            files:
+                latin: 'bundles/odiseosyliusthemeeditorplugin/fonts/nunito-sans/nunito-sans-latin.woff2'
+                latin-ext: 'bundles/odiseosyliusthemeeditorplugin/fonts/nunito-sans/nunito-sans-latin-ext.woff2'
+        montserrat:
+            label: 'Montserrat'
+            family: "'Montserrat', system-ui, sans-serif"
+            weights: '100 900'
+            files:
+                latin: 'bundles/odiseosyliusthemeeditorplugin/fonts/montserrat/montserrat-latin.woff2'
+                latin-ext: 'bundles/odiseosyliusthemeeditorplugin/fonts/montserrat/montserrat-latin-ext.woff2'
+        space_grotesk:
+            label: 'Space Grotesk'
+            family: "'Space Grotesk', system-ui, sans-serif"
+            weights: '300 700'
+            files:
+                latin: 'bundles/odiseosyliusthemeeditorplugin/fonts/space-grotesk/space-grotesk-latin.woff2'
+                latin-ext: 'bundles/odiseosyliusthemeeditorplugin/fonts/space-grotesk/space-grotesk-latin-ext.woff2'
+        oswald:
+            label: 'Oswald'
+            family: "'Oswald', 'Arial Narrow', sans-serif"
+            weights: '200 700'
+            files:
+                latin: 'bundles/odiseosyliusthemeeditorplugin/fonts/oswald/oswald-latin.woff2'
+                latin-ext: 'bundles/odiseosyliusthemeeditorplugin/fonts/oswald/oswald-latin-ext.woff2'
+        playfair_display:
+            label: 'Playfair Display'
+            family: "'Playfair Display', Georgia, serif"
+            weights: '400 900'
+            files:
+                latin: 'bundles/odiseosyliusthemeeditorplugin/fonts/playfair-display/playfair-display-latin.woff2'
+                latin-ext: 'bundles/odiseosyliusthemeeditorplugin/fonts/playfair-display/playfair-display-latin-ext.woff2'
+        lora:
+            label: 'Lora'
+            family: "'Lora', Georgia, serif"
+            weights: '400 700'
+            files:
+                latin: 'bundles/odiseosyliusthemeeditorplugin/fonts/lora/lora-latin.woff2'
+                latin-ext: 'bundles/odiseosyliusthemeeditorplugin/fonts/lora/lora-latin-ext.woff2'
+        fraunces:
+            label: 'Fraunces'
+            family: "'Fraunces', Georgia, serif"
+            weights: '100 900'
+            files:
+                latin: 'bundles/odiseosyliusthemeeditorplugin/fonts/fraunces/fraunces-latin.woff2'
+                latin-ext: 'bundles/odiseosyliusthemeeditorplugin/fonts/fraunces/fraunces-latin-ext.woff2'
+        source_serif_4:
+            label: 'Source Serif 4'
+            family: "'Source Serif 4', Georgia, serif"
+            weights: '200 900'
+            files:
+                latin: 'bundles/odiseosyliusthemeeditorplugin/fonts/source-serif-4/source-serif-4-latin.woff2'
+                latin-ext: 'bundles/odiseosyliusthemeeditorplugin/fonts/source-serif-4/source-serif-4-latin-ext.woff2'

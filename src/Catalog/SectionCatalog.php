@@ -13,6 +13,9 @@ namespace Odiseo\SyliusThemeEditorPlugin\Catalog;
  * @phpstan-type BlockType array{label: string, category: string, icon: string, template: string, fields: array<string, Field>, blocks: list<string>, child_only: bool, preset_blocks: array<mixed>}
  * @phpstan-type SectionType array{label: string, category: string, icon: string, template: string|null, component: string|null, props: array<string, mixed>, root: bool, nested: bool, fields: array<string, Field>, blocks: list<string>, preset_blocks: array<mixed>}
  * @phpstan-type Source array{label: string, fields: array<string, array{label: string, type: string, path: string}>}
+ * @phpstan-type ColorScheme array{label: string, colors: array{background: string, text: string, primary: string}}
+ * @phpstan-type Font array{label: string, family: string|null, weights: string|null, files: array<string, string>}
+ * @phpstan-type ThemePreset array{label: string, schemes: array<string, array<string, string>>, settings: array<string, mixed>}
  */
 final class SectionCatalog
 {
@@ -21,6 +24,11 @@ final class SectionCatalog
     public const TARGET_PROPS = 'props';
 
     public const GROUP_TEMPLATE = 'template';
+
+    /** The scheme of the page itself: its colors are stored under the keys they always had. */
+    public const DEFAULT_SCHEME = 'default';
+
+    public const SCHEME_ROLES = ['background', 'text', 'primary'];
 
     /** How deep the editor goes below a root hook: sections, their children and their grandchildren. */
     public const MAX_DEPTH = 3;
@@ -37,7 +45,10 @@ final class SectionCatalog
      * @param array<string, SectionType> $sectionTypes
      * @param array<string, array<string, array{label: string, icon: string|null, accepts_sections: bool, fields: array<string, Field>}>> $coreSections
      * @param array<string, Source> $sources
-     * @param array<string, array{label: string, fields: array<string, Field>}> $themeSettings
+     * @param array<string, array{label: string, fields: array<string, Field>, styled?: bool}> $themeSettings
+     * @param array<string, ColorScheme> $colorSchemes
+     * @param array<string, Font> $fonts
+     * @param array<string, ThemePreset> $themePresets
      */
     public function __construct(
         private readonly array $groups,
@@ -47,6 +58,9 @@ final class SectionCatalog
         private readonly array $coreSections,
         private readonly array $sources,
         private readonly array $themeSettings,
+        private readonly array $colorSchemes = [],
+        private readonly array $fonts = [],
+        private readonly array $themePresets = [],
     ) {
     }
 
@@ -95,6 +109,18 @@ final class SectionCatalog
         }
         foreach ($this->pages as $page) {
             if ($page['hook'] === $hook) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /** Whether the hook is the header or the footer, or a hook below them. */
+    public function isGroupHook(string $hook): bool
+    {
+        foreach ($this->groups as $group) {
+            if ($group['hook'] === $hook || str_starts_with($hook, $group['hook'] . '.')) {
                 return true;
             }
         }
@@ -210,21 +236,67 @@ final class SectionCatalog
         return $this->coreSections[$hook][$name]['fields'] ?? [];
     }
 
-    /** @return array<string, array{label: string, fields: array<string, Field>}> */
+    /** @return array<string, array{label: string, fields: array<string, Field>, styled: bool}> */
     public function getThemeSettings(): array
     {
-        return $this->themeSettings;
+        return array_map(static fn (array $group): array => $group + ['styled' => true], $this->themeSettings);
     }
 
-    /** @return array<string, Field> every theme field, without the grouping */
+    /** @return array<string, Field> every theme field, without the grouping, the colors of the schemes included */
     public function getThemeFields(): array
     {
         $fields = [];
         foreach ($this->themeSettings as $group) {
             $fields += $group['fields'];
         }
+        foreach (array_keys($this->colorSchemes) as $scheme) {
+            foreach (self::SCHEME_ROLES as $role) {
+                $fields[self::schemeField($scheme, $role)] = ['label' => 'odiseo_theme_editor.theme.' . $role, 'type' => 'color'];
+            }
+        }
 
         return $fields;
+    }
+
+    /** @return array<string, ColorScheme> */
+    public function getColorSchemes(): array
+    {
+        return $this->colorSchemes;
+    }
+
+    /**
+     * The one-click styles, as the theme settings each one sets.
+     *
+     * @return array<string, array{label: string, values: array<string, mixed>}>
+     */
+    public function getThemePresets(): array
+    {
+        $presets = [];
+        foreach ($this->themePresets as $code => $preset) {
+            $values = [];
+            foreach ($preset['schemes'] as $scheme => $colors) {
+                foreach (self::SCHEME_ROLES as $role) {
+                    if (isset($colors[$role])) {
+                        $values[self::schemeField($scheme, $role)] = $colors[$role];
+                    }
+                }
+            }
+            $presets[$code] = ['label' => $preset['label'], 'values' => $values + $preset['settings']];
+        }
+
+        return $presets;
+    }
+
+    /** @return array<string, Font> */
+    public function getFonts(): array
+    {
+        return $this->fonts;
+    }
+
+    /** The theme setting that holds one color of a scheme. */
+    public static function schemeField(string $scheme, string $role): string
+    {
+        return self::DEFAULT_SCHEME === $scheme ? $role : sprintf('scheme_%s_%s', $scheme, $role);
     }
 
     /**

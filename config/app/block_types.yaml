@@ -70,7 +70,7 @@ odiseo_sylius_theme_editor:
                 alignment: { label: 'odiseo_theme_editor.field.alignment', type: segmented, default: left, options: { left: 'odiseo_theme_editor.option.side.left', center: 'odiseo_theme_editor.option.side.center', right: 'odiseo_theme_editor.option.side.right' } }
                 vertical_alignment: { label: 'odiseo_theme_editor.field.vertical_alignment', type: segmented, default: top, options: { top: 'odiseo_theme_editor.option.vertical.top', center: 'odiseo_theme_editor.option.vertical.center', bottom: 'odiseo_theme_editor.option.vertical.bottom' } }
                 h_look: { label: 'odiseo_theme_editor.heading.appearance', type: header }
-                background: { label: 'odiseo_theme_editor.field.background', type: color }
+                scheme: { label: 'odiseo_theme_editor.field.scheme', type: color_scheme }
                 border: { label: 'odiseo_theme_editor.field.border', type: toggle, default: false }
                 radius: { label: 'odiseo_theme_editor.field.radius', type: range, default: 0, min: 0, max: 48, step: 1, unit: px }
                 padding: { label: 'odiseo_theme_editor.field.padding', type: range, default: 0, min: 0, max: 80, step: 4, unit: px }

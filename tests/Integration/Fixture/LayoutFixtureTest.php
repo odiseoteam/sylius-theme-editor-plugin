@@ -88,6 +88,19 @@ final class LayoutFixtureTest extends KernelTestCase
         self::assertFileExists($directory . $address);
     }
 
+    public function testTheThemeCanUseImagesToo(): void
+    {
+        $this->fixture->load([
+            'images' => ['logo' => '@OdiseoSyliusThemeEditorPlugin/config/app/fixtures/images/logo.svg'],
+            'theme' => ['logo' => 'media:logo', 'logo_width' => 176],
+        ] + self::OPTIONS);
+
+        /** @var array{logo: string, logo_width: int} $settings */
+        $settings = $this->storage->live($this->scope)['@theme']['settings'];
+        self::assertMatchesRegularExpression('~^/media/theme-editor/logo-[0-9a-f]{8}\.svg$~', $settings['logo']);
+        self::assertSame(176, $settings['logo_width']);
+    }
+
     public function testAnImageThisSyliusDoesNotHaveIsLeftOut(): void
     {
         $this->fixture->load([

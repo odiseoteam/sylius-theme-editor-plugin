@@ -45,7 +45,7 @@ final class LayoutFixture extends AbstractFixture
         $images = $this->import($options['images']);
         $published = array_map(static fn (array $document): array => self::withImages($document, $images), $options['zones']);
         if ([] !== $options['theme']) {
-            $published[LayoutStorageInterface::THEME_ZONE] = ['settings' => $options['theme']];
+            $published[LayoutStorageInterface::THEME_ZONE] = ['settings' => self::withImages($options['theme'], $images)];
         }
         $draft = array_map(static fn (array $document): array => self::withImages($document, $images), $options['draft_zones']);
 

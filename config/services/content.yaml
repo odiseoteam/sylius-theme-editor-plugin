@@ -34,3 +34,7 @@ services:
             - '%sylius_core.public_dir%/media/theme-editor'
             - '/media/theme-editor'
             - '@slugger'
+            - '@odiseo_theme_editor.content.svg_inspector'
+
+    odiseo_theme_editor.content.svg_inspector:
+        class: Odiseo\SyliusThemeEditorPlugin\Content\SvgInspector

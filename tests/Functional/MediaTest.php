@@ -46,6 +46,13 @@ final class MediaTest extends ThemeEditorTestCase
         self::assertResponseStatusCodeSame(400);
     }
 
+    public function testAnSvgThatRunsCodeIsRejected(): void
+    {
+        $this->upload($this->temporaryFile('svg', '<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>'), 'logo.svg');
+
+        self::assertResponseStatusCodeSame(400);
+    }
+
     public function testTooLargeAnswers413(): void
     {
         $path = $this->temporaryFile('png', self::png());

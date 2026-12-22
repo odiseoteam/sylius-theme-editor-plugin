@@ -3,7 +3,7 @@ import { SessionExpiredError } from '../api.js';
 import { h } from '../dom.js';
 
 const URL_PATTERN = /^(https?:\/\/|\/)/i;
-const ACCEPT = 'image/jpeg,image/png,image/webp,image/gif,image/avif';
+const ACCEPT = 'image/jpeg,image/png,image/webp,image/gif,image/avif,image/svg+xml';
 
 const MB = 1024 * 1024;
 const readable = (bytes) => (bytes >= MB ? `${Math.round((bytes / MB) * 10) / 10} MB` : `${Math.round(bytes / 1024)} KB`);
