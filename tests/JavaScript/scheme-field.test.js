@@ -56,6 +56,22 @@ describe('scheme field', () => {
         expect(checked(element)).toEqual(['']);
     });
 
+    it('moves through the schemes with the arrow keys, none included', () => {
+        const values = { scheme: 'dark' };
+        const element = control(values);
+        document.body.replaceChildren(element);
+        const press = (value, key) => element.querySelector(`[data-value="${value}"]`).dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
+
+        press('dark', 'ArrowRight');
+        expect(values).toEqual({});
+        expect(document.activeElement.dataset.value).toBe('');
+
+        press('', 'ArrowLeft');
+        expect(values).toEqual({ scheme: 'dark' });
+        expect(checked(element)).toEqual(['dark']);
+        expect([...element.querySelectorAll('[tabindex="0"]')].map((button) => button.dataset.value)).toEqual(['dark']);
+    });
+
     it('shows each scheme with the colors it has now', () => {
         const element = control({});
 

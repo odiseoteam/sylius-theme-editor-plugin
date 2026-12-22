@@ -1,4 +1,5 @@
 import { h } from '../dom.js';
+import { radios } from './radios.js';
 
 const firstOption = (field) => Object.keys(field.options)[0];
 
@@ -62,21 +63,8 @@ export function segmented(context) {
     const { field } = context;
     const group = h('div', { class: 'te-segmented', role: 'radiogroup', 'aria-label': field.label },
         ...Object.entries(field.options).map(([value, label]) => h('button', { type: 'button', role: 'radio', 'data-value': value, title: label }, label)));
-    const paint = () => group.querySelectorAll('button').forEach((button) => {
-        const active = button.dataset.value === (context.current ?? firstOption(field));
-        button.classList.toggle('is-active', active);
-        button.setAttribute('aria-checked', String(active));
-    });
-    group.addEventListener('click', (event) => {
-        const button = event.target.closest('button');
-        if (button) {
-            context.set(button.dataset.value);
-            paint();
-        }
-    });
-    paint();
 
-    return group;
+    return radios(group, { value: () => context.current ?? firstOption(field), pick: (value) => context.set(value) });
 }
 
 export function toggle(context) {

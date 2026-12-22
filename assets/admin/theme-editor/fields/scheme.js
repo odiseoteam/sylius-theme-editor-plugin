@@ -1,5 +1,6 @@
 import { h } from '../dom.js';
 import { schemeColors, schemeSample } from '../theme.js';
+import { radios } from './radios.js';
 
 /** The color scheme of a section: none, or one of the theme's, each shown with its colors. */
 export function scheme(context) {
@@ -17,19 +18,6 @@ export function scheme(context) {
             return colors && option(code, label, schemeSample(colors));
         }).filter(Boolean),
     );
-    const paint = () => group.querySelectorAll('[role="radio"]').forEach((button) => {
-        const active = button.dataset.value === (context.value ?? '');
-        button.classList.toggle('is-active', active);
-        button.setAttribute('aria-checked', String(active));
-    });
-    group.addEventListener('click', (event) => {
-        const button = event.target.closest('[role="radio"]');
-        if (button) {
-            context.set(button.dataset.value || undefined);
-            paint();
-        }
-    });
-    paint();
 
-    return group;
+    return radios(group, { value: () => context.value ?? '', pick: (value) => context.set(value || undefined) });
 }
