@@ -9,7 +9,7 @@ use Odiseo\SyliusThemeEditorPlugin\Catalog\SectionCatalog;
 /** Turns the stored theme settings into CSS over the Bootstrap variables the shop theme uses. */
 final class ThemeCssBuilder
 {
-    /** What Sylius writes on its primary buttons, whatever their color. */
+    /** What Sylius writes on its primary buttons at rest, whatever their color. */
     private const SHOP_BUTTON_LABEL = '#ffffff';
 
     private const HEADINGS = 'h1,h2,h3,h4,h5,h6,.h1,.h2,.h3,.h4,.h5,.h6';

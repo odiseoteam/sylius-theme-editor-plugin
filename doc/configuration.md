@@ -136,7 +136,8 @@ The fonts of the text and the headings, by code.
 | `files` | `[]` | woff2 files by subset, `latin` and `latin-ext`: asset paths or addresses |
 
 A font with files declares the first family of `family`, which has to be quoted, with single or double
-quotes: `"'Lora', serif"`.
+quotes: `"'Lora', serif"`. `files` is replaced, not merged: `files: []` takes them out of a font that
+ships.
 Only the fonts in use are declared in the page, and the browser downloads only the subsets the page
 needs. The ten that ship are under the SIL Open Font License, with its text next to each one in
 [`Resources/public/fonts`](../Resources/public/fonts).
@@ -157,7 +158,7 @@ theme_presets:
 
 Applying one sets every field of the groups with `styled: true` and every color of every scheme:
 what it leaves out goes back to the shop's own. `schemes` can only name the ones in
-[`color_schemes`](#color_schemes).
+[`color_schemes`](#color_schemes), and `null` takes a color out of a style that ships.
 
 ## Fields
 

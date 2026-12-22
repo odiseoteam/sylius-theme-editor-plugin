@@ -15,8 +15,11 @@ export function radios(group, { value, pick }) {
         });
     };
     const choose = (option) => {
-        pick(option.dataset.value);
-        paint();
+        // Picking what is already shown would be an undo step that undoes nothing.
+        if ('true' !== option.getAttribute('aria-checked')) {
+            pick(option.dataset.value);
+            paint();
+        }
     };
 
     group.addEventListener('click', (event) => {

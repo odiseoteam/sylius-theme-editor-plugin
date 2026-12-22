@@ -3,6 +3,7 @@ import { segmented } from '../../assets/admin/theme-editor/fields/basic.js';
 
 function control(initial) {
     let value = initial;
+    let changes = 0;
     const element = segmented({
         field: { name: 'alignment', label: 'Alignment', options: { left: 'Left', center: 'Center', right: 'Right' } },
         get current() {
@@ -10,11 +11,12 @@ function control(initial) {
         },
         set(next) {
             value = next;
+            changes += 1;
         },
     });
     document.body.replaceChildren(element);
 
-    return { element, read: () => value };
+    return { element, read: () => value, changes: () => changes };
 }
 
 const option = (element, value) => element.querySelector(`[data-value="${value}"]`);
@@ -78,6 +80,18 @@ describe('segmented field', () => {
 
         expect(read()).toBe('left');
         expect(event.defaultPrevented).toBe(false);
+    });
+
+    it('changes nothing when the option is the one already shown', () => {
+        for (const initial of ['left', undefined]) {
+            const { element, read, changes } = control(initial);
+
+            option(element, 'left').click();
+            press(option(element, 'left'), 'Home');
+
+            expect(changes()).toBe(0);
+            expect(read()).toBe(initial);
+        }
     });
 
     it('ignores any other key', () => {

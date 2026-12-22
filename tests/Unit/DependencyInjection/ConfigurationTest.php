@@ -76,6 +76,42 @@ final class ConfigurationTest extends TestCase
         self::assertArrayHasKey('theme_presets', $config);
     }
 
+    public function testAnAppCanDropAColorOfAShippedStyle(): void
+    {
+        $config = $this->process(
+            ['color_schemes' => ['night' => self::NIGHT], 'theme_presets' => ['x' => ['label' => 'X', 'schemes' => ['night' => ['primary' => '#111111', 'text' => '#222222']]]]],
+            ['theme_presets' => ['x' => ['label' => 'X', 'schemes' => ['night' => ['primary' => null]]]]],
+        );
+
+        self::assertSame(['x' => ['label' => 'X', 'schemes' => ['night' => ['primary' => null, 'text' => '#222222']], 'settings' => []]], $config['theme_presets']);
+    }
+
+    public function testASchemeNeedsItsThreeColors(): void
+    {
+        $this->expectException(InvalidConfigurationException::class);
+
+        $this->process(['color_schemes' => ['night' => self::NIGHT]], ['color_schemes' => ['night' => ['label' => 'Night', 'colors' => ['background' => '#000000', 'text' => '#ffffff', 'primary' => null]]]]);
+    }
+
+    /** @param string|null $family what the app wants instead of the shipped files */
+    #[DataProvider('familiesWithoutFiles')]
+    public function testAnAppCanTakeTheFilesOutOfAShippedFont(?string $family): void
+    {
+        $config = $this->process(
+            ['fonts' => ['lora' => ['label' => 'Lora', 'family' => "'Lora', serif", 'files' => ['latin' => 'lora.woff2']]]],
+            ['fonts' => ['lora' => ['label' => 'Lora', 'family' => $family, 'files' => []]]],
+        );
+
+        self::assertSame(['lora' => ['label' => 'Lora', 'family' => $family, 'files' => [], 'weights' => null]], $config['fonts']);
+    }
+
+    /** @return iterable<string, array{string|null}> */
+    public static function familiesWithoutFiles(): iterable
+    {
+        yield 'a system one' => ['Georgia, serif'];
+        yield 'the one of the shop' => [null];
+    }
+
     /**
      * @param array<string, mixed> ...$configs
      *

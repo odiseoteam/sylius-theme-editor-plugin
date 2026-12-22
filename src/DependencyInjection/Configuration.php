@@ -164,6 +164,8 @@ final class Configuration implements ConfigurationInterface
                             ->end()
                             ->arrayNode('files')
                                 ->info('woff2 files by subset (latin, latin-ext), as asset paths or addresses.')
+                                // Replaced and not merged, so an empty list takes the files out of a font.
+                                ->performNoDeepMerging()
                                 ->useAttributeAsKey('subset')
                                 ->scalarPrototype()
                                     ->validate()
@@ -194,7 +196,8 @@ final class Configuration implements ConfigurationInterface
                                         ->scalarNode('primary')->end()
                                     ->end()
                                     ->validate()
-                                        ->ifTrue(self::hasInvalidColor(...))
+                                        // Null takes a color out of a style another file declares.
+                                        ->ifTrue(static fn (array $colors): bool => self::hasInvalidColor(array_filter($colors, static fn (mixed $color): bool => null !== $color)))
                                         ->thenInvalid('Scheme colors are written as #rrggbb.')
                                     ->end()
                                 ->end()
@@ -230,7 +233,7 @@ final class Configuration implements ConfigurationInterface
         return [] !== $font['files'] && null === FontFaceCss::name($font['family']);
     }
 
-    /** @param array<mixed> $colors by role; a style can leave some out */
+    /** @param array<mixed> $colors by role */
     private static function hasInvalidColor(array $colors): bool
     {
         return [] !== array_filter($colors, static fn (mixed $color): bool => !is_string($color) || 1 !== preg_match('/^#[0-9a-fA-F]{6}$/', $color));

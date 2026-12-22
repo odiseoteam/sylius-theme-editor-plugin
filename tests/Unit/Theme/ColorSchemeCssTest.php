@@ -39,7 +39,11 @@ final class ColorSchemeCssTest extends TestCase
         self::assertStringContainsString('--te-button-label:#ffffff', $css);
         self::assertStringContainsString('--te-button-label:#000000', (new ColorSchemeCss())->scheme('default', $colors));
 
+        // Only at rest: Sylius leaves the other states to Bootstrap, which picks what reads better.
         $shared = (new ColorSchemeCss())->shared();
+        self::assertStringContainsString('.te-scheme .btn-primary:is(:hover,:active,:focus-visible,:disabled,.active,.disabled){color:var(--te-on-primary)}', $shared);
+        self::assertStringContainsString('--bs-btn-hover-color:var(--te-on-primary)', $shared);
+        self::assertStringNotContainsString('--bs-btn-hover-color:var(--te-button-label)', $shared);
         self::assertStringContainsString('.te-scheme .btn-primary{color:var(--te-button-label)', $shared);
         self::assertStringContainsString('.te-scheme .btn-outline-primary{--bs-btn-color:var(--te-primary);--bs-btn-border-color:var(--te-primary);--bs-btn-hover-color:var(--te-on-primary)', $shared);
     }
