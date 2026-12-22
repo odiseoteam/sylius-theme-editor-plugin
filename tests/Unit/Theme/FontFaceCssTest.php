@@ -27,6 +27,14 @@ final class FontFaceCssTest extends TestCase
         self::assertSame('', self::css()->build([CatalogFactory::create()->getFonts()['serif']]));
     }
 
+    public function testTheFaceIsNamedAfterTheFirstQuotedFamily(): void
+    {
+        self::assertSame('Lora', FontFaceCss::name("'Lora', serif"));
+        self::assertSame('Lora', FontFaceCss::name('"Lora", serif'));
+        self::assertNull(FontFaceCss::name('Lora, serif'));
+        self::assertNull(FontFaceCss::name(null));
+    }
+
     public static function css(): FontFaceCss
     {
         return new FontFaceCss(new Packages(new PathPackage('', new EmptyVersionStrategy())));

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Odiseo\SyliusThemeEditorPlugin\DependencyInjection;
 
+use Odiseo\SyliusThemeEditorPlugin\Theme\FontFaceCss;
 use Symfony\Component\Config\Definition\Builder\TreeBuilder;
 use Symfony\Component\Config\Definition\ConfigurationInterface;
 
@@ -133,7 +134,7 @@ final class Configuration implements ConfigurationInterface
                                     ->scalarNode('primary')->isRequired()->end()
                                 ->end()
                                 ->validate()
-                                    ->ifTrue(static fn (array $colors): bool => [] !== array_filter($colors, static fn (mixed $color): bool => !is_string($color) || 1 !== preg_match('/^#[0-9a-fA-F]{6}$/', $color)))
+                                    ->ifTrue(self::hasInvalidColor(...))
                                     ->thenInvalid('Scheme colors are written as #rrggbb.')
                                 ->end()
                             ->end()
@@ -172,6 +173,10 @@ final class Configuration implements ConfigurationInterface
                                 ->end()
                             ->end()
                         ->end()
+                        ->validate()
+                            ->ifTrue(self::isUnnamedFont(...))
+                            ->thenInvalid('A font with files starts its family with the quoted name of the font.')
+                        ->end()
                     ->end()
                 ->end()
                 ->arrayNode('theme_presets')
@@ -187,6 +192,10 @@ final class Configuration implements ConfigurationInterface
                                         ->scalarNode('background')->end()
                                         ->scalarNode('text')->end()
                                         ->scalarNode('primary')->end()
+                                    ->end()
+                                    ->validate()
+                                        ->ifTrue(self::hasInvalidColor(...))
+                                        ->thenInvalid('Scheme colors are written as #rrggbb.')
                                     ->end()
                                 ->end()
                             ->end()
@@ -206,8 +215,40 @@ final class Configuration implements ConfigurationInterface
                     ->end()
                 ->end()
             ->end()
+            // On the root: the schemes and the styles can come from different files.
+            ->validate()
+                ->always(self::checkStyles(...))
+            ->end()
         ;
 
         return $treeBuilder;
+    }
+
+    /** @param array{family: string|null, files: array<string, string>} $font */
+    private static function isUnnamedFont(array $font): bool
+    {
+        return [] !== $font['files'] && null === FontFaceCss::name($font['family']);
+    }
+
+    /** @param array<mixed> $colors by role; a style can leave some out */
+    private static function hasInvalidColor(array $colors): bool
+    {
+        return [] !== array_filter($colors, static fn (mixed $color): bool => !is_string($color) || 1 !== preg_match('/^#[0-9a-fA-F]{6}$/', $color));
+    }
+
+    /**
+     * @param array{color_schemes: array<string, mixed>, theme_presets: array<string, array{schemes: array<string, mixed>}>} $config
+     *
+     * @return array<string, mixed>
+     */
+    private static function checkStyles(array $config): array
+    {
+        foreach ($config['theme_presets'] as $code => $style) {
+            foreach (array_keys(array_diff_key($style['schemes'], $config['color_schemes'])) as $scheme) {
+                throw new \InvalidArgumentException(sprintf('The style "%s" uses the color scheme "%s", which does not exist.', $code, $scheme));
+            }
+        }
+
+        return $config;
     }
 }
