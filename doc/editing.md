@@ -95,7 +95,7 @@ A setting left empty uses what the theme brings.
 Sections and groups have a **Color scheme** field. The ones Sylius ships have it too: the
 announcement bar, the header, the navigation, the footer and the product lists of the home. Text,
 headings, links and buttons take the colors of the scheme; buttons get black or white text,
-whichever reads better.
+whichever reads better. In **Shop** they are the ones of the page.
 
 ## Seeing it on a phone
 

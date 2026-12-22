@@ -111,15 +111,15 @@ yarn build
 Both are lazy: administrators download the editor when they open it, and visitors of the shop never
 download anything.
 
+Skip the admin one and the editor says that it did not load. Skip the shop one and it opens, but
+the preview does not answer: nothing can be selected by clicking on it.
+
 The fonts are served from `public/bundles`. Sylius copies them there when Composer installs the
 plugin; if your project does not run that step, run it yourself:
 
 ```bash
 bin/console assets:install
 ```
-
-Skip the admin one and the editor says that it did not load. Skip the shop one and it opens, but
-the preview does not answer: nothing can be selected by clicking on it.
 
 ## 5. Open the editor
 
