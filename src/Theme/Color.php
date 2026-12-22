@@ -14,6 +14,13 @@ final class Color
     /** What WCAG asks of normal text. */
     private const READABLE = 4.5;
 
+    private const HOVER_DARKEN = 0.85;
+
+    private const HOVER_LIGHTEN = 0.2;
+
+    /** Under this contrast nobody would tell the hover from the color. */
+    private const HOVER_CONTRAST = 1.2;
+
     /** "15,118,110": what the -rgb variables of Bootstrap hold. */
     public static function rgb(string $hex): string
     {
@@ -35,6 +42,14 @@ final class Color
             self::channels($hex),
             $other,
         ));
+    }
+
+    /** Darker, or lighter when the color is so dark that darker would look the same. */
+    public static function hover(string $hex): string
+    {
+        $darker = self::darken($hex, self::HOVER_DARKEN);
+
+        return self::contrast($hex, $darker) < self::HOVER_CONTRAST ? self::mix($hex, self::WHITE, self::HOVER_LIGHTEN) : $darker;
     }
 
     public static function contrast(string $a, string $b): float

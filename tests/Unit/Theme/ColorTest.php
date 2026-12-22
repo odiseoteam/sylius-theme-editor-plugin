@@ -26,6 +26,15 @@ final class ColorTest extends TestCase
         self::assertSame('#0d6c5d', Color::darken('#0f7f6d', 0.85));
     }
 
+    public function testHoverIsAlwaysTold(): void
+    {
+        self::assertSame('#0d645e', Color::hover('#0f766e'));
+        self::assertSame('#d5d5d5', Color::hover('#fafafa'));
+        // Darker would be almost the same color.
+        self::assertSame('#464649', Color::hover('#18181b'));
+        self::assertSame('#333333', Color::hover('#000000'));
+    }
+
     public function testItMeasuresContrastAsWcagDoes(): void
     {
         self::assertEqualsWithDelta(21.0, Color::contrast('#000000', '#ffffff'), 0.01);
