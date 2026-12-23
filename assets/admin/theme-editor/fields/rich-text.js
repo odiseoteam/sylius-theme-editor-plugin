@@ -1,11 +1,18 @@
 import { h } from '../dom.js';
-import { cleanHtml, URL_PATTERN } from '../html.js';
+import { cleanHtml, plainText, URL_PATTERN } from '../html.js';
 
 export function richText(context) {
-    const { editor: { t, icon }, id, field } = context;
-    const area = h('div', { id, class: 'te-rich-editor', contenteditable: 'true', role: 'textbox', 'aria-multiline': 'true', 'aria-label': field.label });
+    const { editor: { t, icon }, id, field, placeholder } = context;
+    const area = h('div', { id, class: 'te-rich-editor', contenteditable: 'true', role: 'textbox', 'aria-multiline': 'true', 'aria-label': field.label, 'data-placeholder': placeholder && plainText(placeholder) });
     area.innerHTML = cleanHtml(context.value ?? '');
-    const sync = () => context.set(cleanHtml(area.innerHTML));
+    // Not :empty: browsers leave a paragraph behind.
+    const markEmpty = (html) => area.classList.toggle('is-empty', '' === html);
+    markEmpty(area.innerHTML);
+    const sync = () => {
+        const html = cleanHtml(area.innerHTML);
+        markEmpty(html);
+        context.set(html);
+    };
     const run = (command, value = null) => {
         area.focus();
         document.execCommand(command, false, value);

@@ -97,7 +97,12 @@ export function link(context) {
 
             return;
         }
-        const input = h('input', { id, class: 'form-control', type: 'text', placeholder: t('link_placeholder'), autocomplete: 'off', 'data-te-opener': '' });
+        const input = h('input', { id, class: 'form-control', type: 'text', placeholder: context.placeholder ?? t('link_placeholder'), autocomplete: 'off', 'data-te-opener': '' });
+        if (REFERENCE_PATTERN.test(context.placeholder ?? '')) {
+            input.placeholder = labelOf(editor, context.placeholder, (name) => {
+                input.placeholder = name;
+            });
+        }
         input.value = value ?? '';
         input.addEventListener('focus', () => openMenu(input));
         input.addEventListener('keydown', (event) => 'Enter' === event.key && editor.popover.close());

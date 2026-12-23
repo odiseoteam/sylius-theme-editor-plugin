@@ -1,6 +1,7 @@
 import { h, storage } from './dom.js';
 import { LINK_ICONS } from './fields/link.js';
 import { plainText } from './html.js';
+import { shownValue } from './locales.js';
 import { emptyMessage, menuItem, picker, searchBox } from './picker.js';
 import { themePanel } from './theme-panel.js';
 import { childTypes, displayName, find, isCore, nestedTypes, rootTypes } from './tree.js';
@@ -126,11 +127,12 @@ export class Sidebar {
         if (isCore(node) || node.name) {
             return null;
         }
-        const field = TEXT_FIELDS.find((name) => undefined !== node.values[name] || node.bindings?.[name]);
+        const { language } = this.editor;
+        const field = TEXT_FIELDS.find((name) => undefined !== shownValue(node, name, language) || node.bindings?.[name]);
         if (field && node.bindings?.[field]) {
             return this.editor.state.sources.flatMap((source) => source.fields).find((item) => item.name === node.bindings[field])?.label ?? null;
         }
-        const value = node.values[field];
+        const value = shownValue(node, field, language);
 
         return 'string' === typeof value ? plainText(value) || null : null;
     }

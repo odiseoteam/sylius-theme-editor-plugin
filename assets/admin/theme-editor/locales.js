@@ -1,3 +1,5 @@
+import { storage } from './dom.js';
+
 // Where the texts of a section or a block are read from and written to. Its `values` are the common
 // ones, that a language shows until it has its own in `translations`. `language` is the one on
 // screen: { locale, defaultLocale }.
@@ -29,3 +31,10 @@ export function editableFields(node, language) {
 
 /** Without the languages that say nothing: they are there because somebody looked at them. */
 export const writtenTranslations = (translations) => Object.fromEntries(Object.entries(translations).filter(([, values]) => Object.keys(values).length > 0));
+
+/** Reads (no code) or writes the language on screen, for as long as the tab is open. One the channel does not have is forgotten. */
+export function rememberLocale({ channel, locales, defaultLocale }, code) {
+    const stored = storage(sessionStorage, `odiseo-theme-editor:locale:${channel}`, code) ?? code;
+
+    return locales.some((locale) => locale.code === stored) ? stored : defaultLocale;
+}

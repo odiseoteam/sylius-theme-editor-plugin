@@ -29,8 +29,12 @@ const BINDABLE = ['text', 'textarea', 'richtext'];
 
 let sequence = 0;
 
-/** The control of a field. It writes straight into `values` and calls `onChange`. */
-export function fieldControl(editor, field, values, defaults, onChange, bindings = null) {
+/**
+ * The control of a field. It writes straight into `values` and calls `onChange`.
+ *
+ * @param inheritedFrom the language whose value an empty field shows, when it is another one
+ */
+export function fieldControl(editor, field, values, defaults, onChange, bindings = null, inheritedFrom = null) {
     if ('header' === field.type) {
         return h('h4', { class: 'te-field-header' }, field.label);
     }
@@ -49,6 +53,7 @@ export function fieldControl(editor, field, values, defaults, onChange, bindings
         id,
         field,
         placeholder: null === fallback ? null : String(fallback),
+        inherited: inheritedFrom && editor.t('empty_same_as_language').replace('{language}', inheritedFrom),
         get value() {
             return values[field.name];
         },
@@ -68,8 +73,15 @@ export function fieldControl(editor, field, values, defaults, onChange, bindings
     return h('div', { class: `te-field${control.inline ? ' te-field--inline' : ''}` },
         h('label', { for: control.unlabelled ? null : id }, field.label),
         element,
-        hint(editor, field, fallback),
+        hint(editor, field, fallback, inheritedFrom),
     );
 }
 
-const hint = (editor, field, fallback) => ['text', 'textarea', 'url'].includes(field.type) && null !== fallback && h('div', { class: 'te-hint' }, editor.t('empty_uses_original'));
+function hint(editor, field, fallback, inheritedFrom) {
+    // An image says it itself, next to the one it shows.
+    if (inheritedFrom && 'image' !== field.type) {
+        return h('div', { class: 'te-hint' }, editor.t('empty_same_as_language').replace('{language}', inheritedFrom));
+    }
+
+    return !inheritedFrom && ['text', 'textarea', 'url'].includes(field.type) && null !== fallback && h('div', { class: 'te-hint' }, editor.t('empty_uses_original'));
+}

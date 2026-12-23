@@ -1,5 +1,6 @@
 import { h } from './dom.js';
 import { fieldControl } from './fields/index.js';
+import { defaultsOf, editableFields, isDefault, valuesOf } from './locales.js';
 import { menuItem } from './picker.js';
 import { displayName, find, isCore } from './tree.js';
 
@@ -35,7 +36,8 @@ export class Inspector {
                 h('button', { type: 'button', class: 'te-icon-btn', title: t('close'), 'aria-label': t('close'), html: icon('tabler:x'), onclick: () => editor.select(null) }),
             ),
             h('div', { class: 'te-inspector-body' },
-                ...(controls.length > 0 ? controls : [h('p', { class: 'te-empty' }, t(isCore(node) ? 'core_no_settings' : 'no_settings'))]),
+                controls.length > 0 && !isDefault(editor.language) && h('p', { class: 'te-language-note' }, t('language_note').replace('{language}', editor.localeName(editor.language.locale))),
+                ...(controls.length > 0 ? controls : [h('p', { class: 'te-empty' }, t(this.#emptyMessage(node)))]),
                 !isCore(node) && h('button', { type: 'button', class: 'te-remove', html: icon('tabler:trash'), onclick: () => editor.remove(node.key) }, h('span', {}, t('block' === node.kind ? 'remove_block' : 'remove_section'))),
             ),
         );
@@ -45,16 +47,26 @@ export class Inspector {
         }
     }
 
+    #emptyMessage(node) {
+        if (node.fields.length > 0) {
+            return 'language_no_fields';
+        }
+
+        return isCore(node) ? 'core_no_settings' : 'no_settings';
+    }
+
     #controls({ node, group }) {
         const { editor } = this;
+        const { language } = editor;
+        const inOther = !isDefault(language);
         // Only blocks of the page template can show data of the page: header and footer are shared.
-        const bindings = 'block' === node.kind && 'template' === group.code && editor.state.sources.length > 0 ? node.bindings : null;
+        const bindings = !inOther && 'block' === node.kind && 'template' === group.code && editor.state.sources.length > 0 ? node.bindings : null;
 
-        return node.fields.map((field) => fieldControl(editor, field, node.values, node.defaults, () => editor.commit([group.hook], {
-            tag: `${node.key}:${field.name}`,
+        return editableFields(node, language).map((field) => fieldControl(editor, field, valuesOf(node, field, language), defaultsOf(node, field, language), () => editor.commit([group.hook], {
+            tag: `${node.key}:${language.locale}:${field.name}`,
             sidebar: ['text', 'title', 'label'].includes(field.name),
             inspector: false,
-        }), bindings));
+        }), bindings, inOther && field.name in node.values ? editor.localeName(language.defaultLocale) : null));
     }
 
     #nameInput(node) {

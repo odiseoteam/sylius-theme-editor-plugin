@@ -4,6 +4,7 @@ import { h, storage } from './dom.js';
 import { DraftSaver } from './draft-saver.js';
 import { History } from './history.js';
 import { Inspector } from './inspector.js';
+import { isDefault, rememberLocale } from './locales.js';
 import { menuItem, picker } from './picker.js';
 import { Popover } from './popover.js';
 import { PreviewFrame } from './preview-frame.js';
@@ -29,14 +30,14 @@ export class Editor {
         this.config = config;
         this.state = null;
         this.history = null;
-        this.ui = { tab: 'sections', selected: null, expanded: new Set(), openTheme: new Set(), inspecting: true, resource: rememberResource(config) };
+        this.ui = { tab: 'sections', selected: null, expanded: new Set(), openTheme: new Set(), inspecting: true, resource: rememberResource(config), locale: rememberLocale(config) };
         // Aborted on disconnect: it removes every listener set outside the editor's own elements.
         this.lifetime = new AbortController();
 
         // Texts come translated from the server; an unknown key shows as written.
         this.t = (key) => config.translations[key] ?? key;
         this.icon = (name) => root.querySelector(`template[data-te-icon="${name}"]`)?.innerHTML ?? '';
-        this.els = Object.fromEntries(['sidebar', 'inspector', 'layer', 'frame', 'frame-wrap', 'status', 'badge', 'save', 'undo', 'redo', 'more', 'inspect', 'page-btn', 'page-label', 'page-icon']
+        this.els = Object.fromEntries(['sidebar', 'inspector', 'layer', 'frame', 'frame-wrap', 'status', 'badge', 'save', 'undo', 'redo', 'more', 'inspect', 'page-btn', 'page-label', 'page-icon', 'locale-btn', 'locale-label']
             .map((name) => [name.replace(/-(\w)/g, (match, letter) => letter.toUpperCase()), root.querySelector(`[data-te-${name}]`)]));
 
         this.api = new Api(config);
@@ -66,11 +67,27 @@ export class Editor {
         this.inspector = new Inspector(this);
         this.els.pageLabel.textContent = this.page.label;
         this.els.pageIcon.innerHTML = this.icon(this.page.icon);
+        this.els.localeBtn.hidden = config.locales.length < 2;
+        this.#renderLocale();
         this.#listen();
     }
 
     get page() {
         return this.config.pages.find((page) => page.code === this.config.page);
+    }
+
+    /** The language the texts are read and written in. */
+    get language() {
+        return { locale: this.ui.locale, defaultLocale: this.config.defaultLocale };
+    }
+
+    /** What the state and the preview are asked for. */
+    get view() {
+        return { resource: this.ui.resource, locale: this.ui.locale };
+    }
+
+    localeName(code) {
+        return this.config.locales.find((locale) => locale.code === code)?.name ?? code;
     }
 
     nodeIcon(node) {
@@ -104,20 +121,35 @@ export class Editor {
         }
     }
 
+    /** False when it could not. */
     load() {
-        return this.#locked(() => this.#load());
+        return this.#locked(async () => {
+            let error = await this.#load();
+            if (404 === error?.status && !isDefault(this.language)) {
+                const { locale } = this.ui;
+                this.ui.locale = this.config.defaultLocale;
+                this.#renderLocale();
+                error = await this.#load();
+                if (!error) {
+                    this.#nothingIn(locale);
+                }
+            }
+
+            return !error;
+        });
     }
 
+    /** The error, when there is one. */
     async #load() {
         this.setStatus(this.t('loading'));
         let state;
         try {
-            state = await this.api.state({ resource: this.ui.resource });
+            state = await this.api.state(this.view);
         } catch (error) {
             this.report(error, 404 === error.status ? 'nothing_to_preview' : 'load_failed');
             this.sidebar.render();
 
-            return;
+            return error;
         }
         this.state = state;
         this.#forgetLostSelection();
@@ -126,6 +158,8 @@ export class Editor {
         this.render();
         this.setStatus('');
         this.preview.load(state.previewUrl);
+
+        return null;
     }
 
     async #save() {
@@ -134,7 +168,7 @@ export class Editor {
         if (!changes) {
             return { hasDraft: this.state.hasDraft };
         }
-        const answer = await this.api.saveDraft(changes, { resource: this.ui.resource });
+        const answer = await this.api.saveDraft(changes, this.view);
         tracker.saved(changes, answer.revisions);
 
         return answer;
@@ -226,6 +260,35 @@ export class Editor {
         this.ui.resource = resource;
         rememberResource(this.config, resource);
         await this.load();
+    }
+
+    /** Writes and previews in another language. It stays in the current one when a change could not be saved, or there is nothing to show. */
+    async switchLocale(code) {
+        const previous = this.ui.locale;
+        if (code === previous || !await this.saver.flush()) {
+            return;
+        }
+        await this.#locked(async () => {
+            this.ui.locale = code;
+            const error = await this.#load();
+            if (!error) {
+                rememberLocale(this.config, code);
+            } else {
+                this.ui.locale = previous;
+                if (404 === error.status) {
+                    this.#nothingIn(code);
+                }
+            }
+            this.#renderLocale();
+        });
+    }
+
+    #nothingIn(locale) {
+        this.setStatus(this.t('nothing_in_language').replace('{language}', this.localeName(locale)));
+    }
+
+    #renderLocale() {
+        this.els.localeLabel.textContent = this.localeName(this.ui.locale);
     }
 
     /** Opens another page or channel. False when a change could not be saved. */
@@ -460,6 +523,13 @@ export class Editor {
         }));
     }
 
+    #openLocalePicker() {
+        this.popover.toggle(this.els.localeBtn, () => picker(this, this.config.locales.map(({ code, name }) => ({ code, label: name, icon: 'tabler:language' })), {
+            placeholder: this.t('language'),
+            onPick: (code) => this.switchLocale(code),
+        }));
+    }
+
     #openMoreMenu() {
         this.popover.toggle(this.els.more, () => {
             const discard = menuItem(this, this.t('discard'), 'tabler:rotate', () => {
@@ -590,8 +660,9 @@ export class Editor {
         els.redo.addEventListener('click', ready(() => this.redo()));
         els.save.addEventListener('click', ready(() => this.publish()));
         els.more.addEventListener('click', ready(() => this.#openMoreMenu()));
-        // Works without a state too: it is the way out of a page with nothing to preview.
+        // These work without a state too: they are the way out of a page with nothing to preview.
         els.pageBtn.addEventListener('click', () => this.#openPagePicker());
+        els.localeBtn.addEventListener('click', () => this.#openLocalePicker());
 
         document.addEventListener('mousedown', (event) => {
             if (!this.popover.contains(event.target) && !event.target.closest('[data-te-opener]')) {
