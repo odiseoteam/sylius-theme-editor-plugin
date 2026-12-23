@@ -40,6 +40,13 @@ with the revision each one was edited from. If it is not the current one, somebo
 zone: nothing is saved, and the answer is a 409 with the current revisions. Publishing sends the
 revisions of everything on screen and follows the same rule.
 
+Publishing a draft also writes a **version** in `odiseo_theme_editor_version`, in the same
+transaction: a complete copy of what is live, with the date, the name of the administrator and the
+zones that changed. It is complete so the old ones, from the 51st on, can be deleted. The first time,
+what was live before is written too, without a date. Restoring turns one into the draft, and does
+nothing, with a 409, when there is another draft and it was not told to replace it. The shop never
+reads that table.
+
 ## Applying
 
 - `LayoutAwareHookablesRegistry` replaces the registry of Twig Hooks and applies the stored layout to
