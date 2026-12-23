@@ -13,7 +13,8 @@ interface PageRepositoryInterface extends RepositoryInterface
 
     public function findOneEnabledBySlug(string $slug, string $locale): ?PageInterface;
 
-    public function findLatestEnabled(): ?PageInterface;
+    /** The latest one translated to that language. */
+    public function findLatestEnabled(string $locale): ?PageInterface;
 
     /** @return list<PageInterface> */
     public function findByTitlePart(string $phrase, string $locale, int $limit): array;

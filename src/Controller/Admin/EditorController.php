@@ -86,6 +86,7 @@ final class EditorController
             'pages' => [],
             'channel' => $channel->getCode(),
             'channels' => [],
+            'locales' => [],
             'mediaMaxSize' => $this->mediaLibrary->maxSize(),
             'translations' => $this->uiTranslations(),
             'login' => $this->urlGenerator->generate('sylius_admin_login'),
@@ -104,6 +105,10 @@ final class EditorController
                 'url' => $this->url('edit', $channel, ['page' => $code]),
             ];
         }
+        foreach ($this->locales->all($channel) as $code => $name) {
+            $config['locales'][] = ['code' => $code, 'name' => $name];
+        }
+        $config['defaultLocale'] = $config['locales'][0]['code'] ?? null;
         foreach ($this->channels->all() as $other) {
             $config['channels'][] = [
                 'code' => $other->getCode(),
@@ -127,7 +132,7 @@ final class EditorController
         return new JsonResponse([
             'csrf' => $this->csrf->token(),
             'page' => ['code' => $page, 'label' => $this->translator->trans($definition['label']), 'resource' => $definition['resource']],
-        ] + $preview + $this->stateBuilder->build($this->scopes->forChannel($channel), $page));
+        ] + $preview + $this->stateBuilder->build($this->scopes->forChannel($channel), $page, $this->locale($request, $channel)));
     }
 
     /** Saves the zones that were sent. Nothing is saved, and the answer is a 409, when someone changed one of them meanwhile. */
@@ -209,6 +214,12 @@ final class EditorController
         return $this->channels->get($request->query->getString('channel')) ?? throw new NotFoundHttpException('There is no such channel to edit.');
     }
 
+    /** The language on screen; null when the channel has none. */
+    private function locale(Request $request, ChannelInterface $channel): ?string
+    {
+        return $this->locales->pick($channel, $request->query->getString('locale'));
+    }
+
     private function catalog(ChannelInterface $channel): SectionCatalog
     {
         return $this->catalogs->forScope($this->scopes->forChannel($channel));
@@ -229,7 +240,7 @@ final class EditorController
     {
         $resource = $request->query->getString('resource');
 
-        return $this->previewUrlGenerator->generate($channel, $definition, '' === $resource ? null : $resource);
+        return $this->previewUrlGenerator->generate($channel, $definition, '' === $resource ? null : $resource, $this->locale($request, $channel));
     }
 
     /** @return array<string, string> the editor's texts in the current locale, by short key */

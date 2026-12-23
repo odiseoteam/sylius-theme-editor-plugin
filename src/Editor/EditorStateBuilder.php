@@ -37,8 +37,12 @@ final class EditorStateBuilder
     ) {
     }
 
-    /** @return array<string, mixed> */
-    public function build(LayoutScope $scope, string $pageCode): array
+    /**
+     * @param string|null $locale the language the texts of the shop are hinted in
+     *
+     * @return array<string, mixed>
+     */
+    public function build(LayoutScope $scope, string $pageCode, ?string $locale = null): array
     {
         $catalog = $this->catalogs->forScope($scope);
         $documents = $this->storage->working($scope);
@@ -50,7 +54,7 @@ final class EditorStateBuilder
                 'code' => $code,
                 'label' => $this->translator->trans($root['label']),
                 'hook' => $root['hook'],
-                'nodes' => $this->nodes($catalog, $documents, $root['hook'], 1, $zones),
+                'nodes' => $this->nodes($catalog, $documents, $root['hook'], 1, $zones, $locale),
             ];
         }
 
@@ -77,7 +81,7 @@ final class EditorStateBuilder
      *
      * @return list<array<string, mixed>>
      */
-    private function nodes(SectionCatalog $catalog, array $documents, string $hook, int $depth, array &$zones): array
+    private function nodes(SectionCatalog $catalog, array $documents, string $hook, int $depth, array &$zones, ?string $locale): array
     {
         $zones[] = $hook;
         $layout = ZoneLayout::fromDocument($documents[$hook] ?? []);
@@ -85,7 +89,7 @@ final class EditorStateBuilder
         $code = $nodes = [];
         foreach ($this->codeLayout->hookables($hook) as $hookable) {
             $code[] = $hookable->name;
-            $nodes[$hookable->name] = $this->coreNode($catalog, $documents, $hook, $hookable, $layout->sections[$hookable->name] ?? null, $depth, $zones);
+            $nodes[$hookable->name] = $this->coreNode($catalog, $documents, $hook, $hookable, $layout->sections[$hookable->name] ?? null, $depth, $zones, $locale);
         }
         foreach ($layout->added() as $name) {
             $node = isset($nodes[$name]) ? null : $this->addedNode($catalog, $hook, $layout->sections[$name]);
@@ -105,7 +109,7 @@ final class EditorStateBuilder
      *
      * @return array<string, mixed>
      */
-    private function coreNode(SectionCatalog $catalog, array $documents, string $hook, AbstractHookable $hookable, ?SectionOverride $override, int $depth, array &$zones): array
+    private function coreNode(SectionCatalog $catalog, array $documents, string $hook, AbstractHookable $hookable, ?SectionOverride $override, int $depth, array &$zones, ?string $locale): array
     {
         $name = $hookable->name;
         $fields = $catalog->getFields($hook, $name, null);
@@ -125,10 +129,11 @@ final class EditorStateBuilder
             'fields' => $this->describe($fields),
             // Objects, not arrays: an empty PHP array reaches JS as [] and drops the keys set on it.
             'values' => (object) $this->values($fields, $override),
-            'defaults' => (object) $this->codeDefaults($fields, $hookable),
+            'translations' => $this->translations($fields, $override->translations ?? []),
+            'defaults' => (object) $this->codeDefaults($fields, $hookable, $locale),
             'childHook' => $hasChildren ? $childHook : null,
             'accepts' => $hasChildren && $catalog->acceptsSections($hook, $name),
-            'children' => $hasChildren ? $this->nodes($catalog, $documents, $childHook, $depth + 1, $zones) : [],
+            'children' => $hasChildren ? $this->nodes($catalog, $documents, $childHook, $depth + 1, $zones, $locale) : [],
         ];
     }
 
@@ -153,6 +158,7 @@ final class EditorStateBuilder
             'visible' => !$override->disabled,
             'fields' => $this->describe($type['fields']),
             'values' => (object) $this->values($type['fields'], $override),
+            'translations' => $this->translations($type['fields'], $override->translations),
             'defaults' => new \stdClass(),
             'childHook' => null,
             'accepts' => false,
@@ -186,6 +192,7 @@ final class EditorStateBuilder
                 'visible' => !$block->disabled,
                 'fields' => $this->describe($type['fields']),
                 'values' => (object) array_intersect_key($block->settings, $type['fields']),
+                'translations' => $this->translations($type['fields'], $block->translations),
                 'defaults' => new \stdClass(),
                 'bindings' => (object) $block->bindings,
                 'children' => $this->blocks($catalog, $sectionKey, $block->children, $catalog->getBlockChildren($block->type)),
@@ -310,7 +317,7 @@ final class EditorStateBuilder
             if (isset($field['options'])) {
                 $field['options'] = array_map(fn (string $label): string => $this->translator->trans($label), $field['options']);
             }
-            $described[] = ['name' => $name] + array_intersect_key($field, array_flip(['label', 'type', 'min', 'max', 'step', 'unit', 'options']));
+            $described[] = ['name' => $name, 'translatable' => SectionCatalog::isTranslatable($field)] + array_intersect_key($field, array_flip(['label', 'type', 'min', 'max', 'step', 'unit', 'options']));
         }
 
         return $described;
@@ -335,13 +342,24 @@ final class EditorStateBuilder
     }
 
     /**
+     * @param array<string, Field> $fields
+     * @param array<string, array<string, mixed>> $translations
+     *
+     * @return object the fields each language says something of, by locale
+     */
+    private function translations(array $fields, array $translations): object
+    {
+        return (object) array_map(static fn (array $values): object => (object) array_intersect_key($values, $fields), $translations);
+    }
+
+    /**
      * What a core section shows when the merchant leaves a field empty.
      *
      * @param array<string, Field> $fields
      *
      * @return array<string, mixed>
      */
-    private function codeDefaults(array $fields, AbstractHookable $hookable): array
+    private function codeDefaults(array $fields, AbstractHookable $hookable, ?string $locale): array
     {
         $defaults = [];
         foreach ($fields as $name => $field) {
@@ -349,7 +367,7 @@ final class EditorStateBuilder
                 ? ($hookable instanceof HookableComponent ? $hookable->props : [])
                 : $hookable->configuration;
             $value = $source[$name] ?? null;
-            $defaults[$name] = is_string($value) ? $this->translator->trans($value) : $value;
+            $defaults[$name] = is_string($value) ? $this->translator->trans($value, locale: $locale) : $value;
         }
 
         return $defaults;
