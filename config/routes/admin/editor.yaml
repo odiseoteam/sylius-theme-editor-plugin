@@ -13,6 +13,17 @@ odiseo_theme_editor_admin_media_upload:
     methods: [POST]
     controller: odiseo_theme_editor.controller.admin.content::upload
 
+odiseo_theme_editor_admin_versions:
+    path: /theme-editor/_versions
+    methods: [GET]
+    controller: odiseo_theme_editor.controller.admin.history::versions
+
+odiseo_theme_editor_admin_version_restore:
+    path: /theme-editor/_versions/{version}/restore
+    methods: [POST]
+    controller: odiseo_theme_editor.controller.admin.history::restore
+    requirements: { version: '\d{1,9}' }
+
 odiseo_theme_editor_admin_index:
     path: /theme-editor
     methods: [GET]

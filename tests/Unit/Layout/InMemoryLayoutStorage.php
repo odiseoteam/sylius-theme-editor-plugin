@@ -56,4 +56,9 @@ final class InMemoryLayoutStorage implements LayoutStorageInterface
     {
         $this->draft = [];
     }
+
+    public function restore(LayoutScope $scope, array $documents, bool $replaceDraft): void
+    {
+        $this->draft = $documents;
+    }
 }

@@ -92,7 +92,7 @@ final class EditorController
             'translations' => $this->uiTranslations(),
             'login' => $this->urlGenerator->generate('sylius_admin_login'),
         ];
-        foreach (['links', 'media'] as $action) {
+        foreach (['links', 'media', 'versions'] as $action) {
             $config[$action] = $this->url($action, $channel);
         }
         foreach (['state', 'draft', 'publish', 'discard'] as $action) {

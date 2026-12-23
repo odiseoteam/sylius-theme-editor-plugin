@@ -102,6 +102,22 @@ abstract class ThemeEditorTestCase extends WebTestCase
         return $this->send('POST', 'home', 'discard');
     }
 
+    /** @return list<array{id: int, publishedAt: string|null, author: string|null, changes: list<string>, restoreUrl: string}> */
+    protected function versions(): array
+    {
+        $this->client->request('GET', $this->editorUrl('_versions'));
+        self::assertResponseIsSuccessful();
+        /** @var list<array{id: int, publishedAt: string|null, author: string|null, changes: list<string>, restoreUrl: string}> $versions */
+        $versions = self::decode((string) $this->client->getResponse()->getContent())['versions'];
+
+        return $versions;
+    }
+
+    protected function restore(int $version, bool $replaceDraft = false, ?string $csrf = null): Response
+    {
+        return $this->send('POST', '_versions', $version . '/restore', ['replaceDraft' => $replaceDraft], $csrf ?? $this->csrf());
+    }
+
     protected function shop(string $path = '/en_US/'): Crawler
     {
         return $this->client->request('GET', $path);
@@ -170,6 +186,14 @@ abstract class ThemeEditorTestCase extends WebTestCase
     protected function connection(): Connection
     {
         return $this->entityManager()->getConnection();
+    }
+
+    private function csrf(): string
+    {
+        $csrf = $this->editorConfig()['csrf'];
+        self::assertIsString($csrf);
+
+        return $csrf;
     }
 
     private function editorUrl(string $path): string

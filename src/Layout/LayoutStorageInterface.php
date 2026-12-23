@@ -44,4 +44,13 @@ interface LayoutStorageInterface
     public function publish(LayoutScope $scope, array $revisions, ?string $author = null): void;
 
     public function discard(LayoutScope $scope): void;
+
+    /**
+     * Turns a whole design into the draft. A zone it does not have goes back to what the code says.
+     *
+     * @param array<string, Document> $documents by zone
+     *
+     * @throws DraftExistsException when there is a draft and it is not to be replaced; nothing changes
+     */
+    public function restore(LayoutScope $scope, array $documents, bool $replaceDraft): void;
 }

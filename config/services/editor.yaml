@@ -27,6 +27,10 @@ services:
             - '@odiseo_theme_editor.editor.presets'
             - '@translator'
 
+    odiseo_theme_editor.editor.version_list:
+        class: Odiseo\SyliusThemeEditorPlugin\Editor\VersionList
+        arguments: ['@odiseo_theme_editor.layout.history', '@translator']
+
     odiseo_theme_editor.editor.unavailable_content:
         class: Odiseo\SyliusThemeEditorPlugin\Editor\UnavailableContent
 
