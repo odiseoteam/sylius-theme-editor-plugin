@@ -21,7 +21,7 @@ abstract class ThemeEditorTestCase extends WebTestCase
 {
     protected const HOME = 'sylius_shop.homepage.index';
 
-    private const TABLES = ['odiseo_theme_editor_layout', 'odiseo_theme_editor_page_translation', 'odiseo_theme_editor_page'];
+    private const TABLES = ['odiseo_theme_editor_layout', 'odiseo_theme_editor_version', 'odiseo_theme_editor_page_translation', 'odiseo_theme_editor_page'];
 
     protected KernelBrowser $client;
 

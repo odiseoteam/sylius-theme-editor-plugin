@@ -83,7 +83,7 @@ final class BrandTest extends ThemeEditorTestCase
             {
             }
 
-            public function publish(LayoutScope $scope, array $revisions): void
+            public function publish(LayoutScope $scope, array $revisions, ?string $author = null): void
             {
             }
 

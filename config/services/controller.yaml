@@ -3,6 +3,10 @@ services:
         class: Odiseo\SyliusThemeEditorPlugin\Controller\Admin\EditorCsrf
         arguments: ['@security.csrf.token_manager']
 
+    odiseo_theme_editor.controller.admin.author:
+        class: Odiseo\SyliusThemeEditorPlugin\Controller\Admin\EditorAuthor
+        arguments: ['@security.token_storage']
+
     odiseo_theme_editor.controller.admin.content:
         class: Odiseo\SyliusThemeEditorPlugin\Controller\Admin\ContentController
         public: true
@@ -28,6 +32,7 @@ services:
             - '@twig'
             - '@router'
             - '@odiseo_theme_editor.controller.admin.csrf'
+            - '@odiseo_theme_editor.controller.admin.author'
             - '@odiseo_theme_editor.catalog.provider'
             - '@odiseo_theme_editor.scope.resolver'
             - '@odiseo_theme_editor.editor.channel_provider'

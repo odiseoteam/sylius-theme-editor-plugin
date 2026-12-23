@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Odiseo\SyliusThemeEditorPlugin\Integration\Layout;
 
 use Doctrine\DBAL\Connection;
+use Odiseo\SyliusThemeEditorPlugin\Layout\DoctrineLayoutHistory;
 use Odiseo\SyliusThemeEditorPlugin\Layout\DoctrineLayoutStorage;
 use Odiseo\SyliusThemeEditorPlugin\Layout\DocumentRevision;
 use Odiseo\SyliusThemeEditorPlugin\Layout\LayoutConflictException;
@@ -29,7 +30,7 @@ final class DoctrineLayoutStorageTest extends KernelTestCase
         $connection = self::getContainer()->get('doctrine.dbal.default_connection');
         $this->connection = $connection;
         $this->connection->executeStatement('DELETE FROM odiseo_theme_editor_layout');
-        $this->storage = new DoctrineLayoutStorage($connection);
+        $this->storage = new DoctrineLayoutStorage($connection, new DoctrineLayoutHistory($connection));
         $this->scope = new LayoutScope('channel:WEB');
     }
 

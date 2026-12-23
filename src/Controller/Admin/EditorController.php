@@ -53,6 +53,7 @@ final class EditorController
         private readonly Environment $twig,
         private readonly UrlGeneratorInterface $urlGenerator,
         private readonly EditorCsrf $csrf,
+        private readonly EditorAuthor $author,
         private readonly SectionCatalogProviderInterface $catalogs,
         private readonly LayoutScopeResolverInterface $scopes,
         private readonly EditorChannelProvider $channels,
@@ -177,7 +178,7 @@ final class EditorController
         }
 
         try {
-            $this->storage->publish($this->scopes->forChannel($channel), $revisions);
+            $this->storage->publish($this->scopes->forChannel($channel), $revisions, $this->author->name());
         } catch (LayoutConflictException $conflict) {
             return $this->conflict($conflict);
         }

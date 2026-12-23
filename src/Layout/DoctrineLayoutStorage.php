@@ -21,8 +21,10 @@ final class DoctrineLayoutStorage implements LayoutStorageInterface
 
     private const ATTEMPTS = 5;
 
-    public function __construct(private readonly Connection $connection)
-    {
+    public function __construct(
+        private readonly Connection $connection,
+        private readonly DoctrineLayoutHistory $history,
+    ) {
     }
 
     public function live(LayoutScope $scope): array
@@ -60,9 +62,9 @@ final class DoctrineLayoutStorage implements LayoutStorageInterface
         });
     }
 
-    public function publish(LayoutScope $scope, array $revisions): void
+    public function publish(LayoutScope $scope, array $revisions, ?string $author = null): void
     {
-        $this->atomically(function () use ($scope, $revisions): void {
+        $this->atomically(function () use ($scope, $revisions, $author): void {
             $stored = $this->lock($scope);
             $this->checkRevisions(array_replace($stored[self::LIVE], $stored[self::DRAFT]), $revisions);
 
@@ -74,6 +76,11 @@ final class DoctrineLayoutStorage implements LayoutStorageInterface
                     $this->delete($scope, $zone, self::LIVE);
                 }
                 $this->delete($scope, $zone, self::DRAFT);
+            }
+
+            if ([] !== $stored[self::DRAFT]) {
+                $live = array_filter(array_replace($stored[self::LIVE], $stored[self::DRAFT]));
+                $this->history->record($scope, $stored[self::LIVE], $live, array_map('strval', array_keys($stored[self::DRAFT])), $author);
             }
         });
     }
