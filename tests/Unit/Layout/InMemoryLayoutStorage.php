@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Odiseo\SyliusThemeEditorPlugin\Unit\Layout;
 
+use Odiseo\SyliusThemeEditorPlugin\Layout\AssistantRun;
 use Odiseo\SyliusThemeEditorPlugin\Layout\LayoutStorageInterface;
 use Odiseo\SyliusThemeEditorPlugin\Scope\LayoutScope;
 
@@ -60,5 +61,19 @@ final class InMemoryLayoutStorage implements LayoutStorageInterface
     public function restore(LayoutScope $scope, array $documents, bool $replaceDraft): void
     {
         $this->draft = $documents;
+    }
+
+    public function saveAssistantDraft(LayoutScope $scope, array $documents, array $baseRevisions): void
+    {
+        $this->saveDraft($scope, $documents, $baseRevisions);
+    }
+
+    public function assistantRun(LayoutScope $scope): ?AssistantRun
+    {
+        return null;
+    }
+
+    public function undoAssistantRun(LayoutScope $scope): void
+    {
     }
 }

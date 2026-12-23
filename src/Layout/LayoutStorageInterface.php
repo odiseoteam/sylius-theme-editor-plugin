@@ -53,4 +53,21 @@ interface LayoutStorageInterface
      * @throws DraftExistsException when there is a draft and it is not to be replaced; nothing changes
      */
     public function restore(LayoutScope $scope, array $documents, bool $replaceDraft): void;
+
+    /**
+     * Saves what an assistant changed, as saveDraft() does. The draft there was before it started is
+     * kept, until the draft is published, discarded or replaced.
+     *
+     * @param array<string, Document> $documents by zone
+     * @param array<string, string> $baseRevisions the revision each document was edited from; none for a zone nobody had changed
+     *
+     * @throws LayoutConflictException when a zone changed meanwhile; none of them is saved
+     */
+    public function saveAssistantDraft(LayoutScope $scope, array $documents, array $baseRevisions): void;
+
+    /** Null when no assistant changed the draft. */
+    public function assistantRun(LayoutScope $scope): ?AssistantRun;
+
+    /** Brings back the draft there was before the assistant, or none. Nothing changes when it did nothing. */
+    public function undoAssistantRun(LayoutScope $scope): void;
 }
