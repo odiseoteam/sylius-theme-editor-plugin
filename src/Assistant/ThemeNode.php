@@ -31,7 +31,7 @@ final class ThemeNode
      */
     public function __construct(
         public string $key,
-        public readonly string $id,
+        public string $id,
         public readonly ?string $type,
         public readonly bool $isBlock,
         public readonly string $label,
@@ -93,6 +93,24 @@ final class ThemeNode
     public function shownIn(?string $locale): array
     {
         return array_replace($this->values, $this->translations[(string) $locale] ?? []);
+    }
+
+    /** @return array<string, mixed> as DraftNormalizer takes it */
+    public function toDraft(): array
+    {
+        $draft = [
+            'id' => $this->id,
+            'type' => $this->type,
+            'visible' => $this->visible,
+            'values' => $this->values,
+            'translations' => $this->translations,
+            'label' => $this->name,
+        ];
+        if (null === $this->type) {
+            return $draft;
+        }
+
+        return $draft + ['bindings' => $this->bindings, 'blocks' => array_map(static fn (self $child): array => $child->toDraft(), $this->children)];
     }
 
     /** @return iterable<self> itself and everything below it */

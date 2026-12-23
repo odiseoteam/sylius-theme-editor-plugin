@@ -48,6 +48,66 @@ final class ThemeTree
         return hash('xxh128', json_encode($revisions, \JSON_THROW_ON_ERROR));
     }
 
+    public function find(string $key): ?ThemeNode
+    {
+        foreach ($this->nodes() as $node) {
+            if ($key === $node->key) {
+                return $node;
+            }
+        }
+
+        return null;
+    }
+
+    /** What a section or a block is in: the hook of its group, or another one. Null when it is not in the page. */
+    public function parentOf(ThemeNode $node): ThemeNode|string|null
+    {
+        foreach ($this->groups as $hook => $group) {
+            if (in_array($node, $group['nodes'], true)) {
+                return $hook;
+            }
+        }
+        foreach ($this->nodes() as $parent) {
+            if (in_array($node, $parent->children, true)) {
+                return $parent;
+            }
+        }
+
+        return null;
+    }
+
+    /** @return list<ThemeNode> */
+    public function childrenOf(ThemeNode|string $parent): array
+    {
+        return is_string($parent) ? $this->groups[$parent]['nodes'] : $parent->children;
+    }
+
+    /** @param list<ThemeNode> $children */
+    public function setChildrenOf(ThemeNode|string $parent, array $children): void
+    {
+        if (is_string($parent)) {
+            $this->groups[$parent]['nodes'] = $children;
+        } else {
+            $parent->children = $children;
+        }
+    }
+
+    /** @return array<string, list<array<string, mixed>>> every section of each zone, in the format DraftNormalizer takes */
+    public function zones(): array
+    {
+        $zones = [];
+        foreach ($this->groups as $hook => $group) {
+            $zones[$hook] = array_map(static fn (ThemeNode $node): array => $node->toDraft(), $group['nodes']);
+        }
+        foreach ($this->nodes() as $node) {
+            if (null !== $node->childHook) {
+                $zones[$node->childHook] = array_map(static fn (ThemeNode $child): array => $child->toDraft(), $node->children);
+            }
+        }
+
+        return $zones;
+    }
+
     /** @return iterable<ThemeNode> every section and block */
     public function nodes(): iterable
     {

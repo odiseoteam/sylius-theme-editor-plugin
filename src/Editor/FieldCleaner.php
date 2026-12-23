@@ -25,7 +25,7 @@ final class FieldCleaner
 
     private const MAX_LENGTH = ['text' => 255, 'textarea' => 2000, 'url' => 2000, 'image' => 2000, 'link' => 2000];
 
-    private const RICH_TEXT_MAX_LENGTH = 20000;
+    public const RICH_TEXT_MAX_LENGTH = 20000;
 
     private const LOCALE_PATTERN = '/^[A-Za-z]{2,4}(_[A-Za-z0-9]{2,8}){0,3}$/';
 

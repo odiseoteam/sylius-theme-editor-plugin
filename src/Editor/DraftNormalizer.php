@@ -21,11 +21,13 @@ final class DraftNormalizer
 {
     private const ID_PATTERN = '/^[a-z0-9_]{1,64}$/';
 
-    private const MAX_ITEMS = 50;
+    /** Sections in a zone, or blocks in the same place. */
+    public const MAX_ITEMS = 50;
 
-    private const MAX_BLOCKS = 200;
+    /** In a section, at any depth. */
+    public const MAX_BLOCKS = 200;
 
-    private const LABEL_LENGTH = 64;
+    public const LABEL_LENGTH = 64;
 
     /** Field types a dynamic source can fill. */
     private const BINDABLE_TYPES = ['text', 'textarea', 'richtext'];

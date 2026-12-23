@@ -27,3 +27,15 @@ services:
             - '@router'
             - '@url_helper'
             - '@translator'
+
+    odiseo_theme_editor.assistant.theme_writer:
+        class: Odiseo\SyliusThemeEditorPlugin\Assistant\ThemeWriter
+        public: true
+        arguments:
+            - '@odiseo_theme_editor.assistant.theme_provider'
+            - '@odiseo_theme_editor.assistant.theme_reader'
+            - '@odiseo_theme_editor.editor.draft_normalizer'
+            - '@odiseo_theme_editor.layout.storage'
+            - '@odiseo_theme_editor.editor.presets'
+            - '@odiseo_theme_editor.editor.field_cleaner'
+            - '@odiseo_theme_editor.content.link_catalog'

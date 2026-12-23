@@ -67,14 +67,19 @@ final class DoctrineLayoutStorage implements LayoutStorageInterface
             $stored = $this->lock($scope);
             $this->saveOver($stored, $scope, $documents, $baseRevisions);
 
+            $revisions = $this->revisions($this->load($scope, stages: [self::DRAFT])[self::DRAFT]);
+            if ($revisions == $this->revisions($stored[self::DRAFT])) {
+                return;
+            }
+
             $backup = array_diff_key($stored[self::BACKUP], [self::ASSISTANT_ZONE => true]);
             // Someone else changed the draft since the assistant did: that is what to go back to.
             if (!$this->isAsTheAssistantLeftIt($stored)) {
                 $backup = $stored[self::DRAFT];
             }
-            $revisions = $this->revisions($this->load($scope, stages: [self::DRAFT])[self::DRAFT]);
 
             $this->deleteStage($scope, self::BACKUP);
+            // Back where it started: there is nothing to undo.
             if ($revisions == $this->revisions($backup)) {
                 return;
             }

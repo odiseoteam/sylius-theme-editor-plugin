@@ -137,6 +137,19 @@ final class AssistantRunTest extends KernelTestCase
         self::assertEquals(['@theme' => self::RED], $this->storage->working($this->scope));
     }
 
+    public function testSavingWhatThereIsKeepsTheRun(): void
+    {
+        $this->person(['@theme' => self::RED]);
+        $this->assistant(['@theme' => self::GREEN]);
+        $this->person(['home' => self::HOME]);
+
+        $this->assistant(['@theme' => self::GREEN]);
+        $this->assistant([]);
+        $this->storage->undoAssistantRun($this->scope);
+
+        self::assertEquals(['@theme' => self::RED], $this->storage->working($this->scope));
+    }
+
     public function testPublishingDiscardingAndRestoringEndTheRun(): void
     {
         $this->assistant(['@theme' => self::GREEN]);
