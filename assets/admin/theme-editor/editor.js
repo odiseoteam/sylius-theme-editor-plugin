@@ -12,6 +12,7 @@ import { openShortcuts, runShortcut } from './shortcuts.js';
 import { rememberResource, Sidebar } from './sidebar.js';
 import { applyPreset } from './theme.js';
 import { createBlock, createSection, displayName, find, isCore, pasteTarget, recreate, sectionKeyOf, transferNode, walk } from './tree.js';
+import { openVersions } from './versions.js';
 import { ZoneTracker } from './zones.js';
 
 const CLIPBOARD_KEY = 'odiseo-theme-editor:clipboard';
@@ -252,6 +253,48 @@ export class Editor {
                 return;
             }
             await this.load();
+        });
+    }
+
+    /** Null when they could not be read. */
+    async versions() {
+        try {
+            return await this.api.versions();
+        } catch (error) {
+            this.report(error, 'versions_failed');
+
+            return null;
+        }
+    }
+
+    /**
+     * Brings a published version back as the draft.
+     *
+     * @return false when there are unpublished changes, and replacing them has to be confirmed
+     */
+    async restore(version, replaceDraft = false) {
+        // What is not saved yet counts as unpublished changes too: the server has to know about it.
+        if (!await this.saver.flush()) {
+            return true;
+        }
+
+        return this.#locked(async () => {
+            let hasDraft;
+            try {
+                ({ hasDraft } = await this.api.restore(version.restoreUrl, replaceDraft));
+            } catch (error) {
+                if (error instanceof ConflictError) {
+                    return false;
+                }
+                this.report(error, 'version_failed');
+
+                return true;
+            }
+            if (await this.load()) {
+                this.setStatus(this.t(hasDraft ? 'version_restored' : 'version_same'));
+            }
+
+            return true;
         });
     }
 
@@ -556,6 +599,10 @@ export class Editor {
                 menuItem(this, this.t('shortcuts'), 'tabler:keyboard', () => {
                     this.popover.close();
                     openShortcuts(this);
+                }),
+                menuItem(this, this.t('versions'), 'tabler:history', () => {
+                    this.popover.close();
+                    openVersions(this);
                 }),
                 discard,
             ];

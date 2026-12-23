@@ -46,7 +46,7 @@ final class EditorController
         'tabler:pointer', 'tabler:rotate', 'tabler:file', 'tabler:pencil', 'tabler:clipboard', 'tabler:clipboard-plus',
         'tabler:bold', 'tabler:italic', 'tabler:underline', 'tabler:link', 'tabler:list', 'tabler:list-numbers', 'tabler:h-2',
         'tabler:database', 'tabler:language', 'tabler:upload', 'tabler:photo', 'tabler:home', 'tabler:tag', 'tabler:category', 'tabler:file-text',
-        'tabler:chevron-left', 'tabler:check', 'tabler:clear-formatting',
+        'tabler:chevron-left', 'tabler:check', 'tabler:clear-formatting', 'tabler:history',
     ];
 
     public function __construct(
