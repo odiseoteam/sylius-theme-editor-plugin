@@ -95,7 +95,7 @@ final class EditorController
         foreach (['links', 'media', 'versions'] as $action) {
             $config[$action] = $this->url($action, $channel);
         }
-        foreach (['state', 'draft', 'publish', 'discard'] as $action) {
+        foreach (['state', 'revisions', 'draft', 'publish', 'discard', 'undo_assistant'] as $action) {
             $config[$action] = $this->url($action, $channel, ['page' => $page]);
         }
         foreach ($catalog->getPages() as $code => $definition) {
@@ -137,6 +137,15 @@ final class EditorController
         ] + $preview + $this->stateBuilder->build($this->scopes->forChannel($channel), $page, $this->locale($request, $channel)));
     }
 
+    /** The part of the state that says whether the rest is still what the editor has. */
+    public function revisions(Request $request, string $page): JsonResponse
+    {
+        $channel = $this->channel($request);
+        $this->page($this->catalog($channel), $page);
+
+        return new JsonResponse($this->stateBuilder->revisions($this->scopes->forChannel($channel), $page));
+    }
+
     /** Saves the zones that were sent. Nothing is saved, and the answer is a 409, when someone changed one of them meanwhile. */
     public function saveDraft(Request $request, string $page): JsonResponse
     {
@@ -156,6 +165,7 @@ final class EditorController
 
         return new JsonResponse([
             'hasDraft' => $this->storage->hasDraft($scope),
+            'assistant' => $this->stateBuilder->assistant($scope),
             'revisions' => (object) array_map(DocumentRevision::of(...), $draft->documents),
             // Signed again, so the preview never expires while someone is working.
             'preview' => array_intersect_key($this->preview($request, $channel, $definition) ?? [], ['previewUrl' => true, 'sectionPreviewUrl' => true]),
@@ -194,6 +204,18 @@ final class EditorController
         $this->storage->discard($this->scopes->forChannel($channel));
 
         return new JsonResponse(['hasDraft' => false]);
+    }
+
+    /** Brings back the draft there was before an assistant changed it. */
+    public function undoAssistant(Request $request, string $page): JsonResponse
+    {
+        $channel = $this->channel($request);
+        $this->page($this->catalog($channel), $page);
+        $this->csrf->check($request);
+        $scope = $this->scopes->forChannel($channel);
+        $this->storage->undoAssistantRun($scope);
+
+        return new JsonResponse(['hasDraft' => $this->storage->hasDraft($scope)]);
     }
 
     /** @return array<mixed> */

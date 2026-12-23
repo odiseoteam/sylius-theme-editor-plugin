@@ -13,6 +13,9 @@ export class DraftSaver {
         this.onError = onError;
         this.delay = delay;
         this.dirty = false;
+        this.sending = false;
+        /** How many times something was sent. */
+        this.sent = 0;
     }
 
     /** @param hooks root hooks to refresh in the preview; none for a theme setting */
@@ -80,6 +83,8 @@ export class DraftSaver {
         const resets = this.#resets;
         // Whatever happens to changes that were forgotten meanwhile does not matter anymore.
         const isCurrent = () => resets === this.#resets;
+        this.sending = true;
+        this.sent += 1;
         try {
             const answer = await this.send(hooks);
             if (isCurrent()) {
@@ -93,6 +98,8 @@ export class DraftSaver {
             }
 
             return !isCurrent();
+        } finally {
+            this.sending = false;
         }
 
         return true;
