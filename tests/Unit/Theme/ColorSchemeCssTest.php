@@ -30,6 +30,24 @@ final class ColorSchemeCssTest extends TestCase
         self::assertStringContainsString('--te-on-primary:#ffffff', $deep);
     }
 
+    public function testTheLabelOfPrimaryButtonsCanBeTheOneOfTheShop(): void
+    {
+        $colors = ['background' => '#ffffff', 'text' => '#212529', 'primary' => '#22b99a'];
+
+        $css = (new ColorSchemeCss())->scheme('default', $colors, '#ffffff');
+        self::assertStringContainsString('--te-on-primary:#000000', $css);
+        self::assertStringContainsString('--te-button-label:#ffffff', $css);
+        self::assertStringContainsString('--te-button-label:#000000', (new ColorSchemeCss())->scheme('default', $colors));
+
+        // Only at rest: Sylius leaves the other states to Bootstrap, which picks what reads better.
+        $shared = (new ColorSchemeCss())->shared();
+        self::assertStringContainsString('.te-scheme .btn-primary:is(:hover,:active,:focus-visible,:disabled,.active,.disabled){color:var(--te-on-primary)}', $shared);
+        self::assertStringContainsString('--bs-btn-hover-color:var(--te-on-primary)', $shared);
+        self::assertStringNotContainsString('--bs-btn-hover-color:var(--te-button-label)', $shared);
+        self::assertStringContainsString('.te-scheme .btn-primary{color:var(--te-button-label)', $shared);
+        self::assertStringContainsString('.te-scheme .btn-outline-primary{--bs-btn-color:var(--te-primary);--bs-btn-border-color:var(--te-primary);--bs-btn-hover-color:var(--te-on-primary)', $shared);
+    }
+
     public function testANestedSchemeKeepsItsOwnButtons(): void
     {
         $css = new ColorSchemeCss();
@@ -41,7 +59,7 @@ final class ColorSchemeCssTest extends TestCase
             self::assertDoesNotMatchRegularExpression('/\.te-scheme--[a-z0-9_]+ [^{]*\{[^}]*#[0-9a-f]{6}/', $rules);
         }
         self::assertStringContainsString('--te-primary:#0f766e;--te-primary-hover:#0d645e;--te-on-primary:#ffffff', $inner);
-        self::assertStringContainsString('.te-scheme .btn-primary{color:var(--te-on-primary);--bs-btn-color:var(--te-on-primary);--bs-btn-bg:var(--te-primary)', $css->shared());
+        self::assertStringContainsString('.te-scheme .btn-primary{color:var(--te-button-label);--bs-btn-color:var(--te-button-label);--bs-btn-bg:var(--te-primary)', $css->shared());
     }
 
     public function testColorsSylusFixesFollowTheScheme(): void

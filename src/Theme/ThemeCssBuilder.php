@@ -9,6 +9,9 @@ use Odiseo\SyliusThemeEditorPlugin\Catalog\SectionCatalog;
 /** Turns the stored theme settings into CSS over the Bootstrap variables the shop theme uses. */
 final class ThemeCssBuilder
 {
+    /** What Sylius writes on its primary buttons at rest, whatever their color. */
+    private const SHOP_BUTTON_LABEL = '#ffffff';
+
     private const HEADINGS = 'h1,h2,h3,h4,h5,h6,.h1,.h2,.h3,.h4,.h5,.h6';
 
     public function __construct(
@@ -40,7 +43,8 @@ final class ThemeCssBuilder
             foreach (SectionCatalog::SCHEME_ROLES as $role) {
                 $colors[$role] = $this->color($settings[SectionCatalog::schemeField($code, $role)] ?? null) ?? strtolower($colors[$role]);
             }
-            $rules[] = $this->schemeCss->scheme($code, $colors);
+            $isShopButton = SectionCatalog::DEFAULT_SCHEME === $code && !isset($page['primary']);
+            $rules[] = $this->schemeCss->scheme($code, $colors, $isShopButton ? self::SHOP_BUTTON_LABEL : null);
         }
 
         $root = [];

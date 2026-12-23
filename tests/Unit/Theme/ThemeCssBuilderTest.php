@@ -46,6 +46,15 @@ final class ThemeCssBuilderTest extends TestCase
         self::assertStringContainsString('--bs-body-color:#212529', $css);
     }
 
+    public function testTheShopSchemeHasTheButtonsOfThePage(): void
+    {
+        // Sylius writes white on its green, whatever reads better, until a color is chosen.
+        self::assertSame('#ffffff', $this->buttonLabel([], 'default'));
+        self::assertSame('#ffffff', $this->buttonLabel(['primary' => 'green'], 'default'));
+        self::assertSame('#000000', $this->buttonLabel(['primary' => '#fbbf24'], 'default'));
+        self::assertSame('#000000', $this->buttonLabel([], 'dark'));
+    }
+
     public function testASchemeColorChosenReplacesItsOriginal(): void
     {
         $css = $this->builder->build(['scheme_dark_background' => '#000000'], $this->catalog);
@@ -104,5 +113,14 @@ final class ThemeCssBuilderTest extends TestCase
         self::assertStringNotContainsString(':root', $css);
         self::assertStringNotContainsString('<', $css);
         self::assertStringContainsString('.te-scheme--dark{--bs-body-bg:#18212f;--bs-body-bg-rgb:24,33,47;--bs-body-color:#f8fafc', $css);
+    }
+
+    /** @param array<string, mixed> $settings */
+    private function buttonLabel(array $settings, string $scheme): string
+    {
+        $css = $this->builder->build($settings, $this->catalog);
+        self::assertSame(1, preg_match(sprintf('/\.te-scheme--%s\{[^}]*--te-button-label:(#[0-9a-f]{6})/', $scheme), $css, $match));
+
+        return $match[1] ?? '';
     }
 }

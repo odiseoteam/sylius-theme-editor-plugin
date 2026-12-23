@@ -52,6 +52,6 @@ final class FontFaceCss
     /** The family a face declares: the first, quoted, in the stack. */
     public static function name(?string $family): ?string
     {
-        return null !== $family && 1 === preg_match("/^'([^']+)'/", $family, $match) ? $match[1] : null;
+        return null !== $family && 1 === preg_match('/^([\'"])([^\'"]+)\1/', $family, $match) ? $match[2] : null;
     }
 }

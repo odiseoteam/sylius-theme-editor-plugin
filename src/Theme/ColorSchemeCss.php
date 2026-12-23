@@ -10,8 +10,6 @@ namespace Odiseo\SyliusThemeEditorPlugin\Theme;
  */
 final class ColorSchemeCss
 {
-    private const HOVER = 0.85;
-
     /**
      * The colors chosen for the page, on :root. What was not chosen stays as the shop has it.
      *
@@ -32,13 +30,15 @@ final class ColorSchemeCss
      * the rules that use them are the same for all, in shared().
      *
      * @param array{background: string, text: string, primary: string} $colors
+     * @param string|null $buttonLabel the color of the text of primary buttons at rest; the one that reads better when null
      */
-    public function scheme(string $code, array $colors): string
+    public function scheme(string $code, array $colors, ?string $buttonLabel = null): string
     {
         $variables = $this->variables($colors);
         $variables[] = '--te-primary:' . $colors['primary'];
-        $variables[] = '--te-primary-hover:' . Color::darken($colors['primary'], self::HOVER);
+        $variables[] = '--te-primary-hover:' . Color::hover($colors['primary']);
         $variables[] = '--te-on-primary:' . Color::readableOn($colors['primary']);
+        $variables[] = '--te-button-label:' . ($buttonLabel ?? Color::readableOn($colors['primary']));
         $variables[] = '--te-text-rgb:' . Color::rgb($colors['text']);
 
         return sprintf('.te-scheme--%s{%s}', $code, implode(';', $variables));
@@ -47,7 +47,9 @@ final class ColorSchemeCss
     /** The rules of every scheme, over the variables each one sets. Written once. */
     public function shared(): string
     {
-        return $this->buttons('.te-scheme ', 'var(--te-primary)', 'var(--te-primary-hover)', 'var(--te-on-primary)')
+        return $this->buttons('.te-scheme ', 'var(--te-primary)', 'var(--te-primary-hover)', 'var(--te-button-label)', 'var(--te-on-primary)')
+            // At rest only: the other states of a button are Bootstrap's, as in the page.
+            . '.te-scheme .btn-primary:is(:hover,:active,:focus-visible,:disabled,.active,.disabled){color:var(--te-on-primary)}'
             . $this->textRules('.te-scheme ')
             // Sylius paints a few things black or light gray whatever the theme says.
             . '.te-scheme .bg-black{background-color:transparent!important}.te-scheme .text-black{color:var(--bs-body-color)!important}'
@@ -84,7 +86,7 @@ final class ColorSchemeCss
             $variables[] = '--bs-light-rgb:' . Color::rgb($surface);
         }
         if (null !== $primary) {
-            $hover = Color::darken($primary, self::HOVER);
+            $hover = Color::hover($primary);
             $variables[] = $this->pair('--bs-primary', $primary);
             $variables[] = $this->pair('--bs-link-color', $primary);
             $variables[] = $this->pair('--bs-link-hover-color', $hover);
@@ -99,7 +101,7 @@ final class ColorSchemeCss
         $rules = '';
         $primary = $colors['primary'] ?? null;
         if (null !== $primary) {
-            $rules .= $this->buttons($prefix, $primary, Color::darken($primary, self::HOVER), Color::readableOn($primary));
+            $rules .= $this->buttons($prefix, $primary, Color::hover($primary), Color::readableOn($primary), Color::readableOn($primary));
         }
         if (null !== ($colors['text'] ?? null)) {
             $rules .= $this->textRules($prefix);
@@ -108,20 +110,21 @@ final class ColorSchemeCss
         return $rules;
     }
 
-    private function buttons(string $prefix, string $primary, string $hover, string $label): string
+    private function buttons(string $prefix, string $primary, string $hover, string $label, string $readable): string
     {
         // Sylius sets the text of primary buttons to white outside the variables.
         return sprintf(
-            '%1$s.btn-primary{color:%4$s;--bs-btn-color:%4$s;--bs-btn-bg:%2$s;--bs-btn-border-color:%2$s;--bs-btn-hover-color:%4$s;--bs-btn-hover-bg:%3$s;--bs-btn-hover-border-color:%3$s;--bs-btn-active-color:%4$s;--bs-btn-active-bg:%3$s;--bs-btn-active-border-color:%3$s;--bs-btn-disabled-color:%4$s;--bs-btn-disabled-bg:%2$s;--bs-btn-disabled-border-color:%2$s}',
+            '%1$s.btn-primary{color:%4$s;--bs-btn-color:%4$s;--bs-btn-bg:%2$s;--bs-btn-border-color:%2$s;--bs-btn-hover-color:%5$s;--bs-btn-hover-bg:%3$s;--bs-btn-hover-border-color:%3$s;--bs-btn-active-color:%5$s;--bs-btn-active-bg:%3$s;--bs-btn-active-border-color:%3$s;--bs-btn-disabled-color:%5$s;--bs-btn-disabled-bg:%2$s;--bs-btn-disabled-border-color:%2$s}',
             $prefix,
             $primary,
             $hover,
             $label,
+            $readable,
         ) . sprintf(
             '%1$s.btn-outline-primary{--bs-btn-color:%2$s;--bs-btn-border-color:%2$s;--bs-btn-hover-color:%3$s;--bs-btn-hover-bg:%2$s;--bs-btn-hover-border-color:%2$s;--bs-btn-active-color:%3$s;--bs-btn-active-bg:%2$s;--bs-btn-active-border-color:%2$s}',
             $prefix,
             $primary,
-            $label,
+            $readable,
         );
     }
 
