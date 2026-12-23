@@ -37,7 +37,8 @@ final class PageTranslationType extends AbstractResourceType
                 'required' => false,
                 'label' => 'odiseo_theme_editor.page_form.meta_description',
                 'help' => 'odiseo_theme_editor.page_form.meta_description_help',
-                'attr' => ['rows' => 3],
+                // Sylius makes every one as tall as the body.
+                'attr' => ['rows' => 3, 'style' => 'min-height: 0; height: auto'],
             ])
         ;
     }

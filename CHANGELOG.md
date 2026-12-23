@@ -22,6 +22,8 @@ break compatibility.
 - Texts, images and links per language in sections and blocks, written over a preview of the shop in
   that language.
 - Content pages, with a title, a slug and a body per language.
+- Title and description of the content pages for search engines, per language, with canonical and
+  `hreflang` addresses, Open Graph and structured data. A page can be hidden from them.
 - Draft, publish and discard, undo and redo, copy and paste, keyboard shortcuts.
 - History of the published versions: who, when and what changed, and any of them back as a draft.
 - One design per channel.
