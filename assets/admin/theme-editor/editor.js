@@ -112,7 +112,7 @@ export class Editor {
         this.setStatus(this.t('loading'));
         let state;
         try {
-            state = await this.api.state(this.ui.resource);
+            state = await this.api.state({ resource: this.ui.resource });
         } catch (error) {
             this.report(error, 404 === error.status ? 'nothing_to_preview' : 'load_failed');
             this.sidebar.render();
@@ -134,7 +134,7 @@ export class Editor {
         if (!changes) {
             return { hasDraft: this.state.hasDraft };
         }
-        const answer = await this.api.saveDraft(changes, this.ui.resource);
+        const answer = await this.api.saveDraft(changes, { resource: this.ui.resource });
         tracker.saved(changes, answer.revisions);
 
         return answer;

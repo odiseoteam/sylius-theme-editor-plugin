@@ -37,6 +37,32 @@ describe('tree', () => {
         expect(copy.children[0].children[0].values.text).toBe('Deep');
     });
 
+    it('a copy keeps the texts of every language, and they are its own', () => {
+        const heading = find(state, 'page|hero1|heading1').node;
+        heading.translations = { es_ES: { text: 'Profundo', size: 3, gone: 'x' }, fr_FR: { gone: 'x' } };
+
+        const copy = recreate(state, find(state, 'page|hero1').node, ['hero'], null, 'page').children[0].children[0];
+        expect(copy.translations).toEqual({ es_ES: { text: 'Profundo' } });
+
+        copy.translations.es_ES.text = 'Otro';
+        expect(heading.translations.es_ES.text).toBe('Profundo');
+    });
+
+    it('a block moved to another container keeps the texts of every language', () => {
+        find(state, 'page|hero1|heading1').node.translations = { es_ES: { text: 'Profundo' } };
+
+        const moved = transferNode(state, 'page|hero1|heading1', 'header|top', 0);
+
+        expect(find(state, moved.selected).node.translations).toEqual({ es_ES: { text: 'Profundo' } });
+    });
+
+    it('what is copied from before there were languages can still be pasted', () => {
+        const copy = recreate(state, { kind: 'block', type: 'heading', values: { text: 'Old' } }, ['heading'], 'page|hero1');
+
+        expect(copy.translations).toEqual({});
+        expect(createSection(state, 'page', 'hero').translations).toEqual({});
+    });
+
     it('pasting drops the blocks the target does not accept', () => {
         const source = { kind: 'block', type: 'group', values: {}, children: [{ kind: 'block', type: 'accordion', values: {} }, { kind: 'block', type: 'heading', values: { text: 'Kept' } }] };
 

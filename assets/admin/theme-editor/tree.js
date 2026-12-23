@@ -1,3 +1,5 @@
+import { writtenTranslations } from './locales.js';
+
 // The sections and blocks of a page, as the server describes them. Nothing here touches the DOM.
 
 let sequence = 0;
@@ -66,6 +68,7 @@ export function createBlock(state, sectionKey, type, values = null, presets = nu
         visible: true,
         fields: definition.fields,
         values: { ...definition.defaults, ...(values ?? {}) },
+        translations: {},
         defaults: {},
         bindings: {},
         children: (presets ?? definition.presetBlocks).map((preset) => createBlock(state, sectionKey, preset.type, preset.values, preset.blocks)),
@@ -89,6 +92,7 @@ export function createSection(state, hook, type, values = null, presets = null) 
         visible: true,
         fields: definition.fields,
         values: values ?? { ...definition.defaults },
+        translations: {},
         defaults: {},
         childHook: null,
         accepts: false,
@@ -103,8 +107,14 @@ export function recreate(state, source, allowed, sectionKey, hook = null) {
     }
     const isBlock = 'block' === source.kind;
     const node = isBlock ? createBlock(state, sectionKey, source.type, {}, []) : createSection(state, hook, source.type, {}, []);
-    const names = new Set(node.fields.map((field) => field.name));
-    node.values = Object.fromEntries(Object.entries(source.values ?? {}).filter(([name]) => names.has(name)));
+    const keep = (values, fields) => {
+        const names = new Set(fields.map((field) => field.name));
+
+        return Object.fromEntries(Object.entries(values ?? {}).filter(([name]) => names.has(name)));
+    };
+    node.values = keep(source.values, node.fields);
+    const translatable = node.fields.filter((field) => field.translatable);
+    node.translations = writtenTranslations(Object.fromEntries(Object.entries(source.translations ?? {}).map(([locale, values]) => [locale, keep(values, translatable)])));
     node.name = 'string' === typeof source.name ? source.name : null;
     node.visible = false !== source.visible;
     if (isBlock) {

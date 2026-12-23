@@ -30,13 +30,14 @@ export class Api {
         this.csrf = config.csrf;
     }
 
-    state(resource = null) {
-        return this.#get(this.config.state, { resource });
+    /** @param view what the page is previewed with, and in which language */
+    state({ resource = null, locale = null } = {}) {
+        return this.#get(this.config.state, { resource, locale });
     }
 
-    /** @param resource what the page is previewed with: the answer brings its address, signed again */
-    saveDraft(body, resource = null) {
-        return this.#write('PUT', withQuery(this.config.draft, { resource }), body);
+    /** @param view the one of state(): the answer brings its address, signed again */
+    saveDraft(body, { resource = null, locale = null } = {}) {
+        return this.#write('PUT', withQuery(this.config.draft, { resource, locale }), body);
     }
 
     /** @param revisions the one of each zone on screen: publishing something else is a conflict */

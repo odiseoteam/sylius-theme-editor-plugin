@@ -43,6 +43,18 @@ describe('api', () => {
         expect(fetch.mock.calls[2][1].body).toBe('{"a":1}');
     });
 
+    it('tells the resource and the language on screen, when there are', async () => {
+        const fetch = vi.fn().mockResolvedValue(json({}));
+        vi.stubGlobal('fetch', fetch);
+        const api = new Api(config);
+
+        await api.state({ resource: 'tee', locale: 'es_ES' });
+        await api.saveDraft({}, { resource: null, locale: 'es_ES' });
+        await api.state({ resource: null, locale: null });
+
+        expect(fetch.mock.calls.map(([url]) => url)).toEqual(['/state?resource=tee&locale=es_ES', '/draft?locale=es_ES', '/state']);
+    });
+
     it('publishing tells what is on screen', async () => {
         const fetch = vi.fn().mockResolvedValue(json({ hasDraft: false }));
         vi.stubGlobal('fetch', fetch);
