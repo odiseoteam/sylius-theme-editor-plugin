@@ -16,6 +16,7 @@ Back to the [project README](../README.md).
 |---|---|
 | [Editing a shop](editing.md) | Sections, blocks, theme settings, drafts and publishing |
 | [Content pages](content-pages.md) | Pages of your own, such as "About us" |
+| [AI assistants](ai-assistants.md) | Asking Claude, ChatGPT or another one to change the draft |
 
 ## Adapting it
 

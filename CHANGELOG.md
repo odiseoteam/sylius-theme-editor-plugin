@@ -26,6 +26,9 @@ break compatibility.
   `hreflang` addresses, Open Graph and structured data. A page can be hidden from them.
 - Draft, publish and discard, undo and redo, copy and paste, keyboard shortcuts.
 - History of the published versions: who, when and what changed, and any of them back as a draft.
+- Tools for AI assistants in the MCP server of the admin, when `sylius/admin-mcp-server-plugin` is
+  installed: they read the theme and change its draft, never what is published. The editor loads those
+  changes on its own and undoes them with one click.
 - One design per channel.
 - Detection of concurrent edits: when somebody else changed the same part, the editor asks which
   version stays.

@@ -47,6 +47,11 @@ what was live before is written too, without a date, and that one is never delet
 one into the draft, and does nothing, with a 409, when there is another draft and it was not told to
 replace it. The shop never reads that table.
 
+When an [AI assistant](ai-assistants.md) changes the draft, the one there was before is kept next to
+it, in a third stage, `backup`, with the revisions of what the assistant left. While they are the
+current ones, its next change is part of the same run; otherwise a person edited in between, and the
+draft is kept again. Publishing, discarding or restoring deletes that stage.
+
 ## Applying
 
 - `LayoutAwareHookablesRegistry` replaces the registry of Twig Hooks and applies the stored layout to
@@ -89,6 +94,12 @@ What is stored but nothing defines anymore, because a plugin or a piece of confi
 because the channel no longer has that language, is not shown in the editor and is not rendered. `UnavailableContent` keeps it in its place when the zone
 is saved, so it is back when they are.
 
+An assistant needs to know what the normalizer would drop, so `ChangeSet` checks its changes before,
+with `ValueChecker`, and refuses them all with the reasons. What is left goes the way of the editor.
+
+An open editor asks every ten seconds whether the revisions are still the ones it has, and loads the
+draft when they are not and nothing is waiting to be saved.
+
 ## The code
 
 | | |
@@ -99,6 +110,8 @@ is saved, so it is back when they are.
 | `Content` | Links, images, rich text, dynamic sources |
 | `Preview`, `Theme` | Tokens, markers and CSS |
 | `Editor`, `Controller` | The editor: the state it shows and the drafts it sends |
+| `Assistant` | The same for an AI assistant: a compact reading, and lists of changes |
+| `Mcp` | The tools, a thin layer over `Assistant` for the MCP server of the admin |
 
 The engine (`Scope`, `Layout`, `Catalog`) knows nothing about the editor, and Deptrac checks it.
 
