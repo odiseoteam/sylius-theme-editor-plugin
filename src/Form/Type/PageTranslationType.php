@@ -28,6 +28,17 @@ final class PageTranslationType extends AbstractResourceType
                 'help' => 'odiseo_theme_editor.page_form.body_help',
                 'attr' => ['rows' => 14],
             ])
+            ->add('metaTitle', TextType::class, [
+                'required' => false,
+                'label' => 'odiseo_theme_editor.page_form.meta_title',
+                'help' => 'odiseo_theme_editor.page_form.meta_title_help',
+            ])
+            ->add('metaDescription', TextareaType::class, [
+                'required' => false,
+                'label' => 'odiseo_theme_editor.page_form.meta_description',
+                'help' => 'odiseo_theme_editor.page_form.meta_description_help',
+                'attr' => ['rows' => 3],
+            ])
         ;
     }
 

@@ -13,3 +13,7 @@ Odiseo\SyliusThemeEditorPlugin\Entity\PageTranslation:
             - NotBlank: { message: 'odiseo_theme_editor.page.slug.not_blank', groups: [sylius] }
             - Regex: { pattern: '/^[a-z0-9]+(-[a-z0-9]+)*$/', message: 'odiseo_theme_editor.page.slug.regex', groups: [sylius] }
             - Length: { max: 255, groups: [sylius] }
+        metaTitle:
+            - Length: { max: 255, groups: [sylius] }
+        metaDescription:
+            - Length: { max: 500, groups: [sylius] }

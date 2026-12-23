@@ -10,3 +10,8 @@
 <div class="col-12">
     {{ form_row(form.content, sylius_test_form_attribute('content', locale)) }}
 </div>
+<div class="col-12">
+    <h3 class="mt-2">{{ 'odiseo_theme_editor.page_form.search_engines'|trans }}</h3>
+    {{ form_row(form.metaTitle, sylius_test_form_attribute('meta-title', locale)) }}
+    {{ form_row(form.metaDescription, sylius_test_form_attribute('meta-description', locale)) }}
+</div>

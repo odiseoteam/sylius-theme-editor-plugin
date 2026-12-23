@@ -22,6 +22,11 @@ final class PageType extends AbstractResourceType
                 'required' => false,
                 'label' => 'sylius.ui.enabled',
             ])
+            ->add('hiddenFromSearch', CheckboxType::class, [
+                'required' => false,
+                'label' => 'odiseo_theme_editor.page_form.hidden_from_search',
+                'help' => 'odiseo_theme_editor.page_form.hidden_from_search_help',
+            ])
             ->add('translations', ResourceTranslationsType::class, [
                 'entry_type' => PageTranslationType::class,
                 'label' => 'odiseo_theme_editor.page_form.content',

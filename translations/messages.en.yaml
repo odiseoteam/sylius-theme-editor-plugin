@@ -401,6 +401,13 @@ odiseo_theme_editor:
         slug: "Slug"
         body: "Body"
         body_help: "Plain text or basic HTML: paragraphs, headings, lists and links. The layout of the page is edited in the visual editor."
+        search_engines: "Search engines and sharing"
+        meta_title: "Title"
+        meta_title_help: "About 60 characters fit. Empty: the title of the page and the name of the shop."
+        meta_description: "Description"
+        meta_description_help: "About 160 characters fit. Empty: the beginning of the text."
+        hidden_from_search: "Hide from search engines"
+        hidden_from_search_help: "The page stays online for whoever has the link."
     source:
         product: "Product"
         taxon: "Category"

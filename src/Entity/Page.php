@@ -22,6 +22,8 @@ class Page implements PageInterface
 
     protected ?string $code = null;
 
+    protected bool $hiddenFromSearch = false;
+
     public function __construct()
     {
         $this->initializeTranslationsCollection();
@@ -41,6 +43,16 @@ class Page implements PageInterface
     public function setCode(?string $code): void
     {
         $this->code = $code;
+    }
+
+    public function isHiddenFromSearch(): bool
+    {
+        return $this->hiddenFromSearch;
+    }
+
+    public function setHiddenFromSearch(bool $hiddenFromSearch): void
+    {
+        $this->hiddenFromSearch = $hiddenFromSearch;
     }
 
     public function getTitle(): ?string

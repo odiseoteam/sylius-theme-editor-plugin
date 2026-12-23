@@ -10,6 +10,8 @@ sylius_fixtures:
                         code: 'about-us'
                         title: 'About us'
                         slug: 'about-us'
+                        meta_title: 'About us: clothes made to last'
+                        meta_description: 'We design every piece ourselves, in small batches, with organic cotton and recycled denim.'
                         content: >-
                             <p>We started with one T-shirt and a simple idea: clothes should last longer than a season.
                             Today we still design every piece ourselves, and we still wear them first.</p>
