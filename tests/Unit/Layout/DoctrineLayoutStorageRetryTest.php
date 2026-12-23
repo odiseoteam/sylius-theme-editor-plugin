@@ -8,6 +8,7 @@ use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Driver\AbstractException;
 use Doctrine\DBAL\Exception\DeadlockException;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
+use Odiseo\SyliusThemeEditorPlugin\Layout\DoctrineLayoutHistory;
 use Odiseo\SyliusThemeEditorPlugin\Layout\DoctrineLayoutStorage;
 use Odiseo\SyliusThemeEditorPlugin\Scope\LayoutScope;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -56,6 +57,6 @@ final class DoctrineLayoutStorageRetryTest extends TestCase
             }
         });
 
-        return new DoctrineLayoutStorage($connection);
+        return new DoctrineLayoutStorage($connection, new DoctrineLayoutHistory($connection));
     }
 }

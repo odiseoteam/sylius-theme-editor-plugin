@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace Tests\Odiseo\SyliusThemeEditorPlugin\Integration\Layout;
 
 use Doctrine\DBAL\Connection;
+use Odiseo\SyliusThemeEditorPlugin\Layout\DoctrineLayoutHistory;
 use Odiseo\SyliusThemeEditorPlugin\Layout\DoctrineLayoutStorage;
 use Odiseo\SyliusThemeEditorPlugin\Layout\DocumentRevision;
+use Odiseo\SyliusThemeEditorPlugin\Layout\DraftExistsException;
 use Odiseo\SyliusThemeEditorPlugin\Layout\LayoutConflictException;
 use Odiseo\SyliusThemeEditorPlugin\Scope\LayoutScope;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
@@ -29,7 +31,7 @@ final class DoctrineLayoutStorageTest extends KernelTestCase
         $connection = self::getContainer()->get('doctrine.dbal.default_connection');
         $this->connection = $connection;
         $this->connection->executeStatement('DELETE FROM odiseo_theme_editor_layout');
-        $this->storage = new DoctrineLayoutStorage($connection);
+        $this->storage = new DoctrineLayoutStorage($connection, new DoctrineLayoutHistory($connection));
         $this->scope = new LayoutScope('channel:WEB');
     }
 
@@ -176,6 +178,61 @@ final class DoctrineLayoutStorageTest extends KernelTestCase
         $this->storage->publish($this->scope, ['@theme' => DocumentRevision::of(self::RED)]);
 
         self::assertEqualsCanonicalizing(['@theme', 'home'], array_keys($this->storage->live($this->scope)));
+    }
+
+    public function testRestoringLeavesItAsADraft(): void
+    {
+        $this->publish(['@theme' => self::BLUE]);
+
+        $this->storage->restore($this->scope, ['@theme' => self::RED], false);
+
+        self::assertSame(['@theme' => self::RED], $this->storage->working($this->scope));
+        self::assertSame(['@theme' => self::BLUE], $this->storage->live($this->scope));
+        self::assertTrue($this->storage->hasDraft($this->scope));
+    }
+
+    public function testRestoringRemovesWhatCameLater(): void
+    {
+        $this->publish(['@theme' => self::RED, 'home' => ['order' => ['b', 'a']]]);
+
+        $this->storage->restore($this->scope, ['@theme' => self::RED], false);
+        self::assertSame(['@theme' => self::RED], $this->storage->working($this->scope));
+
+        $this->storage->publish($this->scope, []);
+        self::assertSame(['@theme' => self::RED], $this->storage->live($this->scope));
+    }
+
+    public function testRestoringWhatIsPublishedLeavesNoDraft(): void
+    {
+        $this->publish(['@theme' => self::RED]);
+
+        $this->storage->restore($this->scope, ['@theme' => self::RED], false);
+
+        self::assertFalse($this->storage->hasDraft($this->scope));
+    }
+
+    public function testRestoringDoesNotReplaceADraftUnlessAskedTo(): void
+    {
+        $this->publish(['@theme' => self::BLUE]);
+        $this->storage->saveDraft($this->scope, ['home' => ['order' => ['b', 'a']]], []);
+
+        try {
+            $this->storage->restore($this->scope, ['@theme' => self::RED], false);
+            self::fail('There is a draft.');
+        } catch (DraftExistsException) {
+        }
+        self::assertEquals(['@theme' => self::BLUE, 'home' => ['order' => ['b', 'a']]], $this->storage->working($this->scope));
+
+        $this->storage->restore($this->scope, ['@theme' => self::RED], true);
+        self::assertSame(['@theme' => self::RED], $this->storage->working($this->scope));
+        self::assertSame(['@theme' => self::BLUE], $this->storage->live($this->scope));
+    }
+
+    /** @param array<string, array<string, mixed>> $documents */
+    private function publish(array $documents): void
+    {
+        $this->storage->saveDraft($this->scope, $documents, []);
+        $this->storage->publish($this->scope, []);
     }
 
     /**

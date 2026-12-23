@@ -21,8 +21,10 @@ final class DoctrineLayoutStorage implements LayoutStorageInterface
 
     private const ATTEMPTS = 5;
 
-    public function __construct(private readonly Connection $connection)
-    {
+    public function __construct(
+        private readonly Connection $connection,
+        private readonly DoctrineLayoutHistory $history,
+    ) {
     }
 
     public function live(LayoutScope $scope): array
@@ -49,20 +51,13 @@ final class DoctrineLayoutStorage implements LayoutStorageInterface
             $revisions = array_replace(array_fill_keys(array_keys($documents), ''), array_intersect_key($baseRevisions, $documents));
             $this->checkRevisions(array_replace($stored[self::LIVE], $stored[self::DRAFT]), $revisions, $documents);
 
-            foreach ($documents as $zone => $document) {
-                $hasDraft = isset($stored[self::DRAFT][$zone]);
-                if (DocumentRevision::of($document) !== DocumentRevision::of($stored[self::LIVE][$zone] ?? [])) {
-                    $this->write($scope, $zone, self::DRAFT, $document, $hasDraft);
-                } elseif ($hasDraft) {
-                    $this->delete($scope, $zone, self::DRAFT);
-                }
-            }
+            $this->writeDraft($scope, $documents, $stored);
         });
     }
 
-    public function publish(LayoutScope $scope, array $revisions): void
+    public function publish(LayoutScope $scope, array $revisions, ?string $author = null): void
     {
-        $this->atomically(function () use ($scope, $revisions): void {
+        $this->atomically(function () use ($scope, $revisions, $author): void {
             $stored = $this->lock($scope);
             $this->checkRevisions(array_replace($stored[self::LIVE], $stored[self::DRAFT]), $revisions);
 
@@ -75,12 +70,29 @@ final class DoctrineLayoutStorage implements LayoutStorageInterface
                 }
                 $this->delete($scope, $zone, self::DRAFT);
             }
+
+            if ([] !== $stored[self::DRAFT]) {
+                $live = array_filter(array_replace($stored[self::LIVE], $stored[self::DRAFT]));
+                $this->history->record($scope, $stored[self::LIVE], $live, array_map('strval', array_keys($stored[self::DRAFT])), $author);
+            }
         });
     }
 
     public function discard(LayoutScope $scope): void
     {
         $this->connection->delete(self::TABLE, ['scope' => $scope->key, 'stage' => self::DRAFT]);
+    }
+
+    public function restore(LayoutScope $scope, array $documents, bool $replaceDraft): void
+    {
+        $this->atomically(function () use ($scope, $documents, $replaceDraft): void {
+            $stored = $this->lock($scope);
+            if ([] !== $stored[self::DRAFT] && !$replaceDraft) {
+                throw new DraftExistsException('There are unpublished changes.');
+            }
+
+            $this->writeDraft($scope, $documents + array_fill_keys(array_keys($stored[self::LIVE] + $stored[self::DRAFT]), []), $stored);
+        });
     }
 
     /**
@@ -174,6 +186,24 @@ final class DoctrineLayoutStorage implements LayoutStorageInterface
         }
 
         return $documents;
+    }
+
+    /**
+     * A document equal to the live one is no draft.
+     *
+     * @param array<string, Document> $documents
+     * @param array{live: array<string, Document>, draft: array<string, Document>} $stored
+     */
+    private function writeDraft(LayoutScope $scope, array $documents, array $stored): void
+    {
+        foreach ($documents as $zone => $document) {
+            $hasDraft = isset($stored[self::DRAFT][$zone]);
+            if (DocumentRevision::of($document) !== DocumentRevision::of($stored[self::LIVE][$zone] ?? [])) {
+                $this->write($scope, $zone, self::DRAFT, $document, $hasDraft);
+            } elseif ($hasDraft) {
+                $this->delete($scope, $zone, self::DRAFT);
+            }
+        }
     }
 
     /** @param Document $document */

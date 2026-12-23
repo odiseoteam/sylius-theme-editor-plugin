@@ -132,6 +132,21 @@ on screen. **⋯ › Discard changes** throws the draft away and goes back to wh
 If somebody else changed or discarded the same part while you were editing, the editor asks which of
 the two versions stays. Changes in different parts of the shop do not get in each other's way.
 
+## Version history
+
+Every time you publish, that version of the whole design is kept: all the pages, the header, the
+footer, the theme settings and every language. **⋯ › Version history** lists them, with the date, who
+published each one and what changed.
+
+![Version history](images/editor-versions.jpg)
+
+**Restore** brings one back as a draft. The shop stays as it is: look at it in the preview and press
+**Save** to publish it, or discard it. If there are unpublished changes, yours or somebody else's, it
+asks before replacing them.
+
+**Before the first version** is what the shop showed before the first publish. It is always there,
+along with the last 50 versions of each channel.
+
 ## Keyboard shortcuts
 
 On a Mac, <kbd>⌘</kbd> instead of <kbd>Ctrl</kbd>.
@@ -156,7 +171,9 @@ On a Mac, <kbd>⌘</kbd> instead of <kbd>Ctrl</kbd>.
   a text that was never translated is shared by both, and changing it changes it for both.
 - In a shop that keeps the language in the session and not in the address
   (`sylius_shop.locale_switcher: storage`), the preview is always in the same language.
-- There is no history of published versions.
+- A version is restored whole: not one page of it, nor one language.
+- The history keeps the design, not what it points to. A product, a category or a content page shows as
+  it is today, and an image deleted from the server does not come back.
 - All the products share one design, and so do the categories and the content pages.
 - The editor itself needs a computer screen. The shop it edits does not.
 - There is one logo: a scheme with a dark background shows the same one.

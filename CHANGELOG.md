@@ -23,6 +23,7 @@ break compatibility.
   that language.
 - Content pages, with a title, a slug and a body per language.
 - Draft, publish and discard, undo and redo, copy and paste, keyboard shortcuts.
+- History of the published versions: who, when and what changed, and any of them back as a draft.
 - One design per channel.
 - Detection of concurrent edits: when somebody else changed the same part, the editor asks which
   version stays.

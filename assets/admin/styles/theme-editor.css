@@ -186,6 +186,15 @@ html:has(.te-body), .te-body { overflow: hidden; }
 .te-shortcut { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 8px; background: var(--te-hover); border-radius: 6px; }
 .te-shortcut kbd { font-size: 11px; }
 
+/* Version history */
+.te-versions { max-height: min(480px, calc(100vh - 160px)); margin: 0; padding: 0; overflow-y: auto; list-style: none; }
+.te-version { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 58px; padding: 10px 16px; }
+.te-version + .te-version { border-top: 1px solid var(--te-line); }
+.te-version-text { min-width: 0; }
+.te-version-title { font-weight: 600; }
+.te-version-details { color: var(--te-muted); overflow-wrap: anywhere; }
+.te-version .btn, .te-version .badge { flex: none; }
+
 /* Color schemes */
 .te-scheme-card { border: 1px solid var(--te-line); border-radius: 8px; margin-bottom: 8px; }
 .te-scheme-head { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px; color: inherit; text-align: left; background: transparent; border: 0; border-radius: 8px; }

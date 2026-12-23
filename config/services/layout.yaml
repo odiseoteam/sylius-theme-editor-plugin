@@ -1,6 +1,10 @@
 services:
     odiseo_theme_editor.layout.storage:
         class: Odiseo\SyliusThemeEditorPlugin\Layout\DoctrineLayoutStorage
+        arguments: ['@doctrine.dbal.default_connection', '@odiseo_theme_editor.layout.history']
+
+    odiseo_theme_editor.layout.history:
+        class: Odiseo\SyliusThemeEditorPlugin\Layout\DoctrineLayoutHistory
         arguments: ['@doctrine.dbal.default_connection']
 
     odiseo_theme_editor.layout.storage.cached:

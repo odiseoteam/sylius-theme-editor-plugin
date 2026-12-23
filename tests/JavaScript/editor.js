@@ -10,7 +10,8 @@ const json = (body, status = 200) => ({ ok: status < 400, status, redirected: fa
 /**
  * An editor over a server that answers states.
  *
- * @param answers what each language answers: a state, or the status of an error
+ * @param answers what each language answers: a state, or the status of an error. Also "draft", "versions" and
+ *                "restore"; a function gets the body of the request
  */
 export function createEditor({ locales = ['en_US', 'es_ES'], answers = {} } = {}) {
     vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} });
@@ -24,9 +25,15 @@ export function createEditor({ locales = ['en_US', 'es_ES'], answers = {} } = {}
     vi.stubGlobal('fetch', vi.fn(async (url, { method, body }) => {
         const locale = new URL(url, 'http://localhost').searchParams.get('locale');
         requests.push({ method, url, locale, body: body ? JSON.parse(body) : null });
-        const answer = answers[method === 'PUT' ? 'draft' : locale] ?? {};
+        const name = 'PUT' === method ? 'draft' : /^\/(versions|restore)/.exec(url)?.[1];
+        const configured = answers[name ?? locale] ?? {};
+        const answer = 'function' === typeof configured ? configured(JSON.parse(body)) : configured;
         if ('number' === typeof answer) {
             return json({}, answer);
+        }
+
+        if ('versions' === name || 'restore' === name) {
+            return json(answer);
         }
 
         return 'PUT' === method
@@ -35,7 +42,7 @@ export function createEditor({ locales = ['en_US', 'es_ES'], answers = {} } = {}
     }));
     const names = { en_US: 'English', es_ES: 'Spanish' };
     const editor = new Editor(document.getElementById('root'), {
-        csrf: 'token', page: 'home', channel: 'WEB', channels: [], state: '/state', draft: '/draft', links: '/links',
+        csrf: 'token', page: 'home', channel: 'WEB', channels: [], state: '/state', draft: '/draft', links: '/links', versions: '/versions',
         pages: [{ code: 'home', label: 'Home', icon: 'tabler:home', url: '/home' }],
         locales: locales.map((code) => ({ code, name: names[code] })),
         defaultLocale: locales[0] ?? null,

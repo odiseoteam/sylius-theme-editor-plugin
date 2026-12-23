@@ -3,6 +3,10 @@ services:
         class: Odiseo\SyliusThemeEditorPlugin\Controller\Admin\EditorCsrf
         arguments: ['@security.csrf.token_manager']
 
+    odiseo_theme_editor.controller.admin.author:
+        class: Odiseo\SyliusThemeEditorPlugin\Controller\Admin\EditorAuthor
+        arguments: ['@security.token_storage']
+
     odiseo_theme_editor.controller.admin.content:
         class: Odiseo\SyliusThemeEditorPlugin\Controller\Admin\ContentController
         public: true
@@ -12,6 +16,19 @@ services:
             - '@odiseo_theme_editor.controller.admin.csrf'
             - '@odiseo_theme_editor.editor.channel_provider'
             - '@odiseo_theme_editor.editor.locale_provider'
+
+    odiseo_theme_editor.controller.admin.history:
+        class: Odiseo\SyliusThemeEditorPlugin\Controller\Admin\HistoryController
+        public: true
+        arguments:
+            - '@odiseo_theme_editor.controller.admin.csrf'
+            - '@odiseo_theme_editor.editor.channel_provider'
+            - '@odiseo_theme_editor.scope.resolver'
+            - '@odiseo_theme_editor.catalog.provider'
+            - '@odiseo_theme_editor.editor.version_list'
+            - '@odiseo_theme_editor.layout.history'
+            - '@odiseo_theme_editor.layout.storage'
+            - '@router'
 
     odiseo_theme_editor.controller.page_show:
         class: Odiseo\SyliusThemeEditorPlugin\Controller\PageShowAction
@@ -28,6 +45,7 @@ services:
             - '@twig'
             - '@router'
             - '@odiseo_theme_editor.controller.admin.csrf'
+            - '@odiseo_theme_editor.controller.admin.author'
             - '@odiseo_theme_editor.catalog.provider'
             - '@odiseo_theme_editor.scope.resolver'
             - '@odiseo_theme_editor.editor.channel_provider'

@@ -53,6 +53,16 @@ export class Api {
         return this.#write('POST', this.config.discard);
     }
 
+    /** What was published, the newest first. */
+    async versions() {
+        return (await this.#get(this.config.versions)).versions;
+    }
+
+    /** @param replaceDraft when false, unpublished changes are a conflict */
+    restore(url, replaceDraft) {
+        return this.#write('POST', url, { replaceDraft });
+    }
+
     /** The resources of a type that match a text in a language. */
     async links(type, query, locale) {
         return (await this.#get(this.config.links, { type, q: query, locale })).items;

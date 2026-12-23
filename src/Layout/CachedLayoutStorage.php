@@ -47,15 +47,20 @@ final class CachedLayoutStorage implements LayoutStorageInterface
         $this->inner->saveDraft($scope, $documents, $baseRevisions);
     }
 
-    public function publish(LayoutScope $scope, array $revisions): void
+    public function publish(LayoutScope $scope, array $revisions, ?string $author = null): void
     {
-        $this->inner->publish($scope, $revisions);
+        $this->inner->publish($scope, $revisions, $author);
         $this->cache->delete($this->key($scope));
     }
 
     public function discard(LayoutScope $scope): void
     {
         $this->inner->discard($scope);
+    }
+
+    public function restore(LayoutScope $scope, array $documents, bool $replaceDraft): void
+    {
+        $this->inner->restore($scope, $documents, $replaceDraft);
     }
 
     /** Hashed: a scope holds characters a cache key does not admit. */

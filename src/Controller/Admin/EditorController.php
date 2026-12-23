@@ -46,13 +46,14 @@ final class EditorController
         'tabler:pointer', 'tabler:rotate', 'tabler:file', 'tabler:pencil', 'tabler:clipboard', 'tabler:clipboard-plus',
         'tabler:bold', 'tabler:italic', 'tabler:underline', 'tabler:link', 'tabler:list', 'tabler:list-numbers', 'tabler:h-2',
         'tabler:database', 'tabler:language', 'tabler:upload', 'tabler:photo', 'tabler:home', 'tabler:tag', 'tabler:category', 'tabler:file-text',
-        'tabler:chevron-left', 'tabler:check', 'tabler:clear-formatting',
+        'tabler:chevron-left', 'tabler:check', 'tabler:clear-formatting', 'tabler:history',
     ];
 
     public function __construct(
         private readonly Environment $twig,
         private readonly UrlGeneratorInterface $urlGenerator,
         private readonly EditorCsrf $csrf,
+        private readonly EditorAuthor $author,
         private readonly SectionCatalogProviderInterface $catalogs,
         private readonly LayoutScopeResolverInterface $scopes,
         private readonly EditorChannelProvider $channels,
@@ -91,7 +92,7 @@ final class EditorController
             'translations' => $this->uiTranslations(),
             'login' => $this->urlGenerator->generate('sylius_admin_login'),
         ];
-        foreach (['links', 'media'] as $action) {
+        foreach (['links', 'media', 'versions'] as $action) {
             $config[$action] = $this->url($action, $channel);
         }
         foreach (['state', 'draft', 'publish', 'discard'] as $action) {
@@ -177,7 +178,7 @@ final class EditorController
         }
 
         try {
-            $this->storage->publish($this->scopes->forChannel($channel), $revisions);
+            $this->storage->publish($this->scopes->forChannel($channel), $revisions, $this->author->name());
         } catch (LayoutConflictException $conflict) {
             return $this->conflict($conflict);
         }
