@@ -3,9 +3,6 @@
 {% if metadata.description %}
     <meta name="description" content="{{ metadata.description }}">
 {% endif %}
-{% if metadata.hidden %}
-    <meta name="robots" content="noindex">
-{% endif %}
 {% if metadata.url %}
     <link rel="canonical" href="{{ metadata.url }}">
 {% endif %}

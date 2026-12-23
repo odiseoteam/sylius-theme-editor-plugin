@@ -37,7 +37,7 @@ shop publishes it (JSON-LD, a `WebPage` of schema.org). A hidden page leaves out
 structured data.
 
 There is no `hreflang` in a shop that keeps the language in the session
-(`sylius_shop.locale_switcher: storage`): every language has the same address.
+(`sylius_shop.locale_switcher: storage`): the address does not say which one.
 
 To leave all of this to another plugin, disable it:
 
@@ -49,7 +49,8 @@ sylius_twig_hooks:
                 enabled: false
 ```
 
-A title written for search engines is still the one of the browser tab.
+The pages hidden from search engines stay hidden, because that tag is another hookable, `robots`, and a
+title written for search engines is still the one of the browser tab.
 
 What it does not do yet: an image for the shared link, a sitemap, and a redirect when the slug of a
 page changes.

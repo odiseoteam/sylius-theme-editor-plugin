@@ -1,9 +1,11 @@
 sylius_twig_hooks:
     hooks:
-        # What search engines read. Disable it to leave that to another plugin.
+        # What search engines read. Disable "metadata" to leave that to another plugin.
         'sylius_shop.theme_editor_page.show#metatags':
             metadata:
                 template: '@OdiseoSyliusThemeEditorPlugin/shop/page/show/metadata.html.twig'
+            robots:
+                template: '@OdiseoSyliusThemeEditorPlugin/shop/page/show/robots.html.twig'
         # Content page of the shop: the editor adds sections around its title and body.
         'sylius_shop.theme_editor_page.show':
             content:

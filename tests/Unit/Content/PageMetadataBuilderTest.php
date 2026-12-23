@@ -10,6 +10,7 @@ use Odiseo\SyliusThemeEditorPlugin\Content\RichTextSanitizer;
 use Odiseo\SyliusThemeEditorPlugin\Entity\Page;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Sylius\Bundle\ShopBundle\Router\LocaleStrippingRouter;
 use Sylius\Component\Channel\Context\ChannelContextInterface;
 use Sylius\Component\Core\Model\Channel;
 use Sylius\Component\Locale\Context\LocaleContextInterface;
@@ -18,6 +19,7 @@ use Symfony\Component\Routing\Generator\UrlGenerator;
 use Symfony\Component\Routing\RequestContext;
 use Symfony\Component\Routing\Route;
 use Symfony\Component\Routing\RouteCollection;
+use Symfony\Component\Routing\RouterInterface;
 
 final class PageMetadataBuilderTest extends TestCase
 {
@@ -99,6 +101,25 @@ final class PageMetadataBuilderTest extends TestCase
         self::assertSame('https://shop.test/pages/about-us', $metadata->url);
     }
 
+    /** That mode takes the language out of the address as text: "en" leaves the end of "en_GB" behind. */
+    public function testALanguageThatStartsLikeAnotherDoesNotInventAnAddress(): void
+    {
+        $page = $this->page(['en' => 'about-us', 'en_GB' => 'about-us']);
+
+        self::assertSame([], $this->build($page, ['en', 'en_GB'], path: '/pages/{slug}', inSession: true)->alternates);
+        self::assertSame([], $this->build($page, ['en', 'en_GB'], 'en_GB', '/pages/{slug}', inSession: true)->alternates);
+    }
+
+    public function testAnEmptyTextCountsAsNotWritten(): void
+    {
+        $page = $this->page(['en_US' => 'about-us'], '<p>We make clothes.</p>');
+        $page->getTranslation('en_US')->setMetaTitle('');
+        $page->getTranslation('en_US')->setMetaDescription('');
+
+        self::assertSame('Title in en_US', $this->build($page)->title);
+        self::assertSame('We make clothes.', $this->build($page)->description);
+    }
+
     public function testAHiddenPageSaysNothingElse(): void
     {
         $page = $this->page(['en_US' => 'about-us', 'es_ES' => 'nosotros'], '<p>Text</p>');
@@ -106,7 +127,6 @@ final class PageMetadataBuilderTest extends TestCase
 
         $metadata = $this->build($page, ['en_US', 'es_ES']);
 
-        self::assertTrue($metadata->hidden);
         self::assertNull($metadata->url);
         self::assertSame([], $metadata->alternates);
         self::assertNull($metadata->structuredData);
@@ -140,7 +160,7 @@ final class PageMetadataBuilderTest extends TestCase
     }
 
     /** @param list<string> $locales the ones of the channel, the default one first */
-    private function build(Page $page, array $locales = ['en_US'], ?string $current = null, string $path = '/{_locale}/pages/{slug}'): PageMetadata
+    private function build(Page $page, array $locales = ['en_US'], ?string $current = null, string $path = '/{_locale}/pages/{slug}', bool $inSession = false): PageMetadata
     {
         $current ??= $locales[0];
         $channel = new Channel();
@@ -164,7 +184,14 @@ final class PageMetadataBuilderTest extends TestCase
         $context = new RequestContext(host: 'shop.test', scheme: 'https');
         $context->setParameter('_locale', $current);
 
-        return (new PageMetadataBuilder(new RichTextSanitizer(), new UrlGenerator($routes, $context), $channelContext, $localeContext))->build($page);
+        $urlGenerator = new UrlGenerator($routes, $context);
+        if ($inSession) {
+            $router = $this->createStub(RouterInterface::class);
+            $router->method('generate')->willReturnCallback($urlGenerator->generate(...));
+            $urlGenerator = new LocaleStrippingRouter($router, $localeContext);
+        }
+
+        return (new PageMetadataBuilder(new RichTextSanitizer(), $urlGenerator, $channelContext, $localeContext))->build($page);
     }
 
     /** @param array<string, string|null> $slugs by language */

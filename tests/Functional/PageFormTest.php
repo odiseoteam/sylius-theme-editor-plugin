@@ -65,6 +65,33 @@ final class PageFormTest extends ThemeEditorTestCase
         self::assertFalse($this->page()->isHiddenFromSearch());
     }
 
+    public function testANewPageNeedsNoneOfIt(): void
+    {
+        $crawler = $this->client->request('GET', '/admin/pages/new');
+        $this->client->submit($crawler->filter(sprintf('form[name="%s"]', self::FORM))->form([
+            self::FORM . '[code]' => 'shipping',
+            self::FORM . '[translations][en_US][title]' => 'Shipping',
+            self::FORM . '[translations][en_US][slug]' => 'shipping-costs',
+            self::FORM . '[translations][es_ES][metaTitle]' => '  ',
+        ]));
+        self::assertResponseRedirects();
+
+        $page = $this->entityManager()->getRepository(Page::class)->findOneBy(['code' => 'shipping']);
+        self::assertInstanceOf(Page::class, $page);
+        self::assertFalse($page->isHiddenFromSearch());
+        self::assertSame(['en_US'], $page->getTranslations()->getKeys());
+    }
+
+    public function testALanguageNeedsMoreThanItsSearchTitle(): void
+    {
+        $crawler = $this->client->request('GET', sprintf('/admin/pages/%d/edit', $this->page()->getId()));
+        $form = $crawler->filter(sprintf('form[name="%s"]', self::FORM))->form([self::FORM . '[translations][fr_FR][metaTitle]' => 'Des vêtements']);
+        $this->client->submit($form);
+
+        self::assertResponseIsUnprocessable();
+        self::assertAnySelectorTextContains('.invalid-feedback', 'Enter a title.');
+    }
+
     public function testTheDateOfATextIsTheOneOfItsLanguage(): void
     {
         $this->submit(['[translations][en_US][content]' => '<p>We make better clothes.</p>']);

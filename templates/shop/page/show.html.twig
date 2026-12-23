@@ -5,7 +5,7 @@
     {% hook 'sylius_shop.theme_editor_page.show#metatags' with { page } %}
 {% endblock %}
 
-{% block title %}{% if page.translation.metaTitle %}{{ page.translation.metaTitle }}{% else %}{{ page.title }} | {{ parent() }}{% endif %}{% endblock %}
+{% block title %}{% if page.translation.metaTitle is not null %}{{ page.translation.metaTitle }}{% else %}{{ page.title }} | {{ parent() }}{% endif %}{% endblock %}
 
 {% block content %}
     {% hook 'sylius_shop.theme_editor_page.show' with { page } %}

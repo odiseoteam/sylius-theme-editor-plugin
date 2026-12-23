@@ -33,12 +33,12 @@ final class PageMetadataBuilder
         $title = $translation->getMetaTitle() ?? (string) $translation->getTitle();
         $description = $translation->getMetaDescription() ?? $this->summary((string) $translation->getContent());
         if ($page->isHiddenFromSearch()) {
-            return new PageMetadata($title, $description, true, null, [], null);
+            return new PageMetadata($title, $description, null, [], null);
         }
 
         $url = $this->urlGenerator->generate(self::ROUTE, ['slug' => $translation->getSlug()], UrlGeneratorInterface::ABSOLUTE_URL);
 
-        return new PageMetadata($title, $description, false, $url, $this->alternates($page), $this->structuredData($page, $translation, $title, $description, $url, $locale));
+        return new PageMetadata($title, $description, $url, $this->alternates($page), $this->structuredData($page, $translation, $title, $description, $url, $locale));
     }
 
     /** The beginning of the body, cut at a word unless that would leave too little. */
@@ -76,8 +76,8 @@ final class PageMetadataBuilder
                 continue;
             }
             $url = $this->urlGenerator->generate(self::ROUTE, ['slug' => $slugs[$code], '_locale' => $code], UrlGeneratorInterface::ABSOLUTE_URL);
-            // The address has no place for the language: the shop keeps it in the session.
-            if (str_contains($url, '?')) {
+            // A shop that keeps the language in the session has one address for all of them.
+            if (!str_contains($url, '/' . $code . '/')) {
                 return [];
             }
             $alternates[$this->language($code)] = $url;

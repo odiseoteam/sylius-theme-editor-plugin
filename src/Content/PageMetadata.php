@@ -15,7 +15,6 @@ final readonly class PageMetadata
     public function __construct(
         public string $title,
         public ?string $description,
-        public bool $hidden,
         public ?string $url,
         public array $alternates,
         public ?array $structuredData,

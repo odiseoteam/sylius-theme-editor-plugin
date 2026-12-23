@@ -64,7 +64,7 @@ class PageTranslation extends AbstractTranslation implements PageTranslationInte
 
     public function setMetaTitle(?string $metaTitle): void
     {
-        $this->metaTitle = $metaTitle;
+        $this->metaTitle = '' === $metaTitle ? null : $metaTitle;
     }
 
     public function getMetaDescription(): ?string
@@ -74,7 +74,7 @@ class PageTranslation extends AbstractTranslation implements PageTranslationInte
 
     public function setMetaDescription(?string $metaDescription): void
     {
-        $this->metaDescription = $metaDescription;
+        $this->metaDescription = '' === $metaDescription ? null : $metaDescription;
     }
 
     public function getUpdatedAt(): ?\DateTimeInterface
