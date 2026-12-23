@@ -18,8 +18,8 @@ class PageRepository extends EntityRepository implements PageRepositoryInterface
 
     public function findOneEnabledBySlug(string $slug, string $locale): ?PageInterface
     {
+        // Without selecting the translation: the page would come with that one only.
         $page = $this->createQueryBuilder('o')
-            ->addSelect('translation')
             ->innerJoin('o.translations', 'translation', 'WITH', 'translation.locale = :locale')
             ->andWhere('translation.slug = :slug')
             ->andWhere('o.enabled = true')

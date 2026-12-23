@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <doctrine-mapping xmlns="http://doctrine-project.org/schemas/orm/doctrine-mapping"
                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                  xmlns:gedmo="http://gediminasm.org/schemas/orm/doctrine-extensions-mapping"
                   xsi:schemaLocation="http://doctrine-project.org/schemas/orm/doctrine-mapping
                                       http://doctrine-project.org/schemas/orm/doctrine-mapping.xsd">
     <mapped-superclass name="Odiseo\SyliusThemeEditorPlugin\Entity\PageTranslation" table="odiseo_theme_editor_page_translation">
@@ -13,5 +14,10 @@
         <field name="title" type="string"/>
         <field name="slug" type="string"/>
         <field name="content" type="text" nullable="true"/>
+        <field name="metaTitle" type="string" column="meta_title" nullable="true"/>
+        <field name="metaDescription" type="string" column="meta_description" length="500" nullable="true"/>
+        <field name="updatedAt" type="datetime" column="updated_at" nullable="true">
+            <gedmo:timestampable on="update"/>
+        </field>
     </mapped-superclass>
 </doctrine-mapping>

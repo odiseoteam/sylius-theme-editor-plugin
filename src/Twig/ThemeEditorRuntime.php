@@ -6,8 +6,11 @@ namespace Odiseo\SyliusThemeEditorPlugin\Twig;
 
 use Odiseo\SyliusThemeEditorPlugin\Catalog\SectionCatalogProviderInterface;
 use Odiseo\SyliusThemeEditorPlugin\Content\LinkResolver;
+use Odiseo\SyliusThemeEditorPlugin\Content\PageMetadata;
+use Odiseo\SyliusThemeEditorPlugin\Content\PageMetadataBuilder;
 use Odiseo\SyliusThemeEditorPlugin\Content\RichTextSanitizer;
 use Odiseo\SyliusThemeEditorPlugin\Content\SourceResolver;
+use Odiseo\SyliusThemeEditorPlugin\Entity\PageInterface;
 use Odiseo\SyliusThemeEditorPlugin\Layout\LayoutProviderInterface;
 use Sylius\Component\Channel\Context\ChannelContextInterface;
 use Sylius\Component\Channel\Context\ChannelNotFoundException;
@@ -26,7 +29,13 @@ final class ThemeEditorRuntime implements RuntimeExtensionInterface
         private readonly SectionCatalogProviderInterface $catalogs,
         private readonly LayoutProviderInterface $layoutProvider,
         private readonly ChannelContextInterface $channelContext,
+        private readonly PageMetadataBuilder $pageMetadataBuilder,
     ) {
+    }
+
+    public function pageMetadata(PageInterface $page): PageMetadata
+    {
+        return $this->pageMetadataBuilder->build($page);
     }
 
     public function richText(mixed $html): string

@@ -1,0 +1,25 @@
+{% set metadata = odiseo_theme_editor_page_metadata(hookable_metadata.context.page) %}
+
+{% if metadata.description %}
+    <meta name="description" content="{{ metadata.description }}">
+{% endif %}
+{% if metadata.url %}
+    <link rel="canonical" href="{{ metadata.url }}">
+{% endif %}
+{% for language, url in metadata.alternates %}
+    <link rel="alternate" hreflang="{{ language }}" href="{{ url }}">
+{% endfor %}
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="{{ sylius.channel.name }}">
+<meta property="og:title" content="{{ metadata.title }}">
+{% if metadata.description %}
+    <meta property="og:description" content="{{ metadata.description }}">
+{% endif %}
+{% if metadata.url %}
+    <meta property="og:url" content="{{ metadata.url }}">
+{% endif %}
+<meta name="twitter:card" content="summary">
+{% if metadata.structuredData %}
+    {# With "<" encoded, no text can close the tag. #}
+    <script type="application/ld+json">{{ metadata.structuredData|json_encode(constant('JSON_HEX_TAG') b-or constant('JSON_UNESCAPED_SLASHES') b-or constant('JSON_UNESCAPED_UNICODE'))|raw }}</script>
+{% endif %}

@@ -21,6 +21,7 @@ This plugin lets a merchant change how a Sylius 2 shop looks from the admin: its
 - ✅ **Version history** - The last 50 published versions are kept, and any of them comes back as a draft
 - ✅ **Sections and blocks** - Hero, columns, FAQ, rich text and more, built with blocks that nest
 - ✅ **Every language of the shop** - Texts, images and links per language, over one design
+- ✅ **Pages ready to be found** - Titles, descriptions, `hreflang` and structured data in your content pages, filled in even when nobody writes them
 - ✅ **A design per channel** - Each with its own draft and its own styles
 - ✅ **Two people at once** - If somebody else changed the same part, the editor asks instead of overwriting it
 - ✅ **Nothing to undo** - Only the differences with your code are stored. Uninstall it and the shop renders as before

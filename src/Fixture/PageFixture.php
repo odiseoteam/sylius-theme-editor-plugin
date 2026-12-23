@@ -32,12 +32,13 @@ final class PageFixture extends AbstractFixture
         return 'theme_editor_page';
     }
 
-    /** @param array{code: string, title: string, slug: string, content: string, enabled: bool} $options */
+    /** @param array{code: string, title: string, slug: string, content: string, enabled: bool, meta_title: string|null, meta_description: string|null, hidden_from_search: bool} $options */
     public function load(array $options): void
     {
         $page = $this->pageRepository->findOneByCode($options['code']) ?? $this->pageFactory->createNew();
         $page->setCode($options['code']);
         $page->setEnabled($options['enabled']);
+        $page->setHiddenFromSearch($options['hidden_from_search']);
 
         // The same text in every locale: one without it would show a blank page.
         foreach ($this->localeRepository->findAll() as $locale) {
@@ -47,6 +48,8 @@ final class PageFixture extends AbstractFixture
             $translation->setTitle($options['title']);
             $translation->setSlug($options['slug']);
             $translation->setContent($options['content']);
+            $translation->setMetaTitle($options['meta_title']);
+            $translation->setMetaDescription($options['meta_description']);
         }
 
         $this->pageManager->persist($page);
@@ -61,5 +64,8 @@ final class PageFixture extends AbstractFixture
         }
         $children->scalarNode('content')->defaultValue('');
         $children->booleanNode('enabled')->defaultTrue();
+        $children->scalarNode('meta_title')->defaultNull();
+        $children->scalarNode('meta_description')->defaultNull();
+        $children->booleanNode('hidden_from_search')->defaultFalse();
     }
 }

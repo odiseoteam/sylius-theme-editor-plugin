@@ -12,4 +12,5 @@ services:
             - '@odiseo_theme_editor.catalog.provider'
             - '@odiseo_theme_editor.layout.provider'
             - '@sylius.context.channel'
+            - '@odiseo_theme_editor.content.page_metadata_builder'
         tags: ['twig.runtime']
