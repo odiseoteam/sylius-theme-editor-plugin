@@ -68,7 +68,7 @@ odiseo_theme_editor:
         version_failed: "Could not restore the version"
         assistant_changed: "An AI assistant changed this draft"
         assistant_undo: "Undo its changes"
-        assistant_undo_confirm: "Undo, with the edits made after? Confirm"
+        assistant_undo_confirm: "Later edits will be lost too. Confirm"
         assistant_undone: "Changes of the assistant undone"
         assistant_undo_failed: "Could not undo the changes of the assistant"
         draft_updated: "The draft was updated"

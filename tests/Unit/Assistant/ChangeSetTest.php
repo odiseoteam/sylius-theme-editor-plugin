@@ -48,9 +48,9 @@ final class ChangeSetTest extends TestCase
     {
         [$tree, $added] = $this->apply([[
             'action' => 'add', 'type' => 'hero', 'after' => self::BANNER,
-            'values' => ['height' => 'large'],
+            'values' => ['height' => 'large'], 'name' => ' Winter sale ',
             'blocks' => [
-                ['type' => 'heading', 'values' => ['text' => 'New season']],
+                ['type' => 'heading', 'name' => 'Offer', 'values' => ['text' => 'New season']],
                 ['type' => 'group', 'blocks' => [['type' => 'text', 'values' => ['text' => '<p>Hi</p>']]]],
             ],
         ]]);
@@ -58,6 +58,7 @@ final class ChangeSetTest extends TestCase
         self::assertCount(1, $added);
         $hero = $this->node($tree, $added[0]);
         self::assertSame(['height' => 'large'], $hero->values);
+        self::assertSame(['Winter sale', 'Offer', null], [$hero->name, $hero->children[0]->name, $hero->children[1]->name]);
         self::assertSame(['heading', 'group'], array_map(static fn (ThemeNode $node): ?string => $node->type, $hero->children));
         self::assertSame(['text' => '<p>Hi</p>'], $hero->children[1]->children[0]->values);
         self::assertSame([self::BANNER, $added[0], self::DEALS, self::HERO], $this->keys($tree));
@@ -196,6 +197,7 @@ final class ChangeSetTest extends TestCase
         yield 'invalid values' => [['action' => 'update', 'key' => self::HERO, 'values' => 'large'], 'The values have to be an object, by field.'];
         yield 'invalid visible' => [['action' => 'update', 'key' => self::HERO, 'visible' => 'no'], 'It has to be true or false.', 'visible'];
         yield 'name too long' => [['action' => 'update', 'key' => self::HERO, 'name' => str_repeat('a', 65)], 'It has to be a text of 64 characters at most, or null.', 'name'];
+        yield 'name too long in a new block' => [['action' => 'add', 'type' => 'hero', 'blocks' => [['type' => 'heading', 'name' => str_repeat('a', 65)]]], 'It has to be a text of 64 characters at most, or null.', 'blocks.0.name'];
         yield 'connected field' => [['action' => 'update', 'key' => self::BOUND, 'values' => ['text' => 'Hi']], 'It shows "product.name", from the page. Someone has to disconnect it in the editor first.', 'text'];
         yield 'design in another language' => [['action' => 'update', 'key' => self::HERO, 'values' => ['height' => 'large']], 'It is the same in every language. Change it in the default one, en_US.', 'height', 'es_ES'];
         yield 'adding in another language' => [['action' => 'add', 'type' => 'hero'], 'Things are added in the default language, en_US. Write the texts of es_ES afterwards, with "update".', null, 'es_ES'];
@@ -207,7 +209,7 @@ final class ChangeSetTest extends TestCase
         yield 'two places' => [['action' => 'add', 'type' => 'hero', 'after' => self::BANNER, 'parent' => self::HOME], 'Say one place only: "after", "before" or "parent".'];
         yield 'an error in a nested block' => [['action' => 'add', 'type' => 'hero', 'blocks' => [['type' => 'group', 'blocks' => [['type' => 'heading', 'values' => ['nope' => 1]]]]]], 'There is no such field. It has: text.', 'blocks.0.blocks.0.nope'];
         yield 'a nested block that does not go there' => [['action' => 'add', 'type' => 'hero', 'blocks' => [['type' => 'item']]], '"item" cannot go there. It accepts: heading, text, group, accordion.', 'blocks.0'];
-        yield 'a block with a property it does not take' => [['action' => 'add', 'type' => 'hero', 'blocks' => [['type' => 'heading', 'text' => 'Hi']]], 'It does not take "text". It takes: type, values, blocks.', 'blocks.0'];
+        yield 'a block with a property it does not take' => [['action' => 'add', 'type' => 'hero', 'blocks' => [['type' => 'heading', 'text' => 'Hi']]], 'It does not take "text". It takes: type, values, blocks, name.', 'blocks.0'];
         yield 'removing a section of the shop' => [['action' => 'remove', 'key' => self::DEALS], 'It is part of the shop and cannot be removed. Hide it with "update" and "visible": false.'];
         yield 'moving without a place' => [['action' => 'move', 'key' => self::HERO], 'It needs a place: "after", "before" or "parent".'];
         yield 'moving into itself' => [['action' => 'move', 'key' => self::GROUP, 'parent' => self::GROUP], 'It cannot go inside itself.'];

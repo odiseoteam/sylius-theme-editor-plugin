@@ -30,7 +30,8 @@ final class UpdateThemeSettings
 
     /** @param array<string, mixed> $values */
     public function __invoke(
-        #[Schema(type: 'object', description: 'The value of each setting to change, by its name. Null goes back to the one of the shop.')]
+        // An empty object gets to the validation as an empty array.
+        #[Schema(definition: ['type' => ['object', 'array'], 'description' => 'The value of each setting to change, by its name. Null goes back to the one of the shop.'])]
         array $values = [],
         #[Schema(description: 'The code of a one-click style to start from.')]
         ?string $style = null,

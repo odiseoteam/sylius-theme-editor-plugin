@@ -119,6 +119,16 @@ final class McpToolsTest extends ThemeEditorTestCase
         self::assertSelectorTextNotContains('body', 'New season');
     }
 
+    /** The server reads requests as arrays, and an empty object is an empty array by then. */
+    public function testAnEmptyObjectIsAccepted(): void
+    {
+        $validator = new SchemaValidator();
+        $page = $this->decode('{"page": "home", "revision": "x", "changes": [{"action": "add", "type": "hero", "values": {}, "blocks": [{"type": "heading", "values": {}}]}]}');
+        self::assertSame([], $validator->validateAgainstJsonSchema($page, $this->schema(UpdateThemePage::class)));
+        self::assertSame([], $validator->validateAgainstJsonSchema($this->decode('{"values": {}, "style": "botanic"}'), $this->schema(UpdateThemeSettings::class)));
+        self::assertStringContainsString('"lora"', (new UpdateThemeSettings($this->check(), $this->writer()))([], 'botanic'));
+    }
+
     public function testWhatIsWrongIsTold(): void
     {
         $revision = $this->revisionOfHome();

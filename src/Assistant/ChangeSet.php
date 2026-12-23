@@ -24,7 +24,7 @@ final class ChangeSet
     private const PLACES = ['after', 'before', 'parent'];
 
     private const TAKES = [
-        'add' => ['action', 'type', ...self::PLACES, 'values', 'blocks'],
+        'add' => ['action', 'type', ...self::PLACES, 'values', 'blocks', 'name'],
         'update' => ['action', 'key', 'values', 'visible', 'name'],
         'move' => ['action', 'key', ...self::PLACES],
         'remove' => ['action', 'key'],
@@ -127,12 +127,7 @@ final class ChangeSet
             is_bool($change['visible']) ? $node->visible = $change['visible'] : $this->fail('It has to be true or false.', 'visible');
         }
         if (array_key_exists('name', $change)) {
-            $name = is_string($change['name']) ? trim(strip_tags($change['name'])) : $change['name'];
-            if (null === $name || (is_string($name) && mb_strlen($name) <= DraftNormalizer::LABEL_LENGTH)) {
-                $node->name = '' === $name ? null : $name;
-            } else {
-                $this->fail(sprintf('It has to be a text of %d characters at most, or null.', DraftNormalizer::LABEL_LENGTH), 'name');
-            }
+            $this->name($node, $change['name'], 'name');
         }
 
         $isDefault = $this->locale === $this->defaultLocale;
@@ -372,6 +367,7 @@ final class ChangeSet
                 $this->noteAltered($node, $name, $value, $clean);
             }
         }
+        $this->name($node, $change['name'] ?? null, $path . 'name');
         $node->children = $isBlock
             ? $this->newBlocks($change, $this->catalog->getBlockChildren($type), $this->presets->blockChildren($this->catalog, $type), $path)
             : $this->newBlocks($change, $this->catalog->getSectionBlocks($type), $this->presets->sectionBlocks($this->catalog, $type), $path);
@@ -407,7 +403,7 @@ final class ChangeSet
                 if (!is_array($block)) {
                     throw new RequestException('It has to be an object with a type.');
                 }
-                $this->takesOnly($block, ['type', 'values', 'blocks']);
+                $this->takesOnly($block, ['type', 'values', 'blocks', 'name']);
                 $nodes[] = $this->create($this->oneOf($accepts, $block['type'] ?? null), true, $block, $at . '.');
             } catch (RequestException $exception) {
                 $this->fail($exception->getMessage(), $at);
@@ -470,6 +466,17 @@ final class ChangeSet
         }
 
         return true;
+    }
+
+    /** How the editor lists it; null for the one of its type. */
+    private function name(ThemeNode $node, mixed $name, string $path): void
+    {
+        $name = is_string($name) ? trim(strip_tags($name)) : $name;
+        if (null === $name || (is_string($name) && mb_strlen($name) <= DraftNormalizer::LABEL_LENGTH)) {
+            $node->name = '' === $name ? null : $name;
+        } else {
+            $this->fail(sprintf('It has to be a text of %d characters at most, or null.', DraftNormalizer::LABEL_LENGTH), $path);
+        }
     }
 
     private function write(ThemeNode $node, string $name, string|int|bool|null $value, bool $isCommon): void
