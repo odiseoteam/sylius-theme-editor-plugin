@@ -11,6 +11,7 @@ final class SectionOverride
      * @param array<string, mixed> $settings merged into the hookable configuration
      * @param array<string, mixed> $props merged into the component props
      * @param list<Block> $blocks
+     * @param array<string, array<string, mixed>> $translations the settings and props that are other ones in a language
      */
     public function __construct(
         public readonly string $name,
@@ -20,6 +21,7 @@ final class SectionOverride
         public readonly array $props = [],
         public readonly ?string $label = null,
         public readonly array $blocks = [],
+        public readonly array $translations = [],
     ) {
     }
 
@@ -39,6 +41,7 @@ final class SectionOverride
             $props,
             is_string($data['label'] ?? null) ? $data['label'] : null,
             Block::listFromArray($data['blocks'] ?? null),
+            Translations::fromArray($data['translations'] ?? null),
         );
     }
 
@@ -50,6 +53,7 @@ final class SectionOverride
             'disabled' => $this->disabled,
             'settings' => $this->settings,
             'props' => $this->props,
+            'translations' => $this->translations,
             'label' => $this->label,
             'blocks' => array_map(static fn (Block $block): array => $block->toArray(), $this->blocks),
         ], static fn (mixed $value): bool => null !== $value && [] !== $value && false !== $value);

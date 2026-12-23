@@ -28,6 +28,7 @@ final class LayoutAwareHookablesRegistryPass implements CompilerPassInterface
                 new Reference('odiseo_theme_editor.layout.applier'),
                 new Reference('odiseo_theme_editor.layout.preview_context'),
                 new Reference('odiseo_theme_editor.catalog.provider'),
+                new Reference('sylius.context.locale'),
             ])
         ;
     }

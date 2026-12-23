@@ -50,7 +50,11 @@ final class CatalogFactory
                 'products' => [
                     'label' => 'Products', 'category' => 'Products', 'icon' => 'tabler:layout-grid', 'template' => null, 'component' => 'sylius_shop:product:list', 'props' => ['template' => 'list.html.twig'],
                     'root' => true, 'nested' => false, 'blocks' => [], 'preset_blocks' => [],
-                    'fields' => ['limit' => ['label' => 'Limit', 'type' => 'range', 'target' => 'props', 'min' => 1, 'max' => 12], 'scheme' => self::SCHEME_FIELD],
+                    'fields' => [
+                        'heading' => ['label' => 'Heading', 'type' => 'text', 'target' => 'props'],
+                        'limit' => ['label' => 'Limit', 'type' => 'range', 'target' => 'props', 'min' => 1, 'max' => 12],
+                        'scheme' => self::SCHEME_FIELD,
+                    ],
                 ],
                 'note' => [
                     'label' => 'Note', 'category' => 'Text', 'icon' => 'tabler:align-left', 'template' => 'note.html.twig', 'component' => null, 'props' => [],

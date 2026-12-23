@@ -184,18 +184,91 @@ final class LayoutApplierTest extends TestCase
         self::assertSame(['template' => 'list.html.twig', 'limit' => 6], $section->props);
     }
 
+    public function testEachLanguageGetsItsOwnTexts(): void
+    {
+        $layout = new ZoneLayout(sections: ['latest_deals' => new SectionOverride('latest_deals', settings: ['title' => 'Deals'], translations: ['es_ES' => ['title' => 'Ofertas']])]);
+
+        self::assertSame('Ofertas', $this->titleOfDeals($layout, 'es_ES'));
+        self::assertSame('Deals', $this->titleOfDeals($layout, 'fr_FR'));
+        self::assertSame('Deals', $this->titleOfDeals($layout, null));
+    }
+
+    public function testALanguageCanHaveATextOfItsOwnOverTheOneInCode(): void
+    {
+        $layout = new ZoneLayout(sections: ['latest_deals' => new SectionOverride('latest_deals', translations: ['es_ES' => ['title' => 'Ofertas']])]);
+
+        self::assertSame('Ofertas', $this->titleOfDeals($layout, 'es_ES'));
+        self::assertSame('sylius.homepage.latest_deals', $this->titleOfDeals($layout, 'en_US'));
+    }
+
+    public function testTheTextsOfALanguageWinWhicheverTheDefaultOneIs(): void
+    {
+        $layout = new ZoneLayout(sections: ['latest_deals' => new SectionOverride('latest_deals', settings: ['title' => 'Common'], translations: ['en_US' => ['title' => 'Deals'], 'es_ES' => ['title' => 'Ofertas']])]);
+
+        self::assertSame('Deals', $this->titleOfDeals($layout, 'en_US'));
+        self::assertSame('Ofertas', $this->titleOfDeals($layout, 'es_ES'));
+        self::assertSame('Common', $this->titleOfDeals($layout, 'fr_FR'));
+    }
+
+    public function testOnlyFieldsThatCanBeTranslatedAre(): void
+    {
+        $layout = new ZoneLayout(sections: ['latest_deals' => new SectionOverride('latest_deals', props: ['limit' => 2], translations: ['es_ES' => ['limit' => 9, 'gone' => 'x']])]);
+
+        $deals = $this->byName($this->apply($layout, locale: 'es_ES'), 'latest_deals');
+
+        self::assertInstanceOf(HookableComponent::class, $deals);
+        self::assertSame(2, $deals->props['limit']);
+        self::assertArrayNotHasKey('gone', $deals->configuration);
+        self::assertArrayNotHasKey('gone', $deals->props);
+    }
+
+    public function testATextThatIsAPropIsTranslatedAsOne(): void
+    {
+        $override = new SectionOverride('grid', type: 'products', props: ['heading' => 'New'], translations: ['es_ES' => ['heading' => 'Nuevo']]);
+
+        $section = $this->applier->create(self::HOOK, $override, CatalogFactory::create(), locale: 'es_ES');
+
+        self::assertInstanceOf(HookableComponent::class, $section);
+        self::assertSame('Nuevo', $section->props['heading']);
+        self::assertArrayNotHasKey('heading', $section->configuration);
+    }
+
+    public function testTheBlocksOfAnAddedSectionAreTranslatedHoweverDeep(): void
+    {
+        $override = new SectionOverride('promo', type: 'hero', settings: ['title' => 'Sale'], translations: ['es_ES' => ['title' => 'Oferta']], blocks: [
+            new Block('g', 'group', children: [
+                new Block('h', 'heading', settings: ['text' => 'Hello'], translations: ['es_ES' => ['text' => 'Hola']]),
+                new Block('h2', 'heading', settings: ['text' => 'Hello']),
+            ]),
+        ]);
+
+        $section = $this->applier->create(self::HOOK, $override, CatalogFactory::create(), locale: 'es_ES');
+
+        self::assertNotNull($section);
+        self::assertSame('Oferta', $section->configuration['title']);
+        /** @var list<array{blocks: list<array{settings: array<string, mixed>}>}> $blocks */
+        $blocks = $section->configuration['blocks'];
+        self::assertSame([['text' => 'Hola'], ['text' => 'Hello']], array_column($blocks[0]['blocks'], 'settings'));
+    }
+
+    private function titleOfDeals(ZoneLayout $layout, ?string $locale): mixed
+    {
+        return $this->byName($this->apply($layout, locale: $locale), 'latest_deals')->configuration['title'];
+    }
+
     /**
      * @param list<AbstractHookable>|null $hookables
      *
      * @return list<AbstractHookable>
      */
-    private function apply(?ZoneLayout $layout, ?array $hookables = null): array
+    private function apply(?ZoneLayout $layout, ?array $hookables = null, ?string $locale = null): array
     {
         return $this->applier->apply(
             $hookables ?? $this->homepage(),
             [self::HOOK],
             static fn (string $zone): ?ZoneLayout => self::HOOK === $zone ? $layout : null,
             CatalogFactory::create(),
+            locale: $locale,
         );
     }
 
