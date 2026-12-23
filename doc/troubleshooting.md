@@ -27,7 +27,7 @@ server answers only the admin there, let it answer the shop too.
 ## "There is nothing to preview on this page yet"
 
 The product page needs a product in the channel, the category page a category in its menu, and the
-content page an enabled page.
+content page an enabled page, each translated to the language on screen.
 
 ## A published change does not show in the shop
 
@@ -42,6 +42,20 @@ minutes.
 
 Only the pages under `pages` can be edited, and only what is rendered by hooks. A template overridden
 without its hooks shows fewer sections. See [Extending](extending.md#a-page).
+
+## A text shows in another language
+
+That language has no text of its own, so it shows the one of the default language of the channel.
+Choose the language at the top of the editor and write it.
+
+A title of Sylius that nobody changed comes from its translations, and not every language has all of
+them.
+
+## A link goes nowhere
+
+A link to a product, a category or a page that is not translated to the language of the visitor is
+`#`: the shop has no address for it in that language. Translate it, or give the link another value in
+that language.
 
 ## A font does not change
 

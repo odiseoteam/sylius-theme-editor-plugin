@@ -142,7 +142,7 @@ yarn build
 
 The plugin adds a demo to the `default` fixtures suite: a logo, a home page with a hero, a highlighted note
 on the product page, sections in color schemes, two content pages and one change waiting to be
-published.
+published. Its texts are in English and in Spanish, which is added to the demo channel.
 
 ```bash
 bin/console sylius:fixtures:load

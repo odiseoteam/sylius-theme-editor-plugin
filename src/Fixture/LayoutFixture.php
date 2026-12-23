@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Odiseo\SyliusThemeEditorPlugin\Fixture;
 
+use Doctrine\Persistence\ObjectManager;
 use Odiseo\SyliusThemeEditorPlugin\Content\MediaLibrary;
 use Odiseo\SyliusThemeEditorPlugin\Layout\DocumentRevision;
 use Odiseo\SyliusThemeEditorPlugin\Layout\LayoutStorageInterface;
@@ -12,6 +13,8 @@ use Odiseo\SyliusThemeEditorPlugin\Scope\LayoutScopeResolverInterface;
 use Sylius\Bundle\FixturesBundle\Fixture\AbstractFixture;
 use Sylius\Component\Channel\Repository\ChannelRepositoryInterface;
 use Sylius\Component\Core\Model\ChannelInterface;
+use Sylius\Component\Locale\Model\LocaleInterface;
+use Sylius\Resource\Doctrine\Persistence\RepositoryInterface;
 use Symfony\Component\Config\Definition\Builder\ArrayNodeDefinition;
 use Symfony\Component\Config\FileLocatorInterface;
 
@@ -24,13 +27,18 @@ final class LayoutFixture extends AbstractFixture
 {
     private const MEDIA_PREFIX = 'media:';
 
-    /** @param ChannelRepositoryInterface<ChannelInterface> $channelRepository */
+    /**
+     * @param ChannelRepositoryInterface<ChannelInterface> $channelRepository
+     * @param RepositoryInterface<LocaleInterface> $localeRepository
+     */
     public function __construct(
         private readonly LayoutStorageInterface $storage,
         private readonly LayoutScopeResolverInterface $scopes,
         private readonly ChannelRepositoryInterface $channelRepository,
         private readonly MediaLibrary $mediaLibrary,
         private readonly FileLocatorInterface $fileLocator,
+        private readonly RepositoryInterface $localeRepository,
+        private readonly ObjectManager $channelManager,
     ) {
     }
 
@@ -39,7 +47,7 @@ final class LayoutFixture extends AbstractFixture
         return 'theme_editor_layout';
     }
 
-    /** @param array{channel: string|null, theme: array<string, mixed>, zones: array<string, Document>, draft_zones: array<string, Document>, images: array<string, string>} $options */
+    /** @param array{channel: string|null, theme: array<string, mixed>, zones: array<string, Document>, draft_zones: array<string, Document>, images: array<string, string>, locales: list<string>} $options */
     public function load(array $options): void
     {
         $images = $this->import($options['images']);
@@ -50,13 +58,18 @@ final class LayoutFixture extends AbstractFixture
         $draft = array_map(static fn (array $document): array => self::withImages($document, $images), $options['draft_zones']);
 
         $criteria = null === $options['channel'] ? ['enabled' => true] : ['code' => $options['channel']];
+        $locales = [] === $options['locales'] ? [] : $this->localeRepository->findBy(['code' => $options['locales']]);
         foreach ($this->channelRepository->findBy($criteria) as $channel) {
+            foreach ($locales as $locale) {
+                $channel->addLocale($locale);
+            }
             $scope = $this->scopes->forChannel($channel);
             $this->storage->discard($scope);
             $this->save($scope, $published);
             $this->storage->publish($scope, []);
             $this->save($scope, $draft);
         }
+        $this->channelManager->flush();
     }
 
     protected function configureOptionsNode(ArrayNodeDefinition $optionsNode): void
@@ -70,6 +83,7 @@ final class LayoutFixture extends AbstractFixture
             $node->defaultValue([]);
             $node->variablePrototype();
         }
+        $children->arrayNode('locales')->info('Languages to add to those channels, among the ones the shop has.')->scalarPrototype();
     }
 
     /** @param array<string, Document> $documents */

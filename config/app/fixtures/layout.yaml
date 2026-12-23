@@ -1,5 +1,5 @@
-# A shop that already looks edited, with one change waiting to be published. Zones are written as the
-# editor stores them: only what differs from the code. Can be loaded again.
+# A shop that already looks edited, in two languages, with one change waiting to be published. Zones
+# are written as the editor stores them: only what differs from the code. Can be loaded again.
 sylius_fixtures:
     suites:
         default:
@@ -8,6 +8,8 @@ sylius_fixtures:
                     # After the channels and the pages it links to.
                     priority: -2
                     options:
+                        locales: [es_ES]
+
                         images:
                             beach: '@SyliusShopBundle/Resources/assets/images/homepage-banner.webp'
                             logo: '@OdiseoSyliusThemeEditorPlugin/config/app/fixtures/images/logo.svg'
@@ -22,11 +24,11 @@ sylius_fixtures:
                                         type: hero
                                         settings: &hero_settings { image_url: 'media:beach', height: large, alignment: right, full_width: true, scheme: soft }
                                         blocks:
-                                            - { id: heading, type: heading, settings: { text: 'New season, made to last', size: display } }
-                                            - &hero_text { id: text, type: text, settings: { text: '<p>Organic cotton, honest prices.</p>', size: large } }
-                                            - &hero_button { id: button, type: button, settings: { label: 'Shop T-shirts', link: 'taxon:t_shirts', size: large } }
+                                            - { id: heading, type: heading, settings: { text: 'New season, made to last', size: display }, translations: { es_ES: { text: 'Nueva temporada, hecha para durar' } } }
+                                            - &hero_text { id: text, type: text, settings: { text: '<p>Organic cotton, honest prices.</p>', size: large }, translations: { es_ES: { text: '<p>Algodón orgánico, precios honestos.</p>' } } }
+                                            - &hero_button { id: button, type: button, settings: { label: 'Shop T-shirts', link: 'taxon:t_shirts', size: large }, translations: { es_ES: { label: 'Ver camisetas' } } }
                                     banner: { disabled: true }
-                                    latest_deals: { settings: { title: "This week's picks" } }
+                                    latest_deals: { settings: { title: "This week's picks" }, translations: { es_ES: { title: 'Lo que elegimos esta semana' } } }
                                     demo_benefits:
                                         type: columns
                                         settings: { scheme: soft }
@@ -41,40 +43,40 @@ sylius_fixtures:
                                                     settings: { alignment: center }
                                                     blocks:
                                                         - { id: shipping_icon, type: icon, settings: { icon: truck, color: '#0f766e' } }
-                                                        - { id: shipping_title, type: heading, settings: { text: 'Free shipping', size: h3 } }
-                                                        - { id: shipping_text, type: text, settings: { text: '<p>On every order over $50.</p>' } }
+                                                        - { id: shipping_title, type: heading, settings: { text: 'Free shipping', size: h3 }, translations: { es_ES: { text: 'Envío gratis' } } }
+                                                        - { id: shipping_text, type: text, settings: { text: '<p>On every order over $50.</p>' }, translations: { es_ES: { text: '<p>En todos los pedidos de más de $50.</p>' } } }
                                                   - id: materials
                                                     type: group
                                                     settings: { alignment: center }
                                                     blocks:
                                                         - { id: materials_icon, type: icon, settings: { icon: leaf, color: '#0f766e' } }
-                                                        - { id: materials_title, type: heading, settings: { text: 'Better materials', size: h3 } }
-                                                        - { id: materials_text, type: text, settings: { text: '<p>Organic cotton and recycled denim.</p>' } }
+                                                        - { id: materials_title, type: heading, settings: { text: 'Better materials', size: h3 }, translations: { es_ES: { text: 'Mejores materiales' } } }
+                                                        - { id: materials_text, type: text, settings: { text: '<p>Organic cotton and recycled denim.</p>' }, translations: { es_ES: { text: '<p>Algodón orgánico y tela vaquera reciclada.</p>' } } }
                                                   - id: returns
                                                     type: group
                                                     settings: { alignment: center }
                                                     blocks:
                                                         - { id: returns_icon, type: icon, settings: { icon: refresh, color: '#0f766e' } }
-                                                        - { id: returns_title, type: heading, settings: { text: '30 days to return', size: h3 } }
-                                                        - { id: returns_text, type: text, settings: { text: '<p>Changed your mind? No questions asked.</p>' } }
+                                                        - { id: returns_title, type: heading, settings: { text: '30 days to return', size: h3 }, translations: { es_ES: { text: '30 días para devolver' } } }
+                                                        - { id: returns_text, type: text, settings: { text: '<p>Changed your mind? No questions asked.</p>' }, translations: { es_ES: { text: '<p>¿Has cambiado de idea? Sin preguntas.</p>' } } }
                                     demo_space: { type: spacer, settings: { height: 64 } }
                                     new_collection: { disabled: true }
                                     demo_faq:
                                         type: faq
                                         settings: { width: narrow }
                                         blocks:
-                                            - { id: title, type: heading, settings: { text: 'Good to know' } }
+                                            - { id: title, type: heading, settings: { text: 'Good to know' }, translations: { es_ES: { text: 'Bueno saberlo' } } }
                                             - id: questions
                                               type: accordion
                                               blocks:
-                                                  - { id: delivery, type: accordion_item, settings: { title: 'How long does delivery take?', text: '<p>Three to five working days. Express orders arrive the next one.</p>', open: true } }
-                                                  - { id: sizes, type: accordion_item, settings: { title: 'What if the size is wrong?', text: '<p>Send it back within 30 days and we swap it for free.</p>' } }
-                                                  - { id: care, type: accordion_item, settings: { title: 'How do I make it last?', text: '<p>Wash it cold, inside out, and let it dry in the shade.</p>' } }
+                                                  - { id: delivery, type: accordion_item, settings: { title: 'How long does delivery take?', text: '<p>Three to five working days. Express orders arrive the next one.</p>', open: true }, translations: { es_ES: { title: '¿Cuánto tarda el envío?', text: '<p>De tres a cinco días laborables. Los pedidos exprés llegan al día siguiente.</p>' } } }
+                                                  - { id: sizes, type: accordion_item, settings: { title: 'What if the size is wrong?', text: '<p>Send it back within 30 days and we swap it for free.</p>' }, translations: { es_ES: { title: '¿Y si la talla no es la correcta?', text: '<p>Devuélvelo en 30 días y te lo cambiamos gratis.</p>' } } }
+                                                  - { id: care, type: accordion_item, settings: { title: 'How do I make it last?', text: '<p>Wash it cold, inside out, and let it dry in the shade.</p>' }, translations: { es_ES: { title: '¿Cómo hago para que dure?', text: '<p>Lávalo en frío, del revés, y déjalo secar a la sombra.</p>' } } }
 
                             sylius_shop.product.show.content.info.summary:
                                 order: [header, average_rating, prices, catalog_promotions, add_to_cart, demo_shipping, short_description]
                                 sections:
-                                    demo_shipping: { type: note, settings: { text: 'Free shipping over $50. Order before noon and it leaves today.', style: highlight } }
+                                    demo_shipping: { type: note, settings: { text: 'Free shipping over $50. Order before noon and it leaves today.', style: highlight }, translations: { es_ES: { text: 'Envío gratis a partir de $50. Pide antes del mediodía y sale hoy.' } } }
 
                             sylius_shop.base.header:
                                 sections:
@@ -87,9 +89,9 @@ sylius_fixtures:
                                         type: rich_text
                                         settings: { scheme: brand, padding: 48 }
                                         blocks:
-                                            - { id: title, type: heading, settings: { text: 'Clothes you keep', size: h3 } }
-                                            - { id: text, type: text, settings: { text: '<p>We design every piece ourselves and make it in small batches.</p>' } }
-                                            - { id: button, type: button, settings: { label: 'Our story', link: 'page:about-us', style: outline } }
+                                            - { id: title, type: heading, settings: { text: 'Clothes you keep', size: h3 }, translations: { es_ES: { text: 'Ropa que se queda contigo' } } }
+                                            - { id: text, type: text, settings: { text: '<p>We design every piece ourselves and make it in small batches.</p>' }, translations: { es_ES: { text: '<p>Diseñamos cada prenda y la fabricamos en tiradas pequeñas.</p>' } } }
+                                            - { id: button, type: button, settings: { label: 'Our story', link: 'page:about-us', style: outline }, translations: { es_ES: { label: 'Nuestra historia' } } }
 
                         draft_zones:
                             sylius_shop.homepage.index:
@@ -100,6 +102,6 @@ sylius_fixtures:
                                         type: hero
                                         settings: *hero_settings
                                         blocks:
-                                            - { id: heading, type: heading, settings: { text: 'Summer sale: up to 40% off', size: display } }
+                                            - { id: heading, type: heading, settings: { text: 'Summer sale: up to 40% off', size: display }, translations: { es_ES: { text: 'Rebajas de verano: hasta un 40 % menos' } } }
                                             - *hero_text
                                             - *hero_button

@@ -5,11 +5,14 @@ declare(strict_types=1);
 namespace Tests\Odiseo\SyliusThemeEditorPlugin\Integration\Fixture;
 
 use Doctrine\DBAL\Connection;
+use Doctrine\ORM\EntityManagerInterface;
 use Odiseo\SyliusThemeEditorPlugin\Fixture\LayoutFixture;
 use Odiseo\SyliusThemeEditorPlugin\Layout\LayoutStorageInterface;
 use Odiseo\SyliusThemeEditorPlugin\Layout\SectionOverride;
 use Odiseo\SyliusThemeEditorPlugin\Layout\ZoneLayout;
 use Odiseo\SyliusThemeEditorPlugin\Scope\LayoutScope;
+use Sylius\Component\Core\Model\ChannelInterface;
+use Sylius\Component\Locale\Model\LocaleInterface;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 
 final class LayoutFixtureTest extends KernelTestCase
@@ -20,6 +23,7 @@ final class LayoutFixtureTest extends KernelTestCase
         'zones' => ['home' => ['order' => ['b', 'a'], 'sections' => ['a' => ['disabled' => true]]]],
         'draft_zones' => ['home' => ['order' => ['b', 'a']]],
         'images' => [],
+        'locales' => [],
     ];
 
     private LayoutFixture $fixture;
@@ -101,6 +105,32 @@ final class LayoutFixtureTest extends KernelTestCase
         self::assertSame(176, $settings['logo_width']);
     }
 
+    public function testItAddsTheLanguagesTheShopHasToTheChannel(): void
+    {
+        $default = $this->channel()->getDefaultLocale()?->getCode();
+        self::assertNotNull($default);
+
+        $this->fixture->load(['locales' => ['fr_FR', 'xx_XX']] + self::OPTIONS);
+        $this->fixture->load(['locales' => ['fr_FR', 'xx_XX']] + self::OPTIONS);
+
+        $codes = array_map(static fn (LocaleInterface $locale): ?string => $locale->getCode(), $this->channel()->getLocales()->toArray());
+        self::assertSame(['fr_FR'], array_values(array_intersect($codes, ['fr_FR', 'xx_XX'])));
+        self::assertContains($default, $codes);
+        self::assertSame($default, $this->channel()->getDefaultLocale()?->getCode());
+    }
+
+    public function testATranslationCanHaveItsOwnImage(): void
+    {
+        $this->fixture->load([
+            'images' => ['photo' => '@SyliusShopBundle/Resources/assets/images/homepage-banner.webp'],
+            'zones' => ['home' => ['sections' => ['hero' => ['type' => 'hero', 'translations' => ['es_ES' => ['image_url' => 'media:photo']]]]]],
+        ] + self::OPTIONS);
+
+        $address = $this->hero()->translations['es_ES']['image_url'];
+        self::assertIsString($address);
+        self::assertStringStartsWith('/media/theme-editor/homepage-banner-', $address);
+    }
+
     public function testAnImageThisSyliusDoesNotHaveIsLeftOut(): void
     {
         $this->fixture->load([
@@ -109,6 +139,17 @@ final class LayoutFixtureTest extends KernelTestCase
         ] + self::OPTIONS);
 
         self::assertSame(['height' => 'large'], $this->hero()->settings);
+    }
+
+    private function channel(): ChannelInterface
+    {
+        /** @var EntityManagerInterface $manager */
+        $manager = self::getContainer()->get('doctrine.orm.entity_manager');
+        $manager->clear();
+        $channel = $manager->getRepository(ChannelInterface::class)->findOneBy(['code' => 'FASHION_WEB']);
+        self::assertInstanceOf(ChannelInterface::class, $channel);
+
+        return $channel;
     }
 
     private function hero(): SectionOverride
