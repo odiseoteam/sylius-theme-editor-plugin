@@ -152,6 +152,9 @@ export class Editor {
             return error;
         }
         this.state = state;
+        // Another one when the channel lost that language while the editor was open.
+        this.ui.locale = state.locale ?? this.ui.locale;
+        this.#renderLocale();
         this.#forgetLostSelection();
         this.history = new History(this.#snapshot());
         this.tracker = new ZoneTracker(state);
@@ -272,14 +275,16 @@ export class Editor {
             this.ui.locale = code;
             const error = await this.#load();
             if (!error) {
-                rememberLocale(this.config, code);
-            } else {
-                this.ui.locale = previous;
-                if (404 === error.status) {
-                    this.#nothingIn(code);
-                }
+                rememberLocale(this.config, this.ui.locale);
+
+                return;
             }
-            this.#renderLocale();
+            this.ui.locale = previous;
+            // The tree was drawn in the other one.
+            this.sidebar.render();
+            if (404 === error.status) {
+                this.#nothingIn(code);
+            }
         });
     }
 

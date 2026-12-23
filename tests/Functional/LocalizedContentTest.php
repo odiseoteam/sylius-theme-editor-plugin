@@ -180,6 +180,26 @@ final class LocalizedContentTest extends ThemeEditorTestCase
         self::assertSame($first, $this->previewed('taxon'));
     }
 
+    public function testLinksAreSearchedInTheLanguageOnScreen(): void
+    {
+        $this->createTranslatedPage('both', ['en_US' => ['about-us', 'About us', ''], self::SPANISH => ['nosotros', 'Nosotros', '']]);
+        $this->createTranslatedPage('only_spanish', [self::SPANISH => ['envios', 'Envíos', '']]);
+
+        self::assertSame(['Nosotros'], $this->foundPages('Nosotros', self::SPANISH));
+        self::assertSame(['Envíos'], $this->foundPages('Env', self::SPANISH));
+        self::assertSame([], $this->foundPages('Nosotros', 'en_US'));
+        self::assertSame(['About us'], $this->foundPages('About', 'xx_XX'));
+
+        $this->client->request('GET', '/admin/theme-editor/_links?value=page:both&locale=es_ES');
+        self::assertSame('{"label":"Nosotros"}', $this->client->getResponse()->getContent());
+    }
+
+    public function testTheStateSaysTheLanguageItIsIn(): void
+    {
+        self::assertSame(self::SPANISH, $this->state('home', 'locale=es_ES')['locale']);
+        self::assertSame('en_US', $this->state('home', 'locale=xx_XX')['locale']);
+    }
+
     public function testALinkToSomethingNotTranslatedGoesNowhere(): void
     {
         $this->createPage('only_english', 'shipping', 'Shipping', '');
@@ -187,6 +207,16 @@ final class LocalizedContentTest extends ThemeEditorTestCase
 
         self::assertSame('/en_US/pages/shipping', $this->shop('/en_US/')->selectLink('Read more')->attr('href'));
         self::assertSame('#', $this->shop('/es_ES/')->selectLink('Read more')->attr('href'));
+    }
+
+    /** @return list<string> */
+    private function foundPages(string $query, string $locale): array
+    {
+        $this->client->request('GET', sprintf('/admin/theme-editor/_links?type=page&q=%s&locale=%s', urlencode($query), $locale));
+        /** @var array{items: list<array{label: string}>} $answer */
+        $answer = json_decode((string) $this->client->getResponse()->getContent(), true, flags: \JSON_THROW_ON_ERROR);
+
+        return array_column($answer['items'], 'label');
     }
 
     private function previewed(string $page, string $query = ''): string

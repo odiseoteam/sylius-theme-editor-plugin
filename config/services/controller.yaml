@@ -11,6 +11,7 @@ services:
             - '@odiseo_theme_editor.content.media_library'
             - '@odiseo_theme_editor.controller.admin.csrf'
             - '@odiseo_theme_editor.editor.channel_provider'
+            - '@odiseo_theme_editor.editor.locale_provider'
 
     odiseo_theme_editor.controller.page_show:
         class: Odiseo\SyliusThemeEditorPlugin\Controller\PageShowAction

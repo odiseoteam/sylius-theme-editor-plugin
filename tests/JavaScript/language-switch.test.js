@@ -72,8 +72,13 @@ describe('changing language', () => {
         vi.spyOn(console, 'error').mockImplementation(() => {});
         const { editor, element } = await open({ answers: { es_ES: 404 } });
         const { state } = editor;
+        find(state, 'page|hero1|heading1').node.translations = { es_ES: { text: 'Profundo' } };
+        editor.ui.expanded = new Set(['page|hero1', 'page|hero1|group1']);
 
         await editor.switchLocale('es_ES');
+
+        expect(element('sidebar').textContent).toContain('Deep');
+        expect(element('sidebar').textContent).not.toContain('Profundo');
 
         expect(editor.language.locale).toBe('en_US');
         expect(editor.state).toBe(state);
@@ -101,6 +106,16 @@ describe('changing language', () => {
         const { requests } = await open({ locales: ['en_US'] });
 
         expect(requests[0].locale).toBe('en_US');
+    });
+
+    it('takes the language the server answered in', async () => {
+        // The other one was removed from the channel while the editor was open.
+        const { editor, element } = await open({ answers: { es_ES: { locale: 'en_US' } } });
+
+        await editor.switchLocale('es_ES');
+
+        expect(editor.language.locale).toBe('en_US');
+        expect(element('locale-label').textContent).toBe('English');
     });
 
     it('keeps what was selected', async () => {

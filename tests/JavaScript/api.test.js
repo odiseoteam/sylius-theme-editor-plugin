@@ -43,6 +43,34 @@ describe('api', () => {
         expect(fetch.mock.calls[2][1].body).toBe('{"a":1}');
     });
 
+    it('renews the token with what is on screen, the last that could be loaded', async () => {
+        // Without it the server may have nothing to preview, and no token to give.
+        const fetch = vi.fn()
+            .mockResolvedValueOnce(json({ csrf: 'old' }))
+            .mockResolvedValueOnce(json({}, 404))
+            .mockResolvedValueOnce(json({}, 403))
+            .mockResolvedValueOnce(json({ csrf: 'new' }))
+            .mockResolvedValueOnce(json({}));
+        vi.stubGlobal('fetch', fetch);
+        const api = new Api(config);
+        await api.state({ resource: 'about', locale: 'es_ES' });
+        await api.state({ resource: 'about', locale: 'fr_FR' }).catch(() => {});
+
+        await api.saveDraft({}, { resource: 'about', locale: 'es_ES' });
+
+        expect(fetch.mock.calls[3][0]).toBe('/state?resource=about&locale=es_ES');
+    });
+
+    it('searches and names links in a language', async () => {
+        const fetch = vi.fn().mockResolvedValue(json({ items: [], label: 'x' }));
+        vi.stubGlobal('fetch', fetch);
+
+        await new Api(config).links('page', 'a', 'es_ES');
+        await new Api(config).linkLabel('page:a', 'es_ES');
+
+        expect(fetch.mock.calls.map(([url]) => url)).toEqual(['/links?type=page&q=a&locale=es_ES', '/links?value=page%3Aa&locale=es_ES']);
+    });
+
     it('tells the resource and the language on screen, when there are', async () => {
         const fetch = vi.fn().mockResolvedValue(json({}));
         vi.stubGlobal('fetch', fetch);

@@ -34,7 +34,7 @@ final class FieldCleanerTest extends TestCase
             'scheme' => CatalogFactory::SCHEME_FIELD,
         ];
 
-        self::assertSame($expected, (new FieldCleaner(new RichTextSanitizer()))->translations($fields, $sent, ['en_US', 'es_ES']));
+        self::assertSame($expected, (new FieldCleaner(new RichTextSanitizer()))->translations($fields, $sent));
     }
 
     /** @return iterable<string, array{mixed, array<string, array<string, mixed>>}> */
@@ -49,7 +49,8 @@ final class FieldCleanerTest extends TestCase
         yield 'design' => [['es_ES' => ['scheme' => 'dark']], []];
         yield 'a text that is the same in every language' => [['es_ES' => ['fixed' => 'x']], []];
         yield 'a field that does not exist' => [['es_ES' => ['gone' => 'x']], []];
-        yield 'a language the channel does not have' => [['xx_XX' => ['title' => 'x']], []];
+        yield 'several languages' => [['fr_FR' => ['title' => 'Salut'], 'es' => ['title' => 'Hola']], ['fr_FR' => ['title' => 'Salut'], 'es' => ['title' => 'Hola']]];
+        yield 'not a language' => [['../x' => ['title' => 'x'], 3 => ['title' => 'x'], '' => ['title' => 'x']], []];
         yield 'not a map' => ['x', []];
         yield 'a language that is not a map' => [['es_ES' => 'x'], []];
         yield 'nothing' => [null, []];

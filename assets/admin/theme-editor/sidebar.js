@@ -200,7 +200,7 @@ export class Sidebar {
         const list = h('div', { class: 'te-picker-items' });
         const { input, box } = searchBox(editor, editor.t('search_resource'));
         const fill = async () => {
-            const items = await editor.api.links(type, input.value.trim()).catch((error) => editor.report(error) ?? []);
+            const items = await editor.api.links(type, input.value.trim(), editor.language.locale).catch((error) => editor.report(error) ?? []);
             list.replaceChildren(...(items.length > 0
                 ? items.map((item) => menuItem(editor, item.label, LINK_ICONS[type], () => editor.previewWith(item.value.slice(type.length + 1))))
                 : [emptyMessage(editor)]));

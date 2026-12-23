@@ -66,7 +66,17 @@ export class Inspector {
             tag: `${node.key}:${language.locale}:${field.name}`,
             sidebar: ['text', 'title', 'label'].includes(field.name),
             inspector: false,
-        }), bindings, inOther && field.name in node.values ? editor.localeName(language.defaultLocale) : null));
+        }), bindings, inOther ? this.#inherited(node, field) : null));
+    }
+
+    /** What an empty field says in another language: where the value it shows comes from. */
+    #inherited(node, field) {
+        const { editor } = this;
+        const { t } = editor;
+        const { defaultLocale } = editor.language;
+        const isOfDefault = field.name in node.values && !(field.name in (node.translations[defaultLocale] ?? {}));
+
+        return isOfDefault ? t('empty_same_as_language').replace('{language}', editor.localeName(defaultLocale)) : t('empty_uses_original');
     }
 
     #nameInput(node) {

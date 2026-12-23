@@ -115,9 +115,11 @@ final class UnavailableContent
     private function translations(array $translations, array $before, array $fields, array $locales): array
     {
         foreach ($before as $locale => $values) {
-            $kept = in_array($locale, $locales, true) ? array_diff_key($values, $fields) : $values;
+            $sent = $translations[$locale] ?? [];
+            // Of a language the channel has, what was not sent was emptied.
+            $kept = array_diff_key($values, in_array($locale, $locales, true) ? $fields : $sent);
             if ([] !== $kept) {
-                $translations[$locale] = $kept + ($translations[$locale] ?? []);
+                $translations[$locale] = $kept + $sent;
             }
         }
 

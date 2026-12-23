@@ -117,6 +117,7 @@ odiseo_theme_editor:
         language_note: "Estás escribiendo los textos en {language}. El diseño, el orden y lo que está oculto son iguales en todos los idiomas."
         language_no_fields: "No hay nada para traducir acá."
         empty_same_as_language: "Vacío: igual que en {language}."
+        use_common_value: "Usar el valor común"
         nothing_in_language: "Esta página no tiene nada para mostrar en {language}."
         image_invalid: "Este archivo no es una imagen aceptada. Usá JPG, PNG, WebP, GIF, AVIF o un SVG sin scripts ni archivos externos."
         image_too_large: "La imagen es demasiado grande. El límite es {limit}."

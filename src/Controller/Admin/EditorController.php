@@ -131,6 +131,7 @@ final class EditorController
 
         return new JsonResponse([
             'csrf' => $this->csrf->token(),
+            'locale' => $this->locale($request, $channel),
             'page' => ['code' => $page, 'label' => $this->translator->trans($definition['label']), 'resource' => $definition['resource']],
         ] + $preview + $this->stateBuilder->build($this->scopes->forChannel($channel), $page, $this->locale($request, $channel)));
     }

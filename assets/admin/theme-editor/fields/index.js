@@ -26,15 +26,17 @@ const CONTROLS = {
     font: { render: select, inline: true },
 };
 const BINDABLE = ['text', 'textarea', 'richtext'];
+// Something is always chosen: they need a way back to the common value.
+const NEVER_EMPTY = ['select', 'segmented', 'toggle', 'font'];
 
 let sequence = 0;
 
 /**
  * The control of a field. It writes straight into `values` and calls `onChange`.
  *
- * @param inheritedFrom the language whose value an empty field shows, when it is another one
+ * @param inherited in another language, what tells where the value of an empty field comes from
  */
-export function fieldControl(editor, field, values, defaults, onChange, bindings = null, inheritedFrom = null) {
+export function fieldControl(editor, field, values, defaults, onChange, bindings = null, inherited = null) {
     if ('header' === field.type) {
         return h('h4', { class: 'te-field-header' }, field.label);
     }
@@ -53,7 +55,7 @@ export function fieldControl(editor, field, values, defaults, onChange, bindings
         id,
         field,
         placeholder: null === fallback ? null : String(fallback),
-        inherited: inheritedFrom && editor.t('empty_same_as_language').replace('{language}', inheritedFrom),
+        inherited,
         get value() {
             return values[field.name];
         },
@@ -73,15 +75,26 @@ export function fieldControl(editor, field, values, defaults, onChange, bindings
     return h('div', { class: `te-field${control.inline ? ' te-field--inline' : ''}` },
         h('label', { for: control.unlabelled ? null : id }, field.label),
         element,
-        hint(editor, field, fallback, inheritedFrom),
+        inherited && NEVER_EMPTY.includes(field.type)
+            ? h('button', { type: 'button', class: 'te-reset', onclick: () => reset(editor, field, values, onChange) }, editor.t('use_common_value'))
+            : hint(editor, field, fallback, inherited),
     );
 }
 
-function hint(editor, field, fallback, inheritedFrom) {
-    // An image says it itself, next to the one it shows.
-    if (inheritedFrom && 'image' !== field.type) {
-        return h('div', { class: 'te-hint' }, editor.t('empty_same_as_language').replace('{language}', inheritedFrom));
+function reset(editor, field, values, onChange) {
+    delete values[field.name];
+    onChange();
+    editor.inspector.render();
+}
+
+function hint(editor, field, fallback, inherited) {
+    if (null === fallback) {
+        return null;
+    }
+    if (inherited) {
+        // An image says it itself, next to the one it shows.
+        return 'image' !== field.type && h('div', { class: 'te-hint' }, inherited);
     }
 
-    return !inheritedFrom && ['text', 'textarea', 'url'].includes(field.type) && null !== fallback && h('div', { class: 'te-hint' }, editor.t('empty_uses_original'));
+    return ['text', 'textarea', 'url'].includes(field.type) && h('div', { class: 'te-hint' }, editor.t('empty_uses_original'));
 }

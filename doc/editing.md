@@ -151,6 +151,9 @@ On a Mac, <kbd>⌘</kbd> instead of <kbd>Ctrl</kbd>.
 
 - A text cannot be left blank in one language only: empty, it shows the one of the default language.
 - The logo and the theme settings are the same in every language.
+- The texts of the default language are also the ones a language without its own shows. If the default
+  language of the channel changes, write the texts of the previous one in its place first: until then,
+  a text that was never translated is shared by both, and changing it changes it for both.
 - In a shop that keeps the language in the session and not in the address
   (`sylius_shop.locale_switcher: storage`), the preview is always in the same language.
 - There is no history of published versions.

@@ -89,6 +89,9 @@ html:has(.te-body), .te-body { overflow: hidden; }
 .te-inspector-body > .te-field-header:first-child, .te-accordion-body > .te-field-header:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
 .te-field .form-control, .te-field .form-select { font-size: 13px; }
 .te-language-note { margin: 0 0 16px; padding: 8px 10px; font-size: 12px; background: color-mix(in srgb, var(--te-accent) 12%, transparent); border-radius: 8px; }
+.te-reset { justify-self: start; padding: 0; color: var(--te-accent); font-size: 12px; background: transparent; border: 0; }
+.te-field--inline .te-reset { grid-column: 2; }
+.te-reset:hover { text-decoration: underline; }
 .te-hint { margin-top: 4px; color: var(--te-muted); font-size: 12px; }
 .te-segmented { display: flex; padding: 2px; background: var(--te-hover); border: 1px solid var(--te-line); border-radius: 8px; }
 .te-segmented button { flex: 1; min-width: 0; padding: 4px 6px; overflow: hidden; color: inherit; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; background: transparent; border: 0; border-radius: 6px; }

@@ -26,7 +26,8 @@ What a language changes goes next to the settings, in sections and blocks, by lo
 
 `settings` holds the common value, the one a language without its own shows. The editor writes the
 default language of the channel there, unless `translations` already has that language: it happens when
-the default one changed, and then that version is edited, because it is what the shop shows.
+the default one changed, and then that version is edited, because it is what the shop shows. Which
+language `settings` was written in is not stored.
 
 They are in `odiseo_theme_editor_layout`, by scope (`channel:WEB`), zone and stage (`live` or
 `draft`). The draft holds only the zones that changed. Publishing copies them over the live ones.

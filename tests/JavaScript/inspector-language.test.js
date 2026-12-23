@@ -82,6 +82,28 @@ describe('the settings of a block in another language', () => {
         expect(node.translations.es_ES).toEqual({});
     });
 
+    it('does not name a language that shows something else', async () => {
+        // The default language has its own version: what an empty field shows is not that one.
+        await open([text], { text: 'Hello' }, { en_US: { text: 'Hi' } });
+
+        expect(inspector().querySelector('input').placeholder).toBe('Hello');
+        expect(inspector().querySelector('.te-hint').textContent).toBe('empty_uses_original');
+    });
+
+    it('a choice, which is never empty, can go back to the common one', async () => {
+        const field = { name: 'size', label: 'Size', type: 'segmented', options: { small: 'Small', large: 'Large' }, translatable: true };
+        const node = await open([field], { size: 'small' });
+        const shown = () => inspector().querySelector('[aria-checked="true"]').dataset.value;
+        expect(shown()).toBe('small');
+
+        inspector().querySelector('[data-value="large"]').click();
+        expect(node.translations).toEqual({ es_ES: { size: 'large' } });
+
+        inspector().querySelector('.te-reset').click();
+        expect(node.translations).toEqual({ es_ES: {} });
+        expect(shown()).toBe('small');
+    });
+
     it('hints the common link', async () => {
         await open([{ name: 'link', label: 'Link', type: 'link', translatable: true }], { link: 'https://example.com/en' });
 
