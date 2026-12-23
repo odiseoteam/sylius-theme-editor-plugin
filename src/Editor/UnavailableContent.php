@@ -12,12 +12,16 @@ use Odiseo\SyliusThemeEditorPlugin\Layout\ZoneLayout;
 
 /**
  * What is stored but the editor cannot show, because the plugin or the configuration that defined it
- * is not there. Saving a zone keeps it in its place, so it is back as soon as they are.
+ * is not there, or the channel does not have that language anymore. Saving a zone keeps it in its
+ * place, so it is back as soon as they are.
  */
 final class UnavailableContent
 {
-    /** @param list<string> $code the sections of the hook configured in code */
-    public function keepIn(ZoneLayout $layout, ZoneLayout $stored, SectionCatalog $catalog, string $hook, array $code): ZoneLayout
+    /**
+     * @param list<string> $code the sections of the hook configured in code
+     * @param list<string> $locales the languages of the channel
+     */
+    public function keepIn(ZoneLayout $layout, ZoneLayout $stored, SectionCatalog $catalog, string $hook, array $code, array $locales = []): ZoneLayout
     {
         $isUnavailable = static function (string $name) use ($stored, $catalog, $code): bool {
             $type = ($stored->sections[$name] ?? null)?->type;
@@ -28,7 +32,7 @@ final class UnavailableContent
         $sections = [];
         foreach ($layout->sections as $name => $section) {
             $before = $stored->sections[$name] ?? null;
-            $sections[$name] = $before?->type === $section->type && null !== $before ? $this->section($section, $before, $catalog, $hook) : $section;
+            $sections[$name] = $before?->type === $section->type && null !== $before ? $this->section($section, $before, $catalog, $hook, $locales) : $section;
         }
         foreach ($stored->sections as $name => $section) {
             if (!isset($sections[$name]) && $isUnavailable((string) $name)) {
@@ -42,7 +46,8 @@ final class UnavailableContent
         return new ZoneLayout([] === $unavailable ? $layout->order : $this->order($stored->order, $shown, $unavailable), $sections);
     }
 
-    private function section(SectionOverride $section, SectionOverride $before, SectionCatalog $catalog, string $hook): SectionOverride
+    /** @param list<string> $locales */
+    private function section(SectionOverride $section, SectionOverride $before, SectionCatalog $catalog, string $hook, array $locales): SectionOverride
     {
         $fields = $catalog->getFields($hook, $section->name, $section->type);
 
@@ -53,7 +58,8 @@ final class UnavailableContent
             array_diff_key($before->settings, $fields) + $section->settings,
             array_diff_key($before->props, $fields) + $section->props,
             $section->label,
-            null === $section->type ? [] : $this->blocks($section->blocks, $before->blocks, $this->byId($before->blocks), $catalog->getSectionBlocks($section->type), $catalog),
+            null === $section->type ? [] : $this->blocks($section->blocks, $before->blocks, $this->byId($before->blocks), $catalog->getSectionBlocks($section->type), $catalog, $locales),
+            $this->translations($section->translations, $before->translations, $fields, $locales),
         );
     }
 
@@ -62,23 +68,26 @@ final class UnavailableContent
      * @param list<Block> $before what their container held
      * @param array<string, Block> $stored every block the section held: they move between containers
      * @param list<string> $allowed block types the container accepts
+     * @param list<string> $locales
      *
      * @return list<Block>
      */
-    private function blocks(array $blocks, array $before, array $stored, array $allowed, SectionCatalog $catalog): array
+    private function blocks(array $blocks, array $before, array $stored, array $allowed, SectionCatalog $catalog, array $locales): array
     {
         $result = [];
         foreach ($blocks as $block) {
             $previous = $stored[$block->id] ?? null;
             $known = $previous?->type === $block->type;
+            $fields = $catalog->getBlockType($block->type)['fields'] ?? [];
             $result[$block->id] = new Block(
                 $block->id,
                 $block->type,
                 $block->disabled,
-                ($known ? array_diff_key($previous->settings, $catalog->getBlockType($block->type)['fields'] ?? []) : []) + $block->settings,
+                ($known ? array_diff_key($previous->settings, $fields) : []) + $block->settings,
                 $block->label,
                 $block->bindings,
-                $this->blocks($block->children, $known ? $previous->children : [], $stored, $catalog->getBlockChildren($block->type), $catalog),
+                $this->blocks($block->children, $known ? $previous->children : [], $stored, $catalog->getBlockChildren($block->type), $catalog, $locales),
+                $this->translations($block->translations, $known ? $previous->translations : [], $fields, $locales),
             );
         }
 
@@ -93,6 +102,26 @@ final class UnavailableContent
         $order = $this->order(array_map(static fn (Block $block): string => $block->id, $before), $shown, $unavailable);
 
         return array_map(static fn (string $id): Block => $result[$id], $order);
+    }
+
+    /**
+     * @param array<string, array<string, mixed>> $translations
+     * @param array<string, array<string, mixed>> $before
+     * @param array<string, mixed> $fields the ones there are
+     * @param list<string> $locales
+     *
+     * @return array<string, array<string, mixed>>
+     */
+    private function translations(array $translations, array $before, array $fields, array $locales): array
+    {
+        foreach ($before as $locale => $values) {
+            $kept = in_array($locale, $locales, true) ? array_diff_key($values, $fields) : $values;
+            if ([] !== $kept) {
+                $translations[$locale] = $kept + ($translations[$locale] ?? []);
+            }
+        }
+
+        return $translations;
     }
 
     /**

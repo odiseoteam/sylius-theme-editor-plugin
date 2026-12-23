@@ -108,4 +108,25 @@ final class FieldCleaner
 
         return [$settings, $props];
     }
+
+    /**
+     * Cleans what a section or a block says in each language.
+     *
+     * @param array<string, Field> $fields
+     * @param list<string> $locales the ones it can be written in
+     *
+     * @return array<string, array<string, mixed>> by locale and field, without the languages that say nothing
+     */
+    public function translations(array $fields, mixed $translations, array $locales): array
+    {
+        $fields = array_filter($fields, SectionCatalog::isTranslatable(...));
+        $result = [];
+        foreach ($locales as $locale) {
+            $values = is_array($translations) ? ($translations[$locale] ?? null) : null;
+            [$settings, $props] = $this->split($fields, is_array($values) ? $values : []);
+            $result[$locale] = $settings + $props;
+        }
+
+        return array_filter($result);
+    }
 }

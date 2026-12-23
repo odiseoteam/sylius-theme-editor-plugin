@@ -256,6 +256,61 @@ final class DraftNormalizerTest extends TestCase
         ]], [self::HOOK => $stored]));
     }
 
+    public function testTheTextsOfEachLanguageAreStoredInSectionsAndBlocks(): void
+    {
+        $document = $this->home([
+            ['id' => 'banner', 'type' => null],
+            // Nothing else differs from the code.
+            ['id' => 'latest_deals', 'type' => null, 'translations' => ['es_ES' => ['title' => ' Ofertas ', 'limit' => 9]]],
+            ['id' => 'promo', 'type' => 'hero', 'translations' => ['es_ES' => ['title' => '']], 'blocks' => [
+                ['id' => 'g', 'type' => 'group', 'blocks' => [
+                    ['id' => 'h', 'type' => 'heading', 'values' => ['text' => 'Hello'], 'translations' => ['es_ES' => ['text' => 'Hola'], 'xx_XX' => ['text' => 'x']]],
+                ]],
+            ]],
+        ]);
+
+        self::assertSame(['translations' => ['es_ES' => ['title' => 'Ofertas']]], $this->section($document, 'latest_deals'));
+        self::assertSame(['type' => 'hero', 'blocks' => [
+            ['id' => 'g', 'type' => 'group', 'blocks' => [
+                ['id' => 'h', 'type' => 'heading', 'settings' => ['text' => 'Hello'], 'translations' => ['es_ES' => ['text' => 'Hola']]],
+            ]],
+        ]], $this->section($document, 'promo'));
+    }
+
+    public function testTheTextsOfALanguageTheChannelNoLongerHasAreKept(): void
+    {
+        $stored = ['order' => ['banner', 'latest_deals', 'promo'], 'sections' => [
+            'latest_deals' => ['translations' => ['es_ES' => ['title' => 'Ofertas'], 'fr_FR' => ['title' => 'Offres']]],
+            'promo' => ['type' => 'hero', 'blocks' => [['id' => 'g', 'type' => 'group', 'blocks' => [
+                ['id' => 'h', 'type' => 'heading', 'translations' => ['es_ES' => ['text' => 'Hola'], 'fr_FR' => ['text' => 'Salut']]],
+            ]]]],
+        ]];
+
+        $document = $this->documents('home', [self::HOOK => [
+            ['id' => 'banner', 'type' => null],
+            ['id' => 'latest_deals', 'type' => null],
+            ['id' => 'promo', 'type' => 'hero', 'blocks' => [['id' => 'g', 'type' => 'group', 'blocks' => [['id' => 'h', 'type' => 'heading']]]]],
+        ]], [self::HOOK => $stored])[self::HOOK];
+
+        // Spanish is a language of the channel: without texts, the merchant emptied them.
+        self::assertSame(['translations' => ['fr_FR' => ['title' => 'Offres']]], $this->section($document, 'latest_deals'));
+        self::assertSame(['type' => 'hero', 'blocks' => [['id' => 'g', 'type' => 'group', 'blocks' => [
+            ['id' => 'h', 'type' => 'heading', 'translations' => ['fr_FR' => ['text' => 'Salut']]],
+        ]]]], $this->section($document, 'promo'));
+    }
+
+    public function testTheTranslationOfAFieldNothingDefinesAnymoreIsKept(): void
+    {
+        $stored = ['sections' => ['latest_deals' => ['translations' => ['es_ES' => ['title' => 'Viejo', 'absent' => 'x']]]]];
+
+        $document = $this->documents('home', [self::HOOK => [
+            ['id' => 'banner', 'type' => null],
+            ['id' => 'latest_deals', 'type' => null, 'translations' => ['es_ES' => ['title' => 'Nuevo']]],
+        ]], [self::HOOK => $stored])[self::HOOK];
+
+        self::assertSame(['translations' => ['es_ES' => ['absent' => 'x', 'title' => 'Nuevo']]], $this->section($document, 'latest_deals'));
+    }
+
     public function testThemeSettingsTheEditorCannotShowAnymoreAreKept(): void
     {
         $draft = $this->normalizer->normalize(CatalogFactory::create(), 'home', ['theme' => ['values' => ['primary' => '#d6336c']]], [
@@ -282,7 +337,7 @@ final class DraftNormalizerTest extends TestCase
     {
         return $this->normalizer->normalize(CatalogFactory::create(), $page, [
             'zones' => array_map(static fn (array $sections): array => ['revision' => '', 'sections' => $sections], $zones),
-        ], $stored)->documents;
+        ], $stored, ['en_US', 'es_ES'])->documents;
     }
 
     /**

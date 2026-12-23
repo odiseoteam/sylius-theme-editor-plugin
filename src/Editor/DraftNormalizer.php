@@ -40,15 +40,16 @@ final class DraftNormalizer
     /**
      * @param array<mixed> $payload
      * @param array<string, Document> $stored what is being replaced, by zone
+     * @param list<string> $locales the languages of the channel
      */
-    public function normalize(SectionCatalog $catalog, string $pageCode, array $payload, array $stored): EditorDraft
+    public function normalize(SectionCatalog $catalog, string $pageCode, array $payload, array $stored, array $locales = []): EditorDraft
     {
         $zones = is_array($payload['zones'] ?? null) ? $payload['zones'] : [];
         $documents = [];
         foreach ($catalog->getRoots($pageCode) as $group => $root) {
             // Header and footer show on every page: only the template can use what this page offers.
             $sources = SectionCatalog::GROUP_TEMPLATE === $group ? array_keys($catalog->getPageSources($pageCode)) : [];
-            $this->collect($catalog, $root['hook'], 1, 'root', $zones, $stored, $documents, $sources);
+            $this->collect($catalog, $root['hook'], 1, 'root', $zones, $stored, $documents, $sources, $locales);
         }
 
         $revisions = [];
@@ -82,8 +83,9 @@ final class DraftNormalizer
      * @param array<string, Document> $stored
      * @param array<string, Document> $documents
      * @param list<string> $sources
+     * @param list<string> $locales
      */
-    private function collect(SectionCatalog $catalog, string $hook, int $depth, ?string $addable, array $zones, array $stored, array &$documents, array $sources): void
+    private function collect(SectionCatalog $catalog, string $hook, int $depth, ?string $addable, array $zones, array $stored, array &$documents, array $sources, array $locales): void
     {
         $names = $this->codeLayout->names($hook);
         if ([] === $names) {
@@ -92,15 +94,15 @@ final class DraftNormalizer
 
         $zone = $zones[$hook] ?? null;
         if (is_array($zone) && is_array($zone['sections'] ?? null)) {
-            $layout = $this->normalizeZone($catalog, $hook, $zone['sections'], $addable, $sources);
-            $documents[$hook] = $this->unavailable->keepIn($layout, ZoneLayout::fromDocument($stored[$hook] ?? []), $catalog, $hook, $names)->toDocument();
+            $layout = $this->normalizeZone($catalog, $hook, $zone['sections'], $addable, $sources, $locales);
+            $documents[$hook] = $this->unavailable->keepIn($layout, ZoneLayout::fromDocument($stored[$hook] ?? []), $catalog, $hook, $names, $locales)->toDocument();
         }
 
         if ($depth >= SectionCatalog::MAX_DEPTH) {
             return;
         }
         foreach ($names as $name) {
-            $this->collect($catalog, $hook . '.' . $name, $depth + 1, $catalog->acceptsSections($hook, $name) ? 'nested' : null, $zones, $stored, $documents, $sources);
+            $this->collect($catalog, $hook . '.' . $name, $depth + 1, $catalog->acceptsSections($hook, $name) ? 'nested' : null, $zones, $stored, $documents, $sources, $locales);
         }
     }
 
@@ -108,8 +110,9 @@ final class DraftNormalizer
      * @param array<mixed> $items every section of the hook, in order
      * @param 'root'|'nested'|null $addable
      * @param list<string> $sources
+     * @param list<string> $locales
      */
-    private function normalizeZone(SectionCatalog $catalog, string $hook, array $items, ?string $addable, array $sources): ZoneLayout
+    private function normalizeZone(SectionCatalog $catalog, string $hook, array $items, ?string $addable, array $sources, array $locales): ZoneLayout
     {
         $code = $this->codeLayout->names($hook);
         $sections = [];
@@ -124,8 +127,9 @@ final class DraftNormalizer
                 continue;
             }
 
+            $fields = $catalog->getFields($hook, $id, $type);
             [$settings, $props] = $this->cleaner->split(
-                $catalog->getFields($hook, $id, $type),
+                $fields,
                 is_array($item['values'] ?? null) ? $item['values'] : [],
             );
             $blockIds = [];
@@ -137,7 +141,8 @@ final class DraftNormalizer
                 $settings,
                 $props,
                 $this->label($item['label'] ?? null),
-                null === $type ? [] : $this->normalizeBlocks($catalog, $catalog->getSectionBlocks($type), $item['blocks'] ?? null, $blockIds, 1, $sources),
+                null === $type ? [] : $this->normalizeBlocks($catalog, $catalog->getSectionBlocks($type), $item['blocks'] ?? null, $blockIds, 1, $sources, $locales),
+                $this->cleaner->translations($fields, $item['translations'] ?? null, $locales),
             );
         }
 
@@ -166,10 +171,11 @@ final class DraftNormalizer
      * @param list<string> $allowed block types the parent accepts
      * @param array<string, true> $seen ids already used in the section
      * @param list<string> $sources
+     * @param list<string> $locales
      *
      * @return list<Block>
      */
-    private function normalizeBlocks(SectionCatalog $catalog, array $allowed, mixed $blocks, array &$seen, int $depth, array $sources): array
+    private function normalizeBlocks(SectionCatalog $catalog, array $allowed, mixed $blocks, array &$seen, int $depth, array $sources, array $locales): array
     {
         if (!is_array($blocks) || $depth > SectionCatalog::MAX_BLOCK_DEPTH) {
             return [];
@@ -197,7 +203,8 @@ final class DraftNormalizer
                 $settings,
                 $this->label($block['label'] ?? null),
                 $this->bindings($catalog, $definition['fields'], $block['bindings'] ?? null, $sources),
-                $this->normalizeBlocks($catalog, $catalog->getBlockChildren($type), $block['blocks'] ?? null, $seen, $depth + 1, $sources),
+                $this->normalizeBlocks($catalog, $catalog->getBlockChildren($type), $block['blocks'] ?? null, $seen, $depth + 1, $sources, $locales),
+                $this->cleaner->translations($definition['fields'], $block['translations'] ?? null, $locales),
             );
         }
 

@@ -45,6 +45,42 @@ final class LocalizedContentTest extends ThemeEditorTestCase
         }
     }
 
+    public function testTheTextsOfALanguageAreSavedAndPublished(): void
+    {
+        $this->saveHero(['values' => ['text' => 'New season'], 'translations' => [self::SPANISH => ['text' => 'Nueva temporada']]]);
+        self::assertResponseIsSuccessful();
+        $this->publish();
+
+        $this->shop('/es_ES/');
+        self::assertSelectorTextContains('body', 'Nueva temporada');
+        $this->shop('/en_US/');
+        self::assertSelectorTextContains('body', 'New season');
+    }
+
+    public function testALanguageThatComesBackHasItsTexts(): void
+    {
+        $this->store([self::SPANISH => ['text' => 'Nueva temporada']]);
+
+        $this->channel()->removeLocale($this->locale(self::SPANISH));
+        $this->entityManager()->flush();
+        $this->saveHero(['values' => ['text' => 'Last season']]);
+        $this->publish();
+
+        $this->channel()->addLocale($this->locale(self::SPANISH));
+        $this->entityManager()->flush();
+        $this->shop('/es_ES/');
+        self::assertSelectorTextContains('body', 'Nueva temporada');
+        $this->shop('/en_US/');
+        self::assertSelectorTextContains('body', 'Last season');
+    }
+
+    /** @param array<string, mixed> $heading what the editor sends of the heading of a hero */
+    private function saveHero(array $heading): void
+    {
+        $blocks = [['id' => 'heading', 'type' => 'heading', 'visible' => true] + $heading];
+        $this->saveSections('home', self::HOME, [...$this->homeSections(), $this->addedSection('hero_test', 'hero', [], $blocks)]);
+    }
+
     /** @param array<string, array<string, string>> $translations of the heading of a hero, published */
     private function store(array $translations): void
     {

@@ -9,6 +9,7 @@ use Odiseo\SyliusThemeEditorPlugin\Catalog\SectionCatalogProviderInterface;
 use Odiseo\SyliusThemeEditorPlugin\Content\MediaLibrary;
 use Odiseo\SyliusThemeEditorPlugin\Editor\DraftNormalizer;
 use Odiseo\SyliusThemeEditorPlugin\Editor\EditorChannelProvider;
+use Odiseo\SyliusThemeEditorPlugin\Editor\EditorLocaleProvider;
 use Odiseo\SyliusThemeEditorPlugin\Editor\EditorStateBuilder;
 use Odiseo\SyliusThemeEditorPlugin\Layout\DocumentRevision;
 use Odiseo\SyliusThemeEditorPlugin\Layout\LayoutConflictException;
@@ -55,6 +56,7 @@ final class EditorController
         private readonly SectionCatalogProviderInterface $catalogs,
         private readonly LayoutScopeResolverInterface $scopes,
         private readonly EditorChannelProvider $channels,
+        private readonly EditorLocaleProvider $locales,
         private readonly EditorStateBuilder $stateBuilder,
         private readonly DraftNormalizer $draftNormalizer,
         private readonly LayoutStorageInterface $storage,
@@ -137,7 +139,7 @@ final class EditorController
         $this->csrf->check($request);
 
         $scope = $this->scopes->forChannel($channel);
-        $draft = $this->draftNormalizer->normalize($catalog, $page, $this->payload($request), $this->storage->working($scope));
+        $draft = $this->draftNormalizer->normalize($catalog, $page, $this->payload($request), $this->storage->working($scope), array_keys($this->locales->all($channel)));
 
         try {
             $this->storage->saveDraft($scope, $draft->documents, $draft->revisions);

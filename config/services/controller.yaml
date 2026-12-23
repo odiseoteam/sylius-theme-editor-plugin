@@ -30,6 +30,7 @@ services:
             - '@odiseo_theme_editor.catalog.provider'
             - '@odiseo_theme_editor.scope.resolver'
             - '@odiseo_theme_editor.editor.channel_provider'
+            - '@odiseo_theme_editor.editor.locale_provider'
             - '@odiseo_theme_editor.editor.state_builder'
             - '@odiseo_theme_editor.editor.draft_normalizer'
             - '@odiseo_theme_editor.layout.storage'
