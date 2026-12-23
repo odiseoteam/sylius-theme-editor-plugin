@@ -28,6 +28,14 @@ services:
             - '@sylius.context.locale'
         tags: [{ name: kernel.reset, method: reset }]
 
+    odiseo_theme_editor.content.page_metadata_builder:
+        class: Odiseo\SyliusThemeEditorPlugin\Content\PageMetadataBuilder
+        arguments:
+            - '@odiseo_theme_editor.content.rich_text_sanitizer'
+            - '@router'
+            - '@sylius.context.channel'
+            - '@sylius.context.locale'
+
     odiseo_theme_editor.content.media_library:
         class: Odiseo\SyliusThemeEditorPlugin\Content\MediaLibrary
         arguments:
