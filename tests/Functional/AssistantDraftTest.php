@@ -59,7 +59,7 @@ final class AssistantDraftTest extends ThemeEditorTestCase
         $before = $this->state('home')['revisions'];
         $this->assistantHidesTheBanner();
 
-        $answer = $this->json($this->undoAssistant());
+        $answer = $this->json($this->undoAssistant($this->assistant($this->state('home'))['revision']));
 
         self::assertSame(['hasDraft' => true], $answer);
         $state = $this->state('home');
@@ -67,11 +67,22 @@ final class AssistantDraftTest extends ThemeEditorTestCase
         self::assertNull($state['assistant']);
     }
 
+    public function testUndoingAfterSomebodyEditedIsAConflict(): void
+    {
+        $this->assistantHidesTheBanner();
+        $seen = $this->assistant($this->state('home'))['revision'];
+        $this->saveSections('home', 'sylius_shop.base.header', [$this->coreSection('top_bar', false), ...array_map($this->coreSection(...), ['content', 'navbar', 'flashes'])]);
+
+        self::assertSame(Response::HTTP_CONFLICT, $this->undoAssistant($seen)->getStatusCode());
+        self::assertTrue($this->assistant($this->state('home'))['editedSince']);
+        self::assertSame(Response::HTTP_CONFLICT, $this->undoAssistant('')->getStatusCode());
+    }
+
     public function testUndoingNeedsTheToken(): void
     {
         $this->assistantHidesTheBanner();
 
-        self::assertSame(Response::HTTP_FORBIDDEN, $this->undoAssistant('nope')->getStatusCode());
+        self::assertSame(Response::HTTP_FORBIDDEN, $this->undoAssistant($this->assistant($this->state('home'))['revision'], 'nope')->getStatusCode());
         self::assertNotNull($this->state('home')['assistant']);
     }
 
@@ -95,12 +106,12 @@ final class AssistantDraftTest extends ThemeEditorTestCase
     /**
      * @param array<string, mixed> $answer
      *
-     * @return array{changedAt: string, editedSince: bool}
+     * @return array{changedAt: string, editedSince: bool, revision: string}
      */
     private function assistant(array $answer): array
     {
         self::assertIsArray($answer['assistant']);
-        /** @var array{changedAt: string, editedSince: bool} $assistant */
+        /** @var array{changedAt: string, editedSince: bool, revision: string} $assistant */
         $assistant = $answer['assistant'];
 
         return $assistant;

@@ -73,7 +73,7 @@ final class InMemoryLayoutStorage implements LayoutStorageInterface
         return null;
     }
 
-    public function undoAssistantRun(LayoutScope $scope): void
+    public function undoAssistantRun(LayoutScope $scope, string $revision): void
     {
     }
 }

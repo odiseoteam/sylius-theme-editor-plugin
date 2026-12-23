@@ -3,7 +3,7 @@ import { openDialog } from '../../assets/admin/theme-editor/dialog.js';
 import { find } from '../../assets/admin/theme-editor/tree.js';
 import { createEditor } from './editor.js';
 
-const assistant = { changedAt: '2026-12-23T10:00:00+00:00', editedSince: false };
+const assistant = { changedAt: '2026-12-23T10:00:00+00:00', editedSince: false, revision: 'seen' };
 
 describe('changes of an assistant', () => {
     let current;
@@ -30,6 +30,7 @@ describe('changes of an assistant', () => {
     afterEach(() => {
         current?.editor.disconnect();
         vi.unstubAllGlobals();
+        vi.restoreAllMocks();
     });
 
     it('are told while they can be undone', async () => {
@@ -53,6 +54,7 @@ describe('changes of an assistant', () => {
         await settle();
 
         expect(sent().slice(-2)).toEqual(['POST /undo-assistant', 'GET /state']);
+        expect(current.requests.at(-2).body).toEqual({ revision: 'seen' });
         expect(notice().hidden).toBe(true);
         expect(status()).toBe('assistant_undone');
     });
@@ -90,6 +92,49 @@ describe('changes of an assistant', () => {
         button().click();
 
         expect(button().textContent).toBe('assistant_undo_confirm');
+    });
+
+    it('ask first while an edit is on its way', async () => {
+        await open({ en_US: { hasDraft: true, assistant } });
+        vi.spyOn(current.editor.api, 'saveDraft').mockReturnValue(new Promise(() => {}));
+        edit();
+        current.editor.saver.flush();
+        await vi.waitFor(() => expect(current.editor.api.saveDraft).toHaveBeenCalled());
+        button().click();
+
+        expect(button().textContent).toBe('assistant_undo_confirm');
+    });
+
+    it('are not undone over what somebody did meanwhile: it is shown, and asked', async () => {
+        const later = { ...assistant, editedSince: true, revision: 'later' };
+        await open({
+            en_US: { hasDraft: true, assistant, revisions: { page: 'same' } },
+            revisions: { hasDraft: true, revisions: { page: 'same' }, assistant: later },
+            'undo-assistant': ({ revision }) => ('later' === revision ? { hasDraft: false } : 409),
+        });
+        button().click();
+        await settle();
+
+        expect(sent().slice(-2)).toEqual(['POST /undo-assistant', 'GET /revisions']);
+        expect(status()).toBe('draft_updated');
+        expect(button().textContent).toBe('assistant_undo');
+
+        button().click();
+        expect(button().textContent).toBe('assistant_undo_confirm');
+        button().click();
+        await settle();
+        expect(current.requests.at(-2).body).toEqual({ revision: 'later' });
+    });
+
+    it('send what is on screen after saving what was pending', async () => {
+        await open({ en_US: { hasDraft: true, assistant }, 'undo-assistant': { hasDraft: false } });
+        vi.spyOn(current.editor.api, 'saveDraft').mockResolvedValue({ hasDraft: true, revisions: {}, assistant: { ...assistant, editedSince: true, revision: 'mine' } });
+        edit();
+        button().click();
+        button().click();
+        await settle();
+
+        expect(current.requests.at(-2).body).toEqual({ revision: 'mine' });
     });
 
     it('say when they could not be undone', async () => {
@@ -162,14 +207,28 @@ describe('changes of an assistant', () => {
 
             const input = document.createElement('input');
             editor.els.inspector.append(input);
-            vi.spyOn(document, 'hasFocus').mockReturnValue(true);
             input.focus();
+            input.dispatchEvent(new Event('input', { bubbles: true }));
             await check();
             expect(asked()).toBe(0);
 
-            input.blur();
+            // Leaving the cursor in a field is not writing.
+            vi.spyOn(Date, 'now').mockReturnValue(Date.now() + 6000);
             await check();
             expect(asked()).toBe(1);
+        });
+
+        it('do not come back with an answer from before publishing', async () => {
+            const { editor } = await open({ en_US: { hasDraft: true, assistant }, publish: { hasDraft: false } });
+            let finish;
+            vi.spyOn(editor.api, 'revisions').mockReturnValue(new Promise((resolve) => { finish = resolve; }));
+            window.dispatchEvent(new Event('focus'));
+            await editor.publish();
+            finish({ hasDraft: true, revisions: {}, assistant });
+            await settle();
+
+            expect(notice().hidden).toBe(true);
+            expect(editor.state.hasDraft).toBe(false);
         });
 
         it('do not hide a save that is on its way', async () => {

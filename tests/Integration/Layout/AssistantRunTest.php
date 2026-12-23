@@ -56,7 +56,7 @@ final class AssistantRunTest extends KernelTestCase
         $this->person(['@theme' => self::BLUE, 'home' => []]);
 
         $this->assistant(['@theme' => self::GREEN, 'home' => self::HOME, 'cart' => self::CART]);
-        $this->storage->undoAssistantRun($this->scope);
+        $this->undo();
 
         self::assertEquals(['@theme' => self::BLUE], $this->storage->working($this->scope));
         self::assertTrue($this->storage->hasDraft($this->scope));
@@ -69,17 +69,21 @@ final class AssistantRunTest extends KernelTestCase
         $this->assistant(['@theme' => self::GREEN]);
         self::assertTrue($this->storage->hasDraft($this->scope));
 
-        $this->storage->undoAssistantRun($this->scope);
+        $this->undo();
 
         self::assertFalse($this->storage->hasDraft($this->scope));
         self::assertSame([], $this->storage->working($this->scope));
     }
 
-    public function testUndoingWithoutARunChangesNothing(): void
+    public function testUndoingWithoutARunIsRefused(): void
     {
         $this->person(['@theme' => self::RED]);
 
-        $this->storage->undoAssistantRun($this->scope);
+        try {
+            $this->storage->undoAssistantRun($this->scope, 'any');
+            self::fail('There is nothing to undo.');
+        } catch (LayoutConflictException) {
+        }
 
         self::assertEquals(['@theme' => self::RED], $this->storage->working($this->scope));
     }
@@ -91,7 +95,7 @@ final class AssistantRunTest extends KernelTestCase
         $this->assistant(['@theme' => self::GREEN]);
         $this->assistant(['home' => self::HOME]);
         $this->assistant(['@theme' => self::BLUE]);
-        $this->storage->undoAssistantRun($this->scope);
+        $this->undo();
 
         self::assertEquals(['@theme' => self::RED], $this->storage->working($this->scope));
     }
@@ -103,7 +107,7 @@ final class AssistantRunTest extends KernelTestCase
         $this->person(['home' => self::HOME]);
 
         $this->assistant(['@theme' => self::BLUE]);
-        $this->storage->undoAssistantRun($this->scope);
+        $this->undo();
 
         self::assertEquals(['@theme' => self::GREEN, 'home' => self::HOME], $this->storage->working($this->scope));
     }
@@ -145,7 +149,7 @@ final class AssistantRunTest extends KernelTestCase
 
         $this->assistant(['@theme' => self::GREEN]);
         $this->assistant([]);
-        $this->storage->undoAssistantRun($this->scope);
+        $this->undo();
 
         self::assertEquals(['@theme' => self::RED], $this->storage->working($this->scope));
     }
@@ -164,6 +168,37 @@ final class AssistantRunTest extends KernelTestCase
         $this->storage->restore($this->scope, ['home' => self::HOME], true);
         self::assertNull($this->storage->assistantRun($this->scope));
         self::assertEquals(['home' => self::HOME], $this->storage->working($this->scope));
+    }
+
+    /** Undoing takes away what was edited since, so whoever undoes has to have seen it. */
+    public function testUndoingSomethingElseThanWhatWasSeenIsRefused(): void
+    {
+        $this->assistant(['@theme' => self::GREEN]);
+        $seen = $this->storage->assistantRun($this->scope)->revision ?? '';
+        $this->person(['home' => self::HOME]);
+        self::assertNotSame($seen, $this->storage->assistantRun($this->scope)?->revision);
+
+        try {
+            $this->storage->undoAssistantRun($this->scope, $seen);
+            self::fail('Somebody edited meanwhile.');
+        } catch (LayoutConflictException) {
+        }
+
+        self::assertEquals(['@theme' => self::GREEN, 'home' => self::HOME], $this->storage->working($this->scope));
+        self::assertNotNull($this->storage->assistantRun($this->scope));
+    }
+
+    public function testAZoneBackToWhatIsPublishedIsNoDraftOfTheRun(): void
+    {
+        $this->person(['@theme' => self::RED]);
+        $this->storage->publish($this->scope, []);
+
+        $this->assistant(['@theme' => self::GREEN, 'home' => self::HOME]);
+        $this->assistant(['@theme' => self::RED]);
+
+        self::assertFalse($this->storage->assistantRun($this->scope)?->editedSince);
+        $this->undo();
+        self::assertFalse($this->storage->hasDraft($this->scope));
     }
 
     public function testAConflictKeepsNothing(): void
@@ -201,10 +236,15 @@ final class AssistantRunTest extends KernelTestCase
         $this->storage->saveAssistantDraft($other, ['@theme' => self::GREEN], []);
         $this->assistant(['@theme' => self::BLUE]);
 
-        $this->storage->undoAssistantRun($this->scope);
+        $this->undo();
 
         self::assertNotNull($this->storage->assistantRun($other));
         self::assertEquals(['@theme' => self::GREEN], $this->storage->working($other));
+    }
+
+    private function undo(): void
+    {
+        $this->storage->undoAssistantRun($this->scope, $this->storage->assistantRun($this->scope)->revision ?? '');
     }
 
     /** @param array<string, array<string, mixed>> $documents */

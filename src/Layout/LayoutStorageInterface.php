@@ -68,6 +68,12 @@ interface LayoutStorageInterface
     /** Null when no assistant changed the draft. */
     public function assistantRun(LayoutScope $scope): ?AssistantRun;
 
-    /** Brings back the draft there was before the assistant, or none. Nothing changes when it did nothing. */
-    public function undoAssistantRun(LayoutScope $scope): void;
+    /**
+     * Brings back the draft there was before the assistant, or none.
+     *
+     * @param string $revision the one of the run that was seen: undoing takes away everything done since
+     *
+     * @throws LayoutConflictException when it is not that one anymore; nothing changes
+     */
+    public function undoAssistantRun(LayoutScope $scope, string $revision): void;
 }

@@ -73,9 +73,9 @@ final class CachedLayoutStorage implements LayoutStorageInterface
         return $this->inner->assistantRun($scope);
     }
 
-    public function undoAssistantRun(LayoutScope $scope): void
+    public function undoAssistantRun(LayoutScope $scope, string $revision): void
     {
-        $this->inner->undoAssistantRun($scope);
+        $this->inner->undoAssistantRun($scope, $revision);
     }
 
     /** Hashed: a scope holds characters a cache key does not admit. */

@@ -105,7 +105,7 @@ final class BrandTest extends ThemeEditorTestCase
                 return null;
             }
 
-            public function undoAssistantRun(LayoutScope $scope): void
+            public function undoAssistantRun(LayoutScope $scope, string $revision): void
             {
             }
         });

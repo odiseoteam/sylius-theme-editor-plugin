@@ -166,7 +166,7 @@ The tools for [AI assistants](ai-assistants.md), which need `sylius/admin-mcp-se
 
 | Key | Default | |
 |---|---|---|
-| `enabled` | `true` | Whether they are added to the MCP server of the admin |
+| `enabled` | `true` | Whether they are added to the MCP server of the admin. It cannot be an environment variable |
 
 ## Fields
 

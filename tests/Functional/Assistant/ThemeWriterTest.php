@@ -113,6 +113,20 @@ final class ThemeWriterTest extends ThemeEditorTestCase
         self::assertSame('gone_1', $document['order'][1]);
     }
 
+    public function testASectionWithContentOfAMissingPluginDoesNotLeaveItsZone(): void
+    {
+        $scope = new LayoutScope('channel:FASHION_WEB');
+        $hero = ['type' => 'hero', 'blocks' => [['id' => 'gone', 'type' => 'reviews_of_a_plugin', 'settings' => ['stars' => 5]]]];
+        $this->storage()->saveDraft($scope, [self::HOME => ['order' => ['hero_1', 'banner', 'latest_deals', 'new_collection', 'latest_products'], 'sections' => ['hero_1' => $hero]]], []);
+
+        $this->change([['action' => 'move', 'key' => self::HOME . '|hero_1', 'after' => self::HOME . '|banner']]);
+        self::assertStringContainsString('reviews_of_a_plugin', json_encode($this->storage()->working($scope), \JSON_THROW_ON_ERROR));
+
+        $this->expectException(InvalidChangesException::class);
+        $this->expectExceptionMessage('a plugin that is not installed');
+        $this->change([['action' => 'move', 'key' => self::HOME . '|hero_1', 'parent' => 'sylius_shop.base.header']]);
+    }
+
     public function testRichTextIsSanitizedAndSaid(): void
     {
         ['sanitized' => $sanitized, 'page' => $page] = $this->change([['action' => 'add', 'type' => 'hero', 'blocks' => [['type' => 'text', 'values' => ['text' => '<p onclick="alert(1)">Hi</p><script>alert(1)</script>']]]]]);

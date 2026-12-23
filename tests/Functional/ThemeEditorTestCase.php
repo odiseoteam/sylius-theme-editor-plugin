@@ -102,9 +102,10 @@ abstract class ThemeEditorTestCase extends WebTestCase
         return $this->send('POST', 'home', 'discard');
     }
 
-    protected function undoAssistant(?string $csrf = null): Response
+    /** @param string $revision the one of the changes, as the editor shows them */
+    protected function undoAssistant(string $revision, ?string $csrf = null): Response
     {
-        return $this->send('POST', 'home', 'undo-assistant', csrf: $csrf);
+        return $this->send('POST', 'home', 'undo-assistant', ['revision' => $revision], $csrf);
     }
 
     /** @return list<array{id: int, publishedAt: string|null, author: string|null, changes: list<string>, restoreUrl: string}> */

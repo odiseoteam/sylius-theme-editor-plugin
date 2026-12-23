@@ -206,14 +206,19 @@ final class EditorController
         return new JsonResponse(['hasDraft' => false]);
     }
 
-    /** Brings back the draft there was before an assistant changed it. */
+    /** Brings back the draft there was before an assistant changed it. The answer is a 409 when somebody changed the draft since this person last saw it. */
     public function undoAssistant(Request $request, string $page): JsonResponse
     {
         $channel = $this->channel($request);
         $this->page($this->catalog($channel), $page);
         $this->csrf->check($request);
         $scope = $this->scopes->forChannel($channel);
-        $this->storage->undoAssistantRun($scope);
+
+        try {
+            $this->storage->undoAssistantRun($scope, $request->getPayload()->getString('revision'));
+        } catch (LayoutConflictException $conflict) {
+            return $this->conflict($conflict);
+        }
 
         return new JsonResponse(['hasDraft' => $this->storage->hasDraft($scope)]);
     }

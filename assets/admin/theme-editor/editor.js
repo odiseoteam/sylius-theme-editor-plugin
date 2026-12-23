@@ -19,6 +19,8 @@ import { ZoneTracker } from './zones.js';
 
 const CLIPBOARD_KEY = 'odiseo-theme-editor:clipboard';
 const NAME_LENGTH = 64;
+/** How long after a key somebody is still writing. */
+const WRITING_MS = 5000;
 const TYPING = 'input, textarea, select, [contenteditable="true"]';
 
 /**
@@ -29,6 +31,7 @@ export class Editor {
     #scrollAfterRefresh = null;
     #locks = 0;
     #loads = 0;
+    #wroteAt = 0;
 
     constructor(root, config) {
         this.root = root;
@@ -73,6 +76,7 @@ export class Editor {
             moment: () => this.#moment(),
             onAnswer: (answer) => this.#follow(answer),
             onSessionExpired: (error) => this.report(error),
+            onSessionBack: () => this.setStatus(''),
             signal: this.lifetime.signal,
         });
         this.sidebar = new Sidebar(this);
@@ -244,6 +248,8 @@ export class Editor {
                 this.setStatus(this.t('publishing'));
                 this.state.hasDraft = (await this.api.publish(this.tracker.revisions)).hasDraft;
                 this.state.assistant = null;
+                // An answer from before is about another draft.
+                this.#loads += 1;
                 this.#renderChrome();
                 this.setStatus(this.t('saved_published'));
             });
@@ -273,8 +279,7 @@ export class Editor {
     /** What is on screen, for the watcher; null while it is not the moment to replace it. */
     #moment() {
         const { saver, state, root } = this;
-        const isWriting = document.hasFocus() && (document.activeElement?.matches(TYPING) ?? false);
-        const isBusy = !state || root.inert || saver.dirty || saver.sending || isWriting || this.popover.isOpen || null !== root.querySelector('.te-backdrop, .is-dragging');
+        const isBusy = !state || root.inert || saver.dirty || saver.sending || Date.now() - this.#wroteAt < WRITING_MS || this.popover.isOpen || null !== root.querySelector('.te-backdrop, .is-dragging');
 
         return isBusy ? null : `${this.#loads}:${saver.sent}`;
     }
@@ -300,9 +305,9 @@ export class Editor {
                 return;
             }
             try {
-                await this.api.undoAssistant();
+                await this.api.undoAssistant(this.state.assistant?.revision ?? '');
             } catch (error) {
-                this.report(error, 'assistant_undo_failed');
+                await this.#undoRefused(error);
 
                 return;
             }
@@ -310,6 +315,23 @@ export class Editor {
                 this.setStatus(this.t('assistant_undone'));
             }
         });
+    }
+
+    /** Somebody changed the draft since: they have to see it before deciding. */
+    async #undoRefused(error) {
+        if (error instanceof ConflictError) {
+            try {
+                await this.#follow(await this.api.revisions());
+                this.setStatus(this.t('draft_updated'));
+
+                return;
+            } catch (failure) {
+                this.report(failure, 'assistant_undo_failed');
+
+                return;
+            }
+        }
+        this.report(error, 'assistant_undo_failed');
     }
 
     /** Null when they could not be read. */
@@ -787,6 +809,7 @@ export class Editor {
                 event.preventDefault();
             }
         }), { signal });
+        root.addEventListener('input', () => { this.#wroteAt = Date.now(); }, { signal });
         window.addEventListener('blur', () => this.popover.close(), { signal });
         // Back from signing in again in another tab, or from being offline.
         window.addEventListener('focus', () => (this.saver.dirty ? this.saver.flush() : this.watcher.check()), { signal });

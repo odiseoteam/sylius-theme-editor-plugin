@@ -7,7 +7,7 @@ describe('draft watcher', () => {
     let moment;
     const visibility = vi.spyOn(document, 'visibilityState', 'get');
     const watch = (ask) => {
-        const watcher = { ask: vi.fn(ask), onAnswer: vi.fn(), onSessionExpired: vi.fn() };
+        const watcher = { ask: vi.fn(ask), onAnswer: vi.fn(), onSessionExpired: vi.fn(), onSessionBack: vi.fn() };
         new DraftWatcher({ ...watcher, moment: () => moment, interval: 1000, signal: lifetime.signal });
 
         return watcher;
@@ -70,12 +70,17 @@ describe('draft watcher', () => {
         expect(onSessionExpired).not.toHaveBeenCalled();
     });
 
-    it('stops when the session ends', async () => {
-        const { ask, onSessionExpired } = watch(async () => { throw new SessionExpiredError(); });
-        await vi.advanceTimersByTimeAsync(5000);
-
-        expect(ask).toHaveBeenCalledTimes(1);
+    it('says once that the session ended, and goes on when it is back', async () => {
+        const expired = new SessionExpiredError();
+        const { ask, onAnswer, onSessionExpired, onSessionBack } = watch(vi.fn().mockRejectedValueOnce(expired).mockRejectedValueOnce(expired).mockResolvedValue('answer'));
+        await vi.advanceTimersByTimeAsync(2000);
         expect(onSessionExpired).toHaveBeenCalledTimes(1);
+        expect(onSessionBack).not.toHaveBeenCalled();
+
+        await vi.advanceTimersByTimeAsync(2000);
+        expect(ask).toHaveBeenCalledTimes(4);
+        expect(onSessionBack).toHaveBeenCalledTimes(1);
+        expect(onAnswer).toHaveBeenCalledTimes(2);
     });
 
     it('stops with the editor', async () => {

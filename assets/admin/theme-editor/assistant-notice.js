@@ -26,7 +26,8 @@ export function renderAssistantNotice(editor) {
                 return;
             }
             // What is not saved yet was changed after the assistant too.
-            if ('1' !== button.dataset.armed && (editor.state.assistant.editedSince || editor.saver.dirty)) {
+            const { saver, state } = editor;
+            if ('1' !== button.dataset.armed && (state.assistant.editedSince || saver.dirty || saver.sending)) {
                 button.dataset.armed = '1';
                 button.classList.add('btn-danger');
                 button.textContent = editor.t('assistant_undo_confirm');

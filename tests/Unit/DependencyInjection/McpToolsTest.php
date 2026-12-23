@@ -41,6 +41,24 @@ final class McpToolsTest extends TestCase
         self::assertSame([self::SERVER], $container->getExtensionConfig('mcp'));
     }
 
+    public function testAParameterCanTurnThemOff(): void
+    {
+        self::assertSame([self::SERVER], $this->container([self::SERVER], ['mcp' => ['enabled' => '%app.mcp%']], parameters: ['app.mcp' => false])->getExtensionConfig('mcp'));
+    }
+
+    /** Nothing about them may get in the way of a shop that does not use them. */
+    public function testWithoutThePluginTheirConfigurationIsNotEvenRead(): void
+    {
+        $this->expectNotToPerformAssertions();
+
+        $container = new ContainerBuilder();
+        $container->setParameter('kernel.bundles', []);
+        $extension = new OdiseoSyliusThemeEditorExtension();
+        $container->registerExtension($extension);
+        $container->loadFromExtension('odiseo_sylius_theme_editor', ['mcp' => ['enabled' => '%env(bool:APP_MCP)%']]);
+        $extension->prepend($container);
+    }
+
     /** A server nobody configured would be one more, without the sign-in of the admin. */
     public function testTheyNeverCreateAServer(): void
     {
@@ -74,11 +92,15 @@ final class McpToolsTest extends TestCase
      * @param list<array<string, mixed>> $mcp
      * @param array<string, mixed> $ours
      * @param array<string, string> $bundles
+     * @param array<string, bool> $parameters
      */
-    private function container(array $mcp, array $ours = [], array $bundles = ['SyliusAdminMcpServerPlugin' => 'Sylius\\AdminMcpServerPlugin\\SyliusAdminMcpServerPlugin']): ContainerBuilder
+    private function container(array $mcp, array $ours = [], array $bundles = ['SyliusAdminMcpServerPlugin' => 'Sylius\\AdminMcpServerPlugin\\SyliusAdminMcpServerPlugin'], array $parameters = []): ContainerBuilder
     {
         $container = new ContainerBuilder();
         $container->setParameter('kernel.bundles', $bundles);
+        foreach ($parameters as $name => $value) {
+            $container->setParameter($name, $value);
+        }
         $container->registerExtension(new class() extends Extension {
             public function load(array $configs, ContainerBuilder $container): void
             {
@@ -97,7 +119,9 @@ final class McpToolsTest extends TestCase
         $container->loadFromExtension('odiseo_sylius_theme_editor', $ours);
 
         $extension->prepend($container);
-        $extension->load($container->getExtensionConfig('odiseo_sylius_theme_editor'), $container);
+        /** @var array<array<string, mixed>> $configs */
+        $configs = $container->getParameterBag()->resolveValue($container->getExtensionConfig('odiseo_sylius_theme_editor'));
+        $extension->load($configs, $container);
 
         return $container;
     }

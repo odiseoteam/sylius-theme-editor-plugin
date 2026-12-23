@@ -9,9 +9,11 @@ use Odiseo\SyliusThemeEditorPlugin\Content\LinkCatalog;
 use Odiseo\SyliusThemeEditorPlugin\Editor\DraftNormalizer;
 use Odiseo\SyliusThemeEditorPlugin\Editor\FieldCleaner;
 use Odiseo\SyliusThemeEditorPlugin\Editor\Presets;
+use Odiseo\SyliusThemeEditorPlugin\Editor\UnavailableContent;
 use Odiseo\SyliusThemeEditorPlugin\Layout\DocumentRevision;
 use Odiseo\SyliusThemeEditorPlugin\Layout\LayoutConflictException;
 use Odiseo\SyliusThemeEditorPlugin\Layout\LayoutStorageInterface;
+use Odiseo\SyliusThemeEditorPlugin\Layout\ZoneLayout;
 
 /**
  * Changes the draft for an assistant. What the shop shows only changes when a person publishes.
@@ -28,6 +30,7 @@ final class ThemeWriter
         private readonly DraftNormalizer $normalizer,
         private readonly LayoutStorageInterface $storage,
         private readonly Presets $presets,
+        private readonly UnavailableContent $unavailable,
         FieldCleaner $cleaner,
         LinkCatalog $links,
     ) {
@@ -52,7 +55,7 @@ final class ThemeWriter
             throw $this->conflict();
         }
 
-        $changeSet = new ChangeSet($theme->catalog, $this->checker, $this->presets, $tree, $theme->page($page)['hook'], $locale, $theme->defaultLocale());
+        $changeSet = new ChangeSet($theme->catalog, $this->checker, $this->presets, $tree, $theme->page($page)['hook'], $locale, $theme->defaultLocale(), $this->held($theme, $tree));
         $changeSet->apply($changes);
 
         $before = $tree->zones();
@@ -113,6 +116,17 @@ final class ThemeWriter
         } catch (LayoutConflictException) {
             throw $this->conflict();
         }
+    }
+
+    /** @return list<string> */
+    private function held(EditedTheme $theme, ThemeTree $tree): array
+    {
+        $held = [];
+        foreach (array_intersect_key($this->storage->working($theme->scope), $tree->revisions) as $hook => $document) {
+            $held = [...$held, ...$this->unavailable->holders(ZoneLayout::fromDocument($document), $theme->catalog, $hook)];
+        }
+
+        return $held;
     }
 
     private function conflict(): RequestException

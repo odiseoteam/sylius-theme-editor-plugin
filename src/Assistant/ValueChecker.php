@@ -64,8 +64,8 @@ final class ValueChecker
     private function option(array $field, mixed $value): string
     {
         $options = $field['options'] ?? [];
-        if (is_string($value) && isset($options[$value])) {
-            return $value;
+        if ((is_string($value) || is_int($value)) && isset($options[$value])) {
+            return (string) $value;
         }
 
         throw new RequestException(sprintf('%s is not an option. Use one of: %s.', is_scalar($value) ? '"' . $value . '"' : 'That', implode(', ', array_keys($options))));
@@ -95,9 +95,13 @@ final class ValueChecker
         }
         $clean = (string) $clean;
 
-        $length = 'richtext' === $field['type'] ? FieldCleaner::RICH_TEXT_MAX_LENGTH : mb_strlen($clean);
-        if (mb_strlen($value) > $length) {
-            throw new RequestException(sprintf('It is too long: %d characters at most.', $length));
+        if ('richtext' === $field['type']) {
+            // Cleaning it adds tags, and it is cleaned again before it is stored.
+            if (max(mb_strlen($value), mb_strlen($clean)) > FieldCleaner::RICH_TEXT_MAX_LENGTH) {
+                throw new RequestException(sprintf('It is too long: %d characters at most, with its tags.', FieldCleaner::RICH_TEXT_MAX_LENGTH));
+            }
+        } elseif (mb_strlen($value) > mb_strlen($clean)) {
+            throw new RequestException(sprintf('It is too long: %d characters at most.', mb_strlen($clean)));
         }
         if ('link' === $field['type'] && LinkCatalog::HOME !== $clean && 1 === preg_match(LinkCatalog::REFERENCE_PATTERN, $clean) && !($this->linkExists)($clean)) {
             throw new RequestException(vsprintf('There is no %s with the code "%s".', explode(':', $clean, 2)));

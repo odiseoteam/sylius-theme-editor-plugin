@@ -65,9 +65,7 @@ final class DoctrineLayoutStorage implements LayoutStorageInterface
     {
         $this->atomically(function () use ($scope, $documents, $baseRevisions): void {
             $stored = $this->lock($scope);
-            $this->saveOver($stored, $scope, $documents, $baseRevisions);
-
-            $revisions = $this->revisions($this->load($scope, stages: [self::DRAFT])[self::DRAFT]);
+            $revisions = $this->revisions($this->saveOver($stored, $scope, $documents, $baseRevisions));
             if ($revisions == $this->revisions($stored[self::DRAFT])) {
                 return;
             }
@@ -95,20 +93,20 @@ final class DoctrineLayoutStorage implements LayoutStorageInterface
         $stored = $this->load($scope, stages: [self::DRAFT, self::BACKUP]);
         $changedAt = $stored[self::BACKUP][self::ASSISTANT_ZONE]['changedAt'] ?? null;
 
-        return is_string($changedAt) ? new AssistantRun(new \DateTimeImmutable($changedAt), !$this->isAsTheAssistantLeftIt($stored)) : null;
+        return is_string($changedAt) ? new AssistantRun(new \DateTimeImmutable($changedAt), !$this->isAsTheAssistantLeftIt($stored), $this->draftRevision($stored)) : null;
     }
 
-    public function undoAssistantRun(LayoutScope $scope): void
+    public function undoAssistantRun(LayoutScope $scope, string $revision): void
     {
-        $this->atomically(function () use ($scope): void {
-            $backup = $this->lock($scope)[self::BACKUP];
-            if (!isset($backup[self::ASSISTANT_ZONE])) {
-                return;
+        $this->atomically(function () use ($scope, $revision): void {
+            $stored = $this->lock($scope);
+            if (!isset($stored[self::BACKUP][self::ASSISTANT_ZONE]) || $revision !== $this->draftRevision($stored)) {
+                throw new LayoutConflictException([]);
             }
-            unset($backup[self::ASSISTANT_ZONE]);
 
-            $this->discard($scope);
-            foreach ($backup as $zone => $document) {
+            $this->deleteStage($scope, self::DRAFT);
+            $this->deleteStage($scope, self::BACKUP);
+            foreach (array_diff_key($stored[self::BACKUP], [self::ASSISTANT_ZONE => true]) as $zone => $document) {
                 $this->write($scope, $zone, self::DRAFT, $document, false);
             }
         });
@@ -140,8 +138,10 @@ final class DoctrineLayoutStorage implements LayoutStorageInterface
 
     public function discard(LayoutScope $scope): void
     {
-        $this->deleteStage($scope, self::DRAFT);
-        $this->deleteStage($scope, self::BACKUP);
+        $this->atomically(function () use ($scope): void {
+            $this->deleteStage($scope, self::DRAFT);
+            $this->deleteStage($scope, self::BACKUP);
+        });
     }
 
     public function restore(LayoutScope $scope, array $documents, bool $replaceDraft): void
@@ -184,13 +184,25 @@ final class DoctrineLayoutStorage implements LayoutStorageInterface
      * @param Stages $stored
      * @param array<string, Document> $documents
      * @param array<string, string> $baseRevisions
+     *
+     * @return array<string, Document> the draft that is left
      */
-    private function saveOver(array $stored, LayoutScope $scope, array $documents, array $baseRevisions): void
+    private function saveOver(array $stored, LayoutScope $scope, array $documents, array $baseRevisions): array
     {
         $revisions = array_replace(array_fill_keys(array_keys($documents), ''), array_intersect_key($baseRevisions, $documents));
         $this->checkRevisions(array_replace($stored[self::LIVE], $stored[self::DRAFT]), $revisions, $documents);
 
-        $this->writeDraft($scope, $documents, $stored);
+        return $this->writeDraft($scope, $documents, $stored);
+    }
+
+    /** @param Stages $stored */
+    private function draftRevision(array $stored): string
+    {
+        // Of the revisions: they do not depend on the order the database gives the keys in.
+        $revisions = $this->revisions($stored[self::DRAFT]);
+        ksort($revisions);
+
+        return hash('xxh128', json_encode((object) $revisions, \JSON_THROW_ON_ERROR));
     }
 
     /** @param Stages $stored */
@@ -285,17 +297,24 @@ final class DoctrineLayoutStorage implements LayoutStorageInterface
      *
      * @param array<string, Document> $documents
      * @param Stages $stored
+     *
+     * @return array<string, Document> the draft that is left
      */
-    private function writeDraft(LayoutScope $scope, array $documents, array $stored): void
+    private function writeDraft(LayoutScope $scope, array $documents, array $stored): array
     {
+        $draft = $stored[self::DRAFT];
         foreach ($documents as $zone => $document) {
             $hasDraft = isset($stored[self::DRAFT][$zone]);
             if (DocumentRevision::of($document) !== DocumentRevision::of($stored[self::LIVE][$zone] ?? [])) {
                 $this->write($scope, $zone, self::DRAFT, $document, $hasDraft);
+                $draft[$zone] = $document;
             } elseif ($hasDraft) {
                 $this->delete($scope, $zone, self::DRAFT);
+                unset($draft[$zone]);
             }
         }
+
+        return $draft;
     }
 
     /** @param Document $document */

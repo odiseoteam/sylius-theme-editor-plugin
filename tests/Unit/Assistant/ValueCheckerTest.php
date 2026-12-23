@@ -33,6 +33,7 @@ final class ValueCheckerTest extends TestCase
         yield 'number as text' => [self::field('number', ['min' => 1]), '4', 4];
         yield 'toggle' => [self::field('toggle'), false, false];
         yield 'segmented' => [self::field('segmented', ['options' => ['small' => 'Small', 'large' => 'Large']]), 'large', 'large'];
+        yield 'option that is a number' => [self::field('select', ['options' => ['2' => 'Two', '3' => 'Three']]), 2, '2'];
         yield 'color' => [self::field('color'), '#FF0000', '#ff0000'];
         yield 'image' => [self::field('image'), '/media/theme-editor/a.png', '/media/theme-editor/a.png'];
         yield 'link to a product' => [self::field('link'), 'product:MUG', 'product:MUG'];
@@ -59,7 +60,8 @@ final class ValueCheckerTest extends TestCase
         yield 'text' => [self::field('text'), 12, 'It has to be a text.'];
         yield 'too long' => [self::field('text'), str_repeat('a', 256), 'It is too long: 255 characters at most.'];
         yield 'textarea too long' => [self::field('textarea'), str_repeat('a', 2001), 'It is too long: 2000 characters at most.'];
-        yield 'rich text too long' => [self::field('richtext'), str_repeat('a', 20001), 'It is too long: 20000 characters at most.'];
+        yield 'rich text too long' => [self::field('richtext'), str_repeat('a', 20001), 'It is too long: 20000 characters at most, with its tags.'];
+        yield 'rich text too long once it is clean' => [self::field('richtext'), str_repeat("a\n\n", 6000), 'It is too long: 20000 characters at most, with its tags.'];
         yield 'above the range' => [self::field('range', ['min' => 0, 'max' => 24]), 25, 'It has to be a whole number from 0 to 24.'];
         yield 'below the minimum' => [self::field('number', ['min' => 1]), 0, 'It has to be a whole number, 1 or more.'];
         yield 'fraction' => [self::field('range', ['min' => 0, 'max' => 24]), 4.5, 'It has to be a whole number from 0 to 24.'];
@@ -76,13 +78,16 @@ final class ValueCheckerTest extends TestCase
     }
 
     /**
-     * @param array{min?: int, max?: int, options?: array<string, string>} $more
+     * @param array{min?: int, max?: int, options?: array<int|string, string>} $more
      *
      * @return Field
      */
     private static function field(string $type, array $more = []): array
     {
-        return ['label' => 'Field', 'type' => $type] + $more;
+        /** @var Field $field */
+        $field = ['label' => 'Field', 'type' => $type] + $more;
+
+        return $field;
     }
 
     private static function checker(): ValueChecker

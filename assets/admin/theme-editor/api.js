@@ -58,9 +58,13 @@ export class Api {
         return this.#get(this.config.revisions);
     }
 
-    /** Brings back the draft there was before an assistant changed it. */
-    undoAssistant() {
-        return this.#write('POST', this.config.undo_assistant);
+    /**
+     * Brings back the draft there was before an assistant changed it.
+     *
+     * @param revision the one of its changes on screen: undoing something else is a conflict
+     */
+    undoAssistant(revision) {
+        return this.#write('POST', this.config.undo_assistant, { revision });
     }
 
     /** What was published, the newest first. */

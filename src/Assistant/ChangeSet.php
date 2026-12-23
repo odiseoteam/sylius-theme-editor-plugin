@@ -46,7 +46,10 @@ final class ChangeSet
 
     private int $change = 0;
 
-    /** @param string $root the hook of the template of the page: where a section goes when nobody says */
+    /**
+     * @param string $root the hook of the template of the page: where a section goes when nobody says
+     * @param list<string> $held the keys of what holds content nothing defines now, see UnavailableContent
+     */
     public function __construct(
         private readonly SectionCatalog $catalog,
         private readonly ValueChecker $checker,
@@ -55,6 +58,7 @@ final class ChangeSet
         private readonly string $root,
         private readonly ?string $locale,
         private readonly ?string $defaultLocale,
+        private readonly array $held = [],
     ) {
         $this->tree = clone $tree;
     }
@@ -81,6 +85,9 @@ final class ChangeSet
 
             try {
                 $this->takesOnly($change, self::TAKES[$action]);
+                if ('update' !== $action && !$this->isDefaultLocale()) {
+                    throw new RequestException(sprintf('Everything is in the same place in every language. Do this in the default one, %s.', $this->defaultLocale));
+                }
                 match ($action) {
                     'add' => $this->add($change),
                     'update' => $this->update($change),
@@ -103,9 +110,6 @@ final class ChangeSet
     /** @param array<mixed> $change */
     private function add(array $change): void
     {
-        if ($this->locale !== $this->defaultLocale) {
-            throw new RequestException(sprintf('Things are added in the default language, %s. Write the texts of %s afterwards, with "update".', $this->defaultLocale, $this->locale));
-        }
         [$parent, $index] = $this->place($change) ?? [$this->root, count($this->tree->childrenOf($this->root))];
         $type = $this->accepted($parent, $change['type'] ?? null);
 
@@ -123,20 +127,26 @@ final class ChangeSet
             throw new RequestException('It needs something to change: values, visible, name.');
         }
 
-        if (array_key_exists('visible', $change)) {
+        $isDefault = $this->isDefaultLocale();
+        $sameInAll = sprintf('It is the same in every language. Change it in the default one, %s.', $this->defaultLocale);
+        foreach ($isDefault ? [] : ['visible', 'name'] as $property) {
+            if (array_key_exists($property, $change)) {
+                $this->fail($sameInAll, $property);
+            }
+        }
+        if ($isDefault && array_key_exists('visible', $change)) {
             is_bool($change['visible']) ? $node->visible = $change['visible'] : $this->fail('It has to be true or false.', 'visible');
         }
-        if (array_key_exists('name', $change)) {
+        if ($isDefault && array_key_exists('name', $change)) {
             $this->name($node, $change['name'], 'name');
         }
 
-        $isDefault = $this->locale === $this->defaultLocale;
         foreach ($this->values($change) as $name => $value) {
             $field = $node->fields[$name] ?? null;
             if (null !== $field && isset($node->bindings[$name])) {
                 $this->fail(sprintf('It shows "%s", from the page. Someone has to disconnect it in the editor first.', $node->bindings[$name]), $name);
             } elseif (null !== $field && !$isDefault && !SectionCatalog::isTranslatable($field)) {
-                $this->fail(sprintf('It is the same in every language. Change it in the default one, %s.', $this->defaultLocale), $name);
+                $this->fail($sameInAll, $name);
             } elseif ($this->check($node->fields, $name, $value, $name, $clean)) {
                 // The default language has a text of its own only when it was not the default one before.
                 $isCommon = $isDefault && !isset($node->translations[(string) $this->locale][$name]);
@@ -167,7 +177,16 @@ final class ChangeSet
             throw new RequestException('It is part of the shop: it only moves among the sections next to it.');
         } else {
             $this->accepted($parent, $node->type);
+            // Something can be both, with fields of its own in each.
+            $isForBlocks = $parent instanceof ThemeNode && null !== $parent->type;
+            if ($node->isBlock !== $isForBlocks) {
+                throw new RequestException($node->isBlock ? 'It is a block, and only sections go there.' : 'It is a section, and only blocks go there.');
+            }
+            $leaves = !$isForBlocks || $this->sectionOf($node) !== $this->sectionOf($parent);
             foreach ($node->all() as $inside) {
+                if ($leaves && in_array($inside->key, $this->held, true)) {
+                    throw new RequestException('It holds content of a plugin that is not installed now, which would be lost. It can only move inside where it is.');
+                }
                 if ([] !== $inside->bindings && $this->hookOf($parent) !== $this->root && !str_starts_with($this->hookOf($parent), $this->root . '.')) {
                     throw new RequestException('It shows data of this page, which the header and the footer do not have.');
                 }
@@ -226,6 +245,12 @@ final class ChangeSet
         }
 
         return $this->tree->find($key) ?? throw new RequestException(sprintf('There is nothing with the key "%s" in this page.', $key));
+    }
+
+    /** Only the texts change from one language to another. */
+    private function isDefaultLocale(): bool
+    {
+        return $this->locale === $this->defaultLocale;
     }
 
     /** The type, when it can go there. */

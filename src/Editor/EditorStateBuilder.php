@@ -69,7 +69,7 @@ final class EditorStateBuilder
     /**
      * What tells an open editor that something changed.
      *
-     * @return array{hasDraft: bool, revisions: array<string, string>, assistant: array{changedAt: string, editedSince: bool}|null}
+     * @return array{hasDraft: bool, revisions: array<string, string>, assistant: array{changedAt: string, editedSince: bool, revision: string}|null}
      */
     public function revisions(LayoutScope $scope, string $pageCode): array
     {
@@ -79,7 +79,7 @@ final class EditorStateBuilder
     /**
      * @param array<string, Document> $documents the ones on screen: read again, their revisions could be of something newer
      *
-     * @return array{hasDraft: bool, revisions: array<string, string>, assistant: array{changedAt: string, editedSince: bool}|null}
+     * @return array{hasDraft: bool, revisions: array<string, string>, assistant: array{changedAt: string, editedSince: bool, revision: string}|null}
      */
     private function status(LayoutScope $scope, string $pageCode, array $documents): array
     {
@@ -100,12 +100,12 @@ final class EditorStateBuilder
         ];
     }
 
-    /** @return array{changedAt: string, editedSince: bool}|null what an assistant did to the draft, when it can be undone */
+    /** @return array{changedAt: string, editedSince: bool, revision: string}|null what an assistant did to the draft, when it can be undone */
     public function assistant(LayoutScope $scope): ?array
     {
         $run = $this->storage->assistantRun($scope);
 
-        return null === $run ? null : ['changedAt' => $run->changedAt->format(\DATE_ATOM), 'editedSince' => $run->editedSince];
+        return null === $run ? null : ['changedAt' => $run->changedAt->format(\DATE_ATOM), 'editedSince' => $run->editedSince, 'revision' => $run->revision];
     }
 
     /** @return list<string> a hook and the ones of its sections, as deep as the editor goes */

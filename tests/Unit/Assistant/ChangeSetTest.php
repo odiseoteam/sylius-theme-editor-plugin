@@ -18,7 +18,7 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Component\Translation\IdentityTranslator;
 use Tests\Odiseo\SyliusThemeEditorPlugin\Unit\CatalogFactory;
 
-/** The page: a banner that accepts sections, the deals, and a hero with a heading and a group with a text. */
+/** The page: a banner that accepts sections, the deals, and a hero with blocks. "spacer" is a section and a block. */
 final class ChangeSetTest extends TestCase
 {
     private const HOME = CatalogFactory::HOME;
@@ -36,6 +36,8 @@ final class ChangeSetTest extends TestCase
     private const TEXT = self::HERO . '|text_1';
 
     private const BOUND = self::HERO . '|bound_1';
+
+    private const SPACER = self::HERO . '|spacer_1';
 
     private SectionCatalog $catalog;
 
@@ -74,7 +76,7 @@ final class ChangeSetTest extends TestCase
         [$tree, $added] = $this->apply([['action' => 'add', 'type' => 'hero'], ['action' => 'add', 'type' => 'heading', 'parent' => self::HERO]]);
 
         self::assertSame($added[0], $this->keys($tree)[3]);
-        self::assertSame([self::HEADING, self::GROUP, self::BOUND, $added[1]], array_map(static fn (ThemeNode $node): string => $node->key, $this->node($tree, self::HERO)->children));
+        self::assertSame([self::HEADING, self::GROUP, self::BOUND, self::SPACER, $added[1]], array_map(static fn (ThemeNode $node): string => $node->key, $this->node($tree, self::HERO)->children));
     }
 
     public function testASectionGoesInsideTheOnesThatAcceptThem(): void
@@ -133,7 +135,7 @@ final class ChangeSetTest extends TestCase
         ]);
 
         self::assertSame([self::DEALS, self::BANNER, self::HERO], $this->keys($tree));
-        self::assertSame([self::GROUP, self::TEXT, self::BOUND], array_map(static fn (ThemeNode $node): string => $node->key, $this->node($tree, self::HERO)->children));
+        self::assertSame([self::GROUP, self::TEXT, self::BOUND, self::SPACER], array_map(static fn (ThemeNode $node): string => $node->key, $this->node($tree, self::HERO)->children));
         self::assertSame([self::HEADING], array_map(static fn (ThemeNode $node): string => $node->key, $this->node($tree, self::GROUP)->children));
     }
 
@@ -200,15 +202,20 @@ final class ChangeSetTest extends TestCase
         yield 'name too long in a new block' => [['action' => 'add', 'type' => 'hero', 'blocks' => [['type' => 'heading', 'name' => str_repeat('a', 65)]]], 'It has to be a text of 64 characters at most, or null.', 'blocks.0.name'];
         yield 'connected field' => [['action' => 'update', 'key' => self::BOUND, 'values' => ['text' => 'Hi']], 'It shows "product.name", from the page. Someone has to disconnect it in the editor first.', 'text'];
         yield 'design in another language' => [['action' => 'update', 'key' => self::HERO, 'values' => ['height' => 'large']], 'It is the same in every language. Change it in the default one, en_US.', 'height', 'es_ES'];
-        yield 'adding in another language' => [['action' => 'add', 'type' => 'hero'], 'Things are added in the default language, en_US. Write the texts of es_ES afterwards, with "update".', null, 'es_ES'];
-        yield 'unknown type' => [['action' => 'add', 'type' => 'nope'], '"nope" cannot go there. It accepts: hero, products.'];
-        yield 'a nested section at the top' => [['action' => 'add', 'type' => 'note'], '"note" cannot go there. It accepts: hero, products.'];
-        yield 'a block that only goes in another' => [['action' => 'add', 'type' => 'item', 'parent' => self::HERO], '"item" cannot go there. It accepts: heading, text, group, accordion.'];
+        yield 'hiding in another language' => [['action' => 'update', 'key' => self::HERO, 'visible' => false], 'It is the same in every language. Change it in the default one, en_US.', 'visible', 'es_ES'];
+        yield 'naming in another language' => [['action' => 'update', 'key' => self::HERO, 'name' => 'Promo'], 'It is the same in every language. Change it in the default one, en_US.', 'name', 'es_ES'];
+        yield 'moving in another language' => [['action' => 'move', 'key' => self::HERO, 'before' => self::BANNER], 'Everything is in the same place in every language. Do this in the default one, en_US.', null, 'es_ES'];
+        yield 'removing in another language' => [['action' => 'remove', 'key' => self::HERO], 'Everything is in the same place in every language. Do this in the default one, en_US.', null, 'es_ES'];
+        yield 'a block as a section' => [['action' => 'move', 'key' => self::SPACER, 'parent' => self::HOME], 'It is a block, and only sections go there.'];
+        yield 'adding in another language' => [['action' => 'add', 'type' => 'hero'], 'Everything is in the same place in every language. Do this in the default one, en_US.', null, 'es_ES'];
+        yield 'unknown type' => [['action' => 'add', 'type' => 'nope'], '"nope" cannot go there. It accepts: hero, products, spacer.'];
+        yield 'a nested section at the top' => [['action' => 'add', 'type' => 'note'], '"note" cannot go there. It accepts: hero, products, spacer.'];
+        yield 'a block that only goes in another' => [['action' => 'add', 'type' => 'item', 'parent' => self::HERO], '"item" cannot go there. It accepts: heading, text, group, accordion, spacer.'];
         yield 'where nothing goes' => [['action' => 'add', 'type' => 'heading', 'parent' => self::DEALS], 'Nothing can be added there.'];
         yield 'unknown place' => [['action' => 'add', 'type' => 'hero', 'after' => 'nope'], 'There is nothing with the key "nope" in this page.'];
         yield 'two places' => [['action' => 'add', 'type' => 'hero', 'after' => self::BANNER, 'parent' => self::HOME], 'Say one place only: "after", "before" or "parent".'];
         yield 'an error in a nested block' => [['action' => 'add', 'type' => 'hero', 'blocks' => [['type' => 'group', 'blocks' => [['type' => 'heading', 'values' => ['nope' => 1]]]]]], 'There is no such field. It has: text.', 'blocks.0.blocks.0.nope'];
-        yield 'a nested block that does not go there' => [['action' => 'add', 'type' => 'hero', 'blocks' => [['type' => 'item']]], '"item" cannot go there. It accepts: heading, text, group, accordion.', 'blocks.0'];
+        yield 'a nested block that does not go there' => [['action' => 'add', 'type' => 'hero', 'blocks' => [['type' => 'item']]], '"item" cannot go there. It accepts: heading, text, group, accordion, spacer.', 'blocks.0'];
         yield 'a block with a property it does not take' => [['action' => 'add', 'type' => 'hero', 'blocks' => [['type' => 'heading', 'text' => 'Hi']]], 'It does not take "text". It takes: type, values, blocks, name.', 'blocks.0'];
         yield 'removing a section of the shop' => [['action' => 'remove', 'key' => self::DEALS], 'It is part of the shop and cannot be removed. Hide it with "update" and "visible": false.'];
         yield 'moving without a place' => [['action' => 'move', 'key' => self::HERO], 'It needs a place: "after", "before" or "parent".'];
@@ -216,8 +223,30 @@ final class ChangeSetTest extends TestCase
         yield 'moving after itself' => [['action' => 'move', 'key' => self::GROUP, 'after' => self::GROUP], 'It cannot go inside itself.'];
         yield 'moving into what it contains' => [['action' => 'move', 'key' => self::GROUP, 'after' => self::TEXT], 'It cannot go inside itself.'];
         yield 'moving a section of the shop elsewhere' => [['action' => 'move', 'key' => self::DEALS, 'parent' => self::BANNER], 'It is part of the shop: it only moves among the sections next to it.'];
-        yield 'moving where it does not go' => [['action' => 'move', 'key' => self::HEADING, 'parent' => self::HOME], '"heading" cannot go there. It accepts: hero, products.'];
+        yield 'moving where it does not go' => [['action' => 'move', 'key' => self::HEADING, 'parent' => self::HOME], '"heading" cannot go there. It accepts: hero, products, spacer.'];
         yield 'data of the page in the header' => [['action' => 'move', 'key' => self::HERO, 'parent' => CatalogFactory::HEADER], 'It shows data of this page, which the header and the footer do not have.'];
+    }
+
+    /** It would be left behind: nothing knows what it is. */
+    public function testWhatHoldsContentOfAMissingPluginStaysInItsPlace(): void
+    {
+        $message = 'It holds content of a plugin that is not installed now, which would be lost. It can only move inside where it is.';
+        foreach ([[self::HERO, CatalogFactory::HEADER, self::GROUP], [self::GROUP, null, self::GROUP]] as [$key, $parent, $held]) {
+            [$tree, $added] = $this->apply([['action' => 'add', 'type' => 'hero', 'blocks' => []], ['action' => 'remove', 'key' => self::BOUND]]);
+
+            try {
+                $this->apply([['action' => 'move', 'key' => $key, 'parent' => $parent ?? $added[0]]], tree: $tree, held: [$held]);
+                self::fail(sprintf('"%s" has to stay.', $key));
+            } catch (InvalidChangesException $exception) {
+                self::assertSame($message, $exception->errors[0]['message']);
+            }
+        }
+
+        [$tree] = $this->apply([
+            ['action' => 'move', 'key' => self::HERO, 'before' => self::BANNER],
+            ['action' => 'move', 'key' => self::GROUP, 'before' => self::HEADING],
+        ], held: [self::HERO, self::GROUP]);
+        self::assertSame(self::HERO, $this->keys($tree)[0]);
     }
 
     public function testEveryErrorIsReported(): void
@@ -281,13 +310,14 @@ final class ChangeSetTest extends TestCase
 
     /**
      * @param list<mixed> $changes
+     * @param list<string> $held
      *
      * @return array{ThemeTree, list<string>, list<array{key: string, field: string, stored: mixed}>}
      */
-    private function apply(array $changes, string $locale = 'en_US', ?ThemeTree $tree = null): array
+    private function apply(array $changes, string $locale = 'en_US', ?ThemeTree $tree = null, array $held = []): array
     {
         $checker = new ValueChecker(new FieldCleaner(new RichTextSanitizer()), static fn (): bool => true);
-        $changeSet = new ChangeSet($this->catalog, $checker, new Presets(new IdentityTranslator()), $tree ?? $this->tree(), self::HOME, $locale, 'en_US');
+        $changeSet = new ChangeSet($this->catalog, $checker, new Presets(new IdentityTranslator()), $tree ?? $this->tree(), self::HOME, $locale, 'en_US', $held);
         $changeSet->apply($changes);
 
         return [$changeSet->tree, $changeSet->added, $changeSet->sanitized];
@@ -300,7 +330,7 @@ final class ChangeSetTest extends TestCase
         $group = $this->block('group_1', 'group');
         $group->children = [$this->block('text_1', 'text')];
         $hero = new ThemeNode(self::HERO, 'hero_1', 'hero', false, 'Hero', null, true, $this->catalog->getSectionType('hero')['fields'] ?? [], ['title' => 'Sale', 'background' => '#ffffff']);
-        $hero->children = [$this->block('heading_1', 'heading', ['text' => 'New season']), $group, $this->block('bound_1', 'heading', [], ['text' => 'product.name'])];
+        $hero->children = [$this->block('heading_1', 'heading', ['text' => 'New season']), $group, $this->block('bound_1', 'heading', [], ['text' => 'product.name']), $this->block('spacer_1', 'spacer', ['height' => 4])];
 
         return new ThemeTree([
             CatalogFactory::HEADER => ['label' => 'Header', 'nodes' => []],

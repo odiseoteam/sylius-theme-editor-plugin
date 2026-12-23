@@ -119,11 +119,15 @@ final class OdiseoSyliusThemeEditorExtension extends Extension implements Prepen
      */
     private function prependMcpTools(ContainerBuilder $container): void
     {
-        // The rest may hold parameters, which are not resolved yet.
-        $configs = array_map(static fn (array $config): array => array_intersect_key($config, ['mcp' => true]), $container->getExtensionConfig($this->getAlias()));
+        if (!$this->hasMcpServer($container)) {
+            return;
+        }
+
+        // Only this part, with its parameters: nobody has resolved them yet.
+        $configs = array_map(static fn (array $config): mixed => $container->getParameterBag()->resolveValue(array_intersect_key($config, ['mcp' => true])), $container->getExtensionConfig($this->getAlias()));
         /** @var array{mcp: array{enabled: bool}} $config */
         $config = $this->processConfiguration(new Configuration(), $configs);
-        if (!$config['mcp']['enabled'] || !$this->hasMcpServer($container)) {
+        if (!$config['mcp']['enabled']) {
             return;
         }
 

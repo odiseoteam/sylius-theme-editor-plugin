@@ -37,6 +37,7 @@ services:
             - '@odiseo_theme_editor.editor.draft_normalizer'
             - '@odiseo_theme_editor.layout.storage'
             - '@odiseo_theme_editor.editor.presets'
+            - '@odiseo_theme_editor.editor.unavailable_content'
             - '@odiseo_theme_editor.editor.field_cleaner'
             - '@odiseo_theme_editor.content.link_catalog'
 
