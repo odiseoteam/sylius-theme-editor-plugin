@@ -16,6 +16,10 @@ final class Configuration implements ConfigurationInterface
 
         $treeBuilder->getRootNode()
             ->children()
+                ->arrayNode('mcp')
+                    ->info('The tools for AI assistants, in the MCP server of sylius/admin-mcp-server-plugin when it is installed.')
+                    ->canBeDisabled()
+                ->end()
                 ->arrayNode('groups')
                     ->info('Hooks shared by every page (header, footer), edited next to the page template.')
                     ->children()

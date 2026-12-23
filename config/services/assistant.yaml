@@ -39,3 +39,11 @@ services:
             - '@odiseo_theme_editor.editor.presets'
             - '@odiseo_theme_editor.editor.field_cleaner'
             - '@odiseo_theme_editor.content.link_catalog'
+
+    odiseo_theme_editor.assistant.content_finder:
+        class: Odiseo\SyliusThemeEditorPlugin\Assistant\ContentFinder
+        public: true
+        arguments:
+            - '@odiseo_theme_editor.assistant.theme_provider'
+            - '@odiseo_theme_editor.content.link_catalog'
+            - '@odiseo_theme_editor.content.media_library'

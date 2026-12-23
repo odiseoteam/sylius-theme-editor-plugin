@@ -1,0 +1,35 @@
+# Loaded only next to the MCP server of the admin.
+services:
+    odiseo_theme_editor.mcp.administrator_check:
+        class: Odiseo\SyliusThemeEditorPlugin\Mcp\AdministratorCheck
+        arguments: ['@request_stack', '@security.token_storage']
+
+    odiseo_theme_editor.mcp.get_theme:
+        class: Odiseo\SyliusThemeEditorPlugin\Mcp\GetTheme
+        arguments: ['@odiseo_theme_editor.mcp.administrator_check', '@odiseo_theme_editor.assistant.theme_reader']
+        tags: [mcp.tool]
+
+    odiseo_theme_editor.mcp.get_theme_options:
+        class: Odiseo\SyliusThemeEditorPlugin\Mcp\GetThemeOptions
+        arguments: ['@odiseo_theme_editor.mcp.administrator_check', '@odiseo_theme_editor.assistant.theme_options']
+        tags: [mcp.tool]
+
+    odiseo_theme_editor.mcp.get_theme_page:
+        class: Odiseo\SyliusThemeEditorPlugin\Mcp\GetThemePage
+        arguments: ['@odiseo_theme_editor.mcp.administrator_check', '@odiseo_theme_editor.assistant.theme_reader']
+        tags: [mcp.tool]
+
+    odiseo_theme_editor.mcp.search_theme_content:
+        class: Odiseo\SyliusThemeEditorPlugin\Mcp\SearchThemeContent
+        arguments: ['@odiseo_theme_editor.mcp.administrator_check', '@odiseo_theme_editor.assistant.content_finder']
+        tags: [mcp.tool]
+
+    odiseo_theme_editor.mcp.update_theme_page:
+        class: Odiseo\SyliusThemeEditorPlugin\Mcp\UpdateThemePage
+        arguments: ['@odiseo_theme_editor.mcp.administrator_check', '@odiseo_theme_editor.assistant.theme_writer']
+        tags: [mcp.tool]
+
+    odiseo_theme_editor.mcp.update_theme_settings:
+        class: Odiseo\SyliusThemeEditorPlugin\Mcp\UpdateThemeSettings
+        arguments: ['@odiseo_theme_editor.mcp.administrator_check', '@odiseo_theme_editor.assistant.theme_writer']
+        tags: [mcp.tool]

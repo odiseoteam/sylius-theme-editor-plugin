@@ -1,6 +1,7 @@
 imports:
     - { resource: "@OdiseoSyliusThemeEditorPlugin/config/config.yaml" }
     - { resource: "doctrine_test.php" }
+    - { resource: "mcp.php" }
 
 framework:
     router:

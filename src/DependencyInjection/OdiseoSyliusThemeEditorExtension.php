@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Odiseo\SyliusThemeEditorPlugin\DependencyInjection;
 
+use Mcp\Capability\Attribute\McpTool;
 use Sylius\Bundle\CoreBundle\DependencyInjection\PrependDoctrineMigrationsTrait;
 use Symfony\Component\Config\FileLocator;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
@@ -14,6 +15,11 @@ use Symfony\Component\DependencyInjection\Loader\YamlFileLoader;
 final class OdiseoSyliusThemeEditorExtension extends Extension implements PrependExtensionInterface
 {
     use PrependDoctrineMigrationsTrait;
+
+    /** The MCP server of the admin: its bundle and its name. */
+    private const MCP_BUNDLE = 'SyliusAdminMcpServerPlugin';
+
+    private const MCP_SERVER = 'sylius_admin';
 
     public function load(array $configs, ContainerBuilder $container): void
     {
@@ -27,6 +33,9 @@ final class OdiseoSyliusThemeEditorExtension extends Extension implements Prepen
 
         $loader = new YamlFileLoader($container, new FileLocator(__DIR__ . '/../../config'));
         $loader->load('services.yaml');
+        if (true === $config['mcp']['enabled'] && $this->hasMcpServer($container)) {
+            $loader->load('integrations/mcp.yaml');
+        }
     }
 
     /**
@@ -101,6 +110,49 @@ final class OdiseoSyliusThemeEditorExtension extends Extension implements Prepen
     public function prepend(ContainerBuilder $container): void
     {
         $this->prependDoctrineMigrations($container);
+        $this->prependMcpTools($container);
+    }
+
+    /**
+     * Adds the tools to the MCP server of the admin. Only to one that is configured: naming it here
+     * when it is not would create it, at an address nobody protects.
+     */
+    private function prependMcpTools(ContainerBuilder $container): void
+    {
+        // The rest may hold parameters, which are not resolved yet.
+        $configs = array_map(static fn (array $config): array => array_intersect_key($config, ['mcp' => true]), $container->getExtensionConfig($this->getAlias()));
+        /** @var array{mcp: array{enabled: bool}} $config */
+        $config = $this->processConfiguration(new Configuration(), $configs);
+        if (!$config['mcp']['enabled'] || !$this->hasMcpServer($container)) {
+            return;
+        }
+
+        $isConfigured = false;
+        foreach ($container->getExtensionConfig('mcp') as $mcp) {
+            $servers = $mcp['servers'] ?? null;
+            $server = is_array($servers) ? ($servers[self::MCP_SERVER] ?? null) : null;
+            if (!is_array($server)) {
+                continue;
+            }
+            $isConfigured = true;
+            $registry = $server['registry'] ?? [];
+            // It takes every tool already, and does not admit another name next to that.
+            if (in_array('*', [...(array) $registry, ...(array) (is_array($registry) ? ($registry['tools'] ?? []) : [])], true)) {
+                return;
+            }
+        }
+
+        if ($isConfigured) {
+            $container->prependExtensionConfig('mcp', ['servers' => [self::MCP_SERVER => ['registry' => ['tools' => ['Odiseo\\SyliusThemeEditorPlugin\\Mcp\\']]]]]);
+        }
+    }
+
+    /** The attribute is looked for too: the SDK is still moving it between versions, and without it nothing would compile. */
+    private function hasMcpServer(ContainerBuilder $container): bool
+    {
+        $bundles = $container->hasParameter('kernel.bundles') ? $container->getParameter('kernel.bundles') : [];
+
+        return is_array($bundles) && isset($bundles[self::MCP_BUNDLE]) && class_exists(McpTool::class);
     }
 
     protected function getMigrationsNamespace(): string

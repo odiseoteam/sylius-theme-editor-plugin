@@ -25,6 +25,11 @@ deptrac:
               - type: directory
                 value: src/Assistant/.*
 
+        - name: Mcp
+          collectors:
+              - type: directory
+                value: src/Mcp/.*
+
     ruleset:
         Engine:
             - Content
@@ -37,3 +42,5 @@ deptrac:
             - Engine
             - Content
             - Edges
+        Mcp:
+            - Assistant
