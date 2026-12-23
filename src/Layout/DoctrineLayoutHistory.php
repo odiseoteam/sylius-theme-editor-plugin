@@ -76,7 +76,8 @@ final class DoctrineLayoutHistory implements LayoutHistoryInterface
         }
         $this->insert($scope, ++$id, new \DateTimeImmutable(), $author, $zones, $after);
 
-        $this->connection->executeStatement('DELETE FROM ' . self::TABLE . ' WHERE scope = ? AND version <= ?', [$scope->key, $id - self::LIMIT]);
+        // The one without a date stays: it is the way back to the shop as it was.
+        $this->connection->executeStatement('DELETE FROM ' . self::TABLE . ' WHERE scope = ? AND version <= ? AND published_at IS NOT NULL', [$scope->key, $id - self::LIMIT]);
     }
 
     /**

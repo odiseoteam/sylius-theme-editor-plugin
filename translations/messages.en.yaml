@@ -63,6 +63,7 @@ odiseo_theme_editor:
         version_restore: "Restore"
         version_replace: "Replace unpublished changes? Confirm"
         version_restored: "Version restored as a draft. Save to publish it."
+        version_reload: "Version restored as a draft. Reload the page to see it."
         version_same: "The shop already shows that version"
         version_failed: "Could not restore the version"
         view_store: "View the store"

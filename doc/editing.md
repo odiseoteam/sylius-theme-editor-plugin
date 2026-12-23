@@ -144,8 +144,8 @@ published each one and what changed.
 **Save** to publish it, or discard it. If there are unpublished changes, yours or somebody else's, it
 asks before replacing them.
 
-**Before the first version** is what the shop showed before the first publish. The last 50 versions
-of each channel are kept.
+**Before the first version** is what the shop showed before the first publish. It is always there,
+along with the last 50 versions of each channel.
 
 ## Keyboard shortcuts
 

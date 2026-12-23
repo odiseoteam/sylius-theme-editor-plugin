@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { openDialog } from '../../assets/admin/theme-editor/dialog.js';
 import { find } from '../../assets/admin/theme-editor/tree.js';
 import { openVersions } from '../../assets/admin/theme-editor/versions.js';
 import { createEditor } from './editor.js';
@@ -99,6 +100,62 @@ describe('version history', () => {
         expect(status()).toBe('version_restored');
     });
 
+    it('does not take the second click of a double click as the confirmation', async () => {
+        const { requests } = await open({ restore: 409 });
+        await click(1);
+        button(1).dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 2 }));
+        await new Promise((resolve) => { setTimeout(resolve); });
+
+        expect(requests.filter(({ url }) => url === '/restore/2')).toHaveLength(1);
+        expect(button(1).textContent).toBe('version_replace');
+    });
+
+    it('leaves the confirmation ready for the keyboard', async () => {
+        await open({ restore: 409 });
+        await click(1);
+
+        expect(document.activeElement).toBe(button(1));
+    });
+
+    it('is usable after two clicks while a change was being saved', async () => {
+        const { editor, requests } = await open({ restore: 409 });
+        find(editor.state, 'page|hero1|heading1').node.values.text = 'Changed';
+        editor.commit(['page']);
+        button(1).click();
+        button(1).click();
+        await vi.waitFor(() => expect(requests.filter(({ url }) => url === '/restore/2')).toHaveLength(2));
+        await new Promise((resolve) => { setTimeout(resolve, 10); });
+
+        expect(editor.root.inert).toBeFalsy();
+    });
+
+    it('says to reload when it was restored but could not be loaded', async () => {
+        vi.spyOn(console, 'error').mockImplementation(() => {});
+        const { editor } = await open({ restore: () => {
+            vi.spyOn(editor.api, 'state').mockRejectedValue(new Error('down'));
+
+            return { hasDraft: true };
+        } });
+        await click(1);
+
+        expect(status()).toBe('version_reload');
+        expect(document.querySelector('[data-te-badge]').textContent).toBe('unpublished');
+    });
+
+    it('opens once, and not over a question that is waiting for an answer', async () => {
+        const { editor } = await open();
+        await openVersions(editor);
+        expect(document.querySelectorAll('.te-dialog')).toHaveLength(1);
+
+        document.querySelector('.te-backdrop').remove();
+        const opening = openVersions(editor);
+        expect(status()).toBe('loading');
+        openDialog(editor, 'Conflict', [], { dismissible: false });
+        await opening;
+        expect(document.querySelectorAll('.te-dialog')).toHaveLength(1);
+        expect(rows()).toHaveLength(0);
+    });
+
     it('saves what is pending first, so it counts as an unpublished change', async () => {
         const { editor, requests } = await open();
         find(editor.state, 'page|hero1|heading1').node.values.text = 'Changed';
@@ -143,5 +200,12 @@ describe('version history', () => {
         await open();
 
         expect(rows()[0].textContent).toContain('2026');
+    });
+
+    it('knows a language with a script and a region', async () => {
+        document.documentElement.lang = 'zh_Hans_CN';
+        await open();
+
+        expect(rows()[0].textContent).toContain('2026年12月23日');
     });
 });

@@ -5,7 +5,7 @@ import { h } from './dom.js';
 function dateFormat() {
     const options = { dateStyle: 'medium', timeStyle: 'short' };
     try {
-        return new Intl.DateTimeFormat(document.documentElement.lang.replace('_', '-') || undefined, options);
+        return new Intl.DateTimeFormat(document.documentElement.lang.replaceAll('_', '-') || undefined, options);
     } catch {
         return new Intl.DateTimeFormat(undefined, options);
     }
@@ -13,10 +13,13 @@ function dateFormat() {
 
 /** The published versions of the channel. One can be brought back as a draft. */
 export async function openVersions(editor) {
+    editor.setStatus(editor.t('loading'));
     const versions = await editor.versions();
-    if (!versions) {
+    // Another dialog may have opened meanwhile, and its question comes first.
+    if (!versions || editor.els.layer.querySelector('.te-backdrop')) {
         return;
     }
+    editor.setStatus('');
     const format = dateFormat();
 
     const restoreButton = (version, titleId) => {
@@ -24,7 +27,11 @@ export async function openVersions(editor) {
             type: 'button',
             class: 'btn btn-sm',
             'aria-describedby': titleId,
-            onclick: async () => {
+            onclick: async ({ detail }) => {
+                // The rest of a double click must not confirm what nobody has read.
+                if (detail > 1) {
+                    return;
+                }
                 if (await editor.restore(version, '1' === button.dataset.armed)) {
                     close();
                 } else {
@@ -32,6 +39,7 @@ export async function openVersions(editor) {
                     button.dataset.armed = '1';
                     button.classList.add('btn-danger');
                     button.textContent = editor.t('version_replace');
+                    button.focus();
                 }
             },
         }, editor.t('version_restore'));

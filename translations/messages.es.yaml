@@ -63,6 +63,7 @@ odiseo_theme_editor:
         version_restore: "Restaurar"
         version_replace: "¿Reemplazar los cambios sin publicar? Confirmar"
         version_restored: "Versión restaurada como borrador. Guardá para publicarla."
+        version_reload: "Versión restaurada como borrador. Recargá la página para verla."
         version_same: "La tienda ya muestra esa versión"
         version_failed: "No se pudo restaurar la versión"
         view_store: "Ver la tienda"

@@ -106,7 +106,7 @@ final class DoctrineLayoutHistoryTest extends KernelTestCase
         self::assertSame([], $this->history->versions($this->scope));
     }
 
-    public function testOnlyTheLastFiftyAreKept(): void
+    public function testOnlyTheLastFiftyAndTheStartingPointAreKept(): void
     {
         $other = new LayoutScope('channel:MOBILE');
         $this->storage->saveDraft($other, ['@theme' => self::RED], []);
@@ -117,9 +117,11 @@ final class DoctrineLayoutHistoryTest extends KernelTestCase
         }
 
         $versions = $this->history->versions($this->scope);
-        self::assertCount(50, $versions);
+        self::assertCount(51, $versions);
         self::assertEquals(['@theme' => ['settings' => ['width' => 52]]], $this->history->documents($this->scope, $versions[0]->id));
         self::assertEquals(['@theme' => ['settings' => ['width' => 3]]], $this->history->documents($this->scope, $versions[49]->id));
+        self::assertNull($versions[50]->publishedAt);
+        self::assertSame([], $this->history->documents($this->scope, $versions[50]->id));
         self::assertCount(2, $this->history->versions($other));
     }
 

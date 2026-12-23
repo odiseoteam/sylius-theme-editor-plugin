@@ -43,9 +43,9 @@ revisions of everything on screen and follows the same rule.
 Publishing a draft also writes a **version** in `odiseo_theme_editor_version`, in the same
 transaction: a complete copy of what is live, with the date, the name of the administrator and the
 zones that changed. It is complete so the old ones, from the 51st on, can be deleted. The first time,
-what was live before is written too, without a date. Restoring turns one into the draft, and does
-nothing, with a 409, when there is another draft and it was not told to replace it. The shop never
-reads that table.
+what was live before is written too, without a date, and that one is never deleted. Restoring turns
+one into the draft, and does nothing, with a 409, when there is another draft and it was not told to
+replace it. The shop never reads that table.
 
 ## Applying
 

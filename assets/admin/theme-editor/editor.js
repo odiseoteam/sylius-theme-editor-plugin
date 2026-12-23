@@ -25,6 +25,7 @@ const TYPING = 'input, textarea, select, [contenteditable="true"]';
  */
 export class Editor {
     #scrollAfterRefresh = null;
+    #locks = 0;
 
     constructor(root, config) {
         this.root = root;
@@ -113,12 +114,13 @@ export class Editor {
 
     /** Nothing can be changed while the whole state is about to be replaced: the change would be lost. */
     async #locked(task) {
-        const { inert } = this.root;
+        this.#locks += 1;
         this.root.inert = true;
         try {
             return await task();
         } finally {
-            this.root.inert = inert;
+            this.#locks -= 1;
+            this.root.inert = this.#locks > 0;
         }
     }
 
@@ -272,13 +274,12 @@ export class Editor {
      *
      * @return false when there are unpublished changes, and replacing them has to be confirmed
      */
-    async restore(version, replaceDraft = false) {
-        // What is not saved yet counts as unpublished changes too: the server has to know about it.
-        if (!await this.saver.flush()) {
-            return true;
-        }
-
+    restore(version, replaceDraft = false) {
         return this.#locked(async () => {
+            // What is not saved yet counts as unpublished changes too: the server has to know about it.
+            if (!await this.saver.flush()) {
+                return true;
+            }
             let hasDraft;
             try {
                 ({ hasDraft } = await this.api.restore(version.restoreUrl, replaceDraft));
@@ -292,6 +293,10 @@ export class Editor {
             }
             if (await this.load()) {
                 this.setStatus(this.t(hasDraft ? 'version_restored' : 'version_same'));
+            } else if (hasDraft) {
+                this.state.hasDraft = true;
+                this.#renderChrome();
+                this.setStatus(this.t('version_reload'));
             }
 
             return true;
