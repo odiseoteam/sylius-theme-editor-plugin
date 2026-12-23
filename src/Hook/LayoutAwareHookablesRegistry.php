@@ -8,6 +8,8 @@ use Odiseo\SyliusThemeEditorPlugin\Catalog\SectionCatalogProviderInterface;
 use Odiseo\SyliusThemeEditorPlugin\Layout\LayoutApplier;
 use Odiseo\SyliusThemeEditorPlugin\Layout\LayoutProviderInterface;
 use Odiseo\SyliusThemeEditorPlugin\Layout\PreviewContext;
+use Sylius\Component\Locale\Context\LocaleContextInterface;
+use Sylius\Component\Locale\Context\LocaleNotFoundException;
 use Sylius\TwigHooks\Hookable\AbstractHookable;
 use Sylius\TwigHooks\Registry\HookablesRegistry;
 
@@ -24,12 +26,15 @@ final class LayoutAwareHookablesRegistry extends HookablesRegistry
 
     private ?SectionCatalogProviderInterface $catalogs = null;
 
-    public function setLayout(LayoutProviderInterface $layoutProvider, LayoutApplier $layoutApplier, PreviewContext $previewContext, SectionCatalogProviderInterface $catalogs): void
+    private ?LocaleContextInterface $localeContext = null;
+
+    public function setLayout(LayoutProviderInterface $layoutProvider, LayoutApplier $layoutApplier, PreviewContext $previewContext, SectionCatalogProviderInterface $catalogs, LocaleContextInterface $localeContext): void
     {
         $this->layoutProvider = $layoutProvider;
         $this->layoutApplier = $layoutApplier;
         $this->previewContext = $previewContext;
         $this->catalogs = $catalogs;
+        $this->localeContext = $localeContext;
     }
 
     public function getEnabledFor(string|array $hooksNames): array
@@ -46,6 +51,7 @@ final class LayoutAwareHookablesRegistry extends HookablesRegistry
             $this->layoutProvider->getZone(...),
             $this->catalogs->current(),
             true === $this->previewContext?->isPreview(),
+            $this->locale(),
         );
     }
 
@@ -59,6 +65,16 @@ final class LayoutAwareHookablesRegistry extends HookablesRegistry
     public function getCodeEnabledFor(string|array $hooksNames): array
     {
         return parent::getEnabledFor($hooksNames);
+    }
+
+    /** Null shows the common texts: an error page may have no language yet. */
+    private function locale(): ?string
+    {
+        try {
+            return $this->localeContext?->getLocaleCode();
+        } catch (LocaleNotFoundException) {
+            return null;
+        }
     }
 
     /** @param array<string> $hooksNames */

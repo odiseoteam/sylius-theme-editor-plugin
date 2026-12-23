@@ -11,6 +11,7 @@ final class Block
      * @param array<string, mixed> $settings
      * @param array<string, string> $bindings field name => dynamic source, as "source.field"
      * @param list<Block> $children
+     * @param array<string, array<string, mixed>> $translations the settings that are other ones in a language
      */
     public function __construct(
         public readonly string $id,
@@ -20,6 +21,7 @@ final class Block
         public readonly ?string $label = null,
         public readonly array $bindings = [],
         public readonly array $children = [],
+        public readonly array $translations = [],
     ) {
     }
 
@@ -46,6 +48,7 @@ final class Block
             is_string($data['label'] ?? null) ? $data['label'] : null,
             $bindings,
             self::listFromArray($data['blocks'] ?? null),
+            Translations::fromArray($data['translations'] ?? null),
         );
     }
 
@@ -71,6 +74,7 @@ final class Block
             'type' => $this->type,
             'disabled' => $this->disabled,
             'settings' => $this->settings,
+            'translations' => $this->translations,
             'label' => $this->label,
             'bindings' => $this->bindings,
             'blocks' => array_map(static fn (Block $block): array => $block->toArray(), $this->children),

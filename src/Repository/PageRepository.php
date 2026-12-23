@@ -33,9 +33,18 @@ class PageRepository extends EntityRepository implements PageRepositoryInterface
         return $page instanceof PageInterface ? $page : null;
     }
 
-    public function findLatestEnabled(): ?PageInterface
+    public function findLatestEnabled(string $locale): ?PageInterface
     {
-        $page = $this->findOneBy(['enabled' => true], ['id' => 'DESC']);
+        $page = $this->createQueryBuilder('o')
+            ->innerJoin('o.translations', 'translation', 'WITH', 'translation.locale = :locale')
+            ->andWhere('translation.slug IS NOT NULL')
+            ->andWhere('o.enabled = true')
+            ->setParameter('locale', $locale)
+            ->orderBy('o.id', 'DESC')
+            ->setMaxResults(1)
+            ->getQuery()
+            ->getOneOrNullResult()
+        ;
 
         return $page instanceof PageInterface ? $page : null;
     }

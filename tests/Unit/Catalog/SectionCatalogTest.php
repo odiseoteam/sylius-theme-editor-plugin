@@ -42,6 +42,23 @@ final class SectionCatalogTest extends TestCase
         ], $presets['night']['values']);
     }
 
+    public function testContentChangesPerLanguageAndDesignDoesNot(): void
+    {
+        foreach (['text', 'textarea', 'richtext', 'image', 'link', 'url'] as $type) {
+            self::assertTrue(SectionCatalog::isTranslatable(['label' => 'A', 'type' => $type]), $type);
+        }
+        foreach (['range', 'number', 'toggle', 'select', 'segmented', 'color', 'color_scheme', 'font', 'header'] as $type) {
+            self::assertFalse(SectionCatalog::isTranslatable(['label' => 'A', 'type' => $type]), $type);
+        }
+    }
+
+    public function testAFieldCanSayWhetherItChangesPerLanguage(): void
+    {
+        self::assertFalse(SectionCatalog::isTranslatable(['label' => 'A', 'type' => 'text', 'translatable' => false]));
+        self::assertTrue(SectionCatalog::isTranslatable(['label' => 'A', 'type' => 'select', 'translatable' => true]));
+        self::assertFalse(SectionCatalog::isTranslatable(['label' => 'A', 'type' => 'header', 'translatable' => true]));
+    }
+
     public function testItListsTheSchemes(): void
     {
         $schemes = CatalogFactory::create()->getColorSchemes();

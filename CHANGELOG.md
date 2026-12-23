@@ -19,6 +19,8 @@ break compatibility.
 - Color schemes that sections pick from, Sylius's header, navigation, footer and product lists
   included.
 - Ten open-license fonts served by the shop itself.
+- Texts, images and links per language in sections and blocks, written over a preview of the shop in
+  that language.
 - Content pages, with a title, a slug and a body per language.
 - Draft, publish and discard, undo and redo, copy and paste, keyboard shortcuts.
 - One design per channel.

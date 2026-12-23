@@ -1,15 +1,15 @@
-const heading = { label: 'Heading', icon: 'tabler:heading', fields: [{ name: 'text', type: 'text' }], defaults: { text: 'Hello' }, blocks: [], presetBlocks: [] };
+const heading = { label: 'Heading', icon: 'tabler:heading', fields: [{ name: 'text', type: 'text', translatable: true }, { name: 'size', type: 'range', translatable: false }], defaults: { text: 'Hello' }, blocks: [], presetBlocks: [] };
 
 const block = (section, id, type, children = [], values = {}) => ({
-    key: `${section}|${id}`, id, kind: 'block', type, label: type, name: null, visible: true, fields: heading.fields, values, defaults: {}, bindings: {}, children,
+    key: `${section}|${id}`, id, kind: 'block', type, label: type, name: null, visible: true, fields: heading.fields, values, translations: {}, defaults: {}, bindings: {}, children,
 });
 
 const section = (hook, id, type, children = []) => ({
-    key: `${hook}|${id}`, hook, id, kind: 'custom', type, label: type, name: null, visible: true, fields: [], values: {}, defaults: {}, childHook: null, accepts: false, children,
+    key: `${hook}|${id}`, hook, id, kind: 'custom', type, label: type, name: null, visible: true, fields: [], values: {}, translations: {}, defaults: {}, childHook: null, accepts: false, children,
 });
 
 const core = (hook, id, childHook = null, children = []) => ({
-    key: `${hook}|${id}`, hook, id, kind: 'core', type: null, label: id, name: null, visible: true, fields: [], values: {}, defaults: {}, childHook, accepts: false, children,
+    key: `${hook}|${id}`, hook, id, kind: 'core', type: null, label: id, name: null, visible: true, fields: [], values: {}, translations: {}, defaults: {}, childHook, accepts: false, children,
 });
 
 /** A header and a page: the page has a hero that holds a group that holds a heading. */

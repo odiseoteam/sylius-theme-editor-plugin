@@ -7,6 +7,8 @@ services:
             - '@sylius.repository.channel'
             - '@odiseo_theme_editor.content.media_library'
             - '@file_locator'
+            - '@sylius.repository.locale'
+            - '@sylius.manager.channel'
         tags: [{ name: sylius_fixtures.fixture }]
 
     odiseo_theme_editor.fixture.page:

@@ -183,6 +183,10 @@ A field has a name, a `label`, a `type` and, if it makes sense for it, a `defaul
 `target: props` sends the value to the props of a section rendered by a component. By default, or with
 `target: settings`, it goes to the configuration of the hookable.
 
+`text`, `textarea`, `richtext`, `image`, `link` and `url` can have a value per language; the others
+are the same in all of them. `translatable: true` or `false` changes it for one field. Theme settings
+have no languages.
+
 The server checks every value against its field. What does not fit is not stored.
 
 ---

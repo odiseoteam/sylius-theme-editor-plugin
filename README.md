@@ -19,6 +19,7 @@ This plugin lets a merchant change how a Sylius 2 shop looks from the admin: its
 - ✅ **Works with your plugins** - What other plugins add to those pages through Twig Hooks shows up in the editor on its own
 - ✅ **Draft and publish** - Visitors see nothing until you publish, and the preview is the real shop
 - ✅ **Sections and blocks** - Hero, columns, FAQ, rich text and more, built with blocks that nest
+- ✅ **Every language of the shop** - Texts, images and links per language, over one design
 - ✅ **A design per channel** - Each with its own draft and its own styles
 - ✅ **Two people at once** - If somebody else changed the same part, the editor asks instead of overwriting it
 - ✅ **Nothing to undo** - Only the differences with your code are stored. Uninstall it and the shop renders as before

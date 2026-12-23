@@ -37,12 +37,13 @@ final class PreviewUrlGenerator
 
     /**
      * @param Page $page
+     * @param string|null $locale the default one of the channel when null
      *
      * @return array{previewUrl: string, storeUrl: string, sectionPreviewUrl: string, previewResource: array{type: string, code: string, label: string}|null}|null null when there is nothing to preview
      */
-    public function generate(ChannelInterface $channel, array $page, ?string $resourceCode = null): ?array
+    public function generate(ChannelInterface $channel, array $page, ?string $resourceCode = null, ?string $locale = null): ?array
     {
-        $locale = $channel->getDefaultLocale()?->getCode();
+        $locale ??= $channel->getDefaultLocale()?->getCode();
         if (null === $locale) {
             return null;
         }
@@ -81,7 +82,7 @@ final class PreviewUrlGenerator
     private function resource(string $type, ?string $code, ChannelInterface $channel, string $locale): ProductInterface|TaxonInterface|PageInterface|null
     {
         $picked = null === $code ? null : $this->linkCatalog->find($type . ':' . $code);
-        if (null !== $picked && (!$picked instanceof ProductInterface || $picked->hasChannel($channel))) {
+        if (null !== $picked && $this->isTranslated($picked, $locale) && (!$picked instanceof ProductInterface || $picked->hasChannel($channel))) {
             return $picked;
         }
 
@@ -92,11 +93,20 @@ final class PreviewUrlGenerator
         }
 
         if ('taxon' === $type) {
-            $taxon = $channel->getMenuTaxon()?->getChildren()->first();
+            foreach ($channel->getMenuTaxon()?->getChildren() ?? [] as $taxon) {
+                if ($taxon instanceof TaxonInterface && $this->isTranslated($taxon, $locale)) {
+                    return $taxon;
+                }
+            }
 
-            return $taxon instanceof TaxonInterface ? $taxon : null;
+            return null;
         }
 
-        return $this->pageRepository->findLatestEnabled();
+        return $this->pageRepository->findLatestEnabled($locale);
+    }
+
+    private function isTranslated(ProductInterface|TaxonInterface|PageInterface $resource, string $locale): bool
+    {
+        return null !== $this->linkCatalog->slug($resource, $locale);
     }
 }

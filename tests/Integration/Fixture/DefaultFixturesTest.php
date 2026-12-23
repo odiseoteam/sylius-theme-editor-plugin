@@ -51,7 +51,9 @@ final class DefaultFixturesTest extends KernelTestCase
                     self::assertNotNull($this->catalog->getSectionType($section->type), $section->type);
                     self::assertContains($name, $zone->order, 'An added section has a place.');
                 }
-                $this->assertValues($this->catalog->getFields($hook, $name, $section->type), $section->settings + $section->props, $hook . '|' . $name);
+                $fields = $this->catalog->getFields($hook, $name, $section->type);
+                $this->assertValues($fields, $section->settings + $section->props, $hook . '|' . $name);
+                $this->assertTranslated($fields, $section->settings + $section->props, $section->translations, $hook . '|' . $name);
                 $this->assertBlocks(null === $section->type ? [] : $this->catalog->getSectionBlocks($section->type), $section->blocks);
             }
         }
@@ -78,7 +80,9 @@ final class DefaultFixturesTest extends KernelTestCase
         self::assertSame(array_unique(array_column($blocks, 'id')), array_column($blocks, 'id'));
         foreach ($blocks as $block) {
             self::assertContains($block->type, $allowed);
-            $this->assertValues($this->catalog->getBlockType($block->type)['fields'] ?? [], $block->settings, $block->id);
+            $fields = $this->catalog->getBlockType($block->type)['fields'] ?? [];
+            $this->assertValues($fields, $block->settings, $block->id);
+            $this->assertTranslated($fields, $block->settings, $block->translations, $block->id);
             $this->assertBlocks($this->catalog->getBlockChildren($block->type), $block->children);
         }
     }
@@ -96,10 +100,31 @@ final class DefaultFixturesTest extends KernelTestCase
         }
     }
 
-    /** @return array{theme: array<string, mixed>, zones: array<string, array<string, mixed>>, draft_zones: array<string, array<string, mixed>>, images: array<string, string>} */
+    /**
+     * Every text of the demo is in every language it adds to the channel.
+     *
+     * @param array<string, Field> $fields
+     * @param array<string, mixed> $values
+     * @param array<string, array<string, mixed>> $translations
+     */
+    private function assertTranslated(array $fields, array $values, array $translations, string $where): void
+    {
+        $locales = self::demo()['locales'];
+        self::assertNotSame([], $locales);
+        self::assertSame([], array_diff(array_keys($translations), $locales), $where);
+
+        $texts = array_filter($fields, static fn (array $field): bool => in_array($field['type'], ['text', 'textarea', 'richtext'], true));
+        foreach ($locales as $locale) {
+            $translated = $translations[$locale] ?? [];
+            self::assertSame([], array_diff_key(array_intersect_key($values, $texts), $translated), $where . ' ' . $locale);
+            $this->assertValues(array_filter($fields, SectionCatalog::isTranslatable(...)), $translated, $where . ' ' . $locale);
+        }
+    }
+
+    /** @return array{locales: list<string>, theme: array<string, mixed>, zones: array<string, array<string, mixed>>, draft_zones: array<string, array<string, mixed>>, images: array<string, string>} */
     private static function demo(): array
     {
-        /** @var array{sylius_fixtures: array{suites: array{default: array{fixtures: array{theme_editor_layout: array{options: array{theme: array<string, mixed>, zones: array<string, array<string, mixed>>, draft_zones: array<string, array<string, mixed>>, images: array<string, string>}}}}}}} $config */
+        /** @var array{sylius_fixtures: array{suites: array{default: array{fixtures: array{theme_editor_layout: array{options: array{locales: list<string>, theme: array<string, mixed>, zones: array<string, array<string, mixed>>, draft_zones: array<string, array<string, mixed>>, images: array<string, string>}}}}}}} $config */
         $config = Yaml::parseFile(dirname(__DIR__, 3) . '/config/app/fixtures/layout.yaml');
 
         return $config['sylius_fixtures']['suites']['default']['fixtures']['theme_editor_layout']['options'];

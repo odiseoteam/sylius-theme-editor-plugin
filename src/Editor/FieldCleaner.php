@@ -27,6 +27,10 @@ final class FieldCleaner
 
     private const RICH_TEXT_MAX_LENGTH = 20000;
 
+    private const LOCALE_PATTERN = '/^[A-Za-z]{2,4}(_[A-Za-z0-9]{2,8}){0,3}$/';
+
+    private const MAX_LOCALES = 100;
+
     public function __construct(private readonly RichTextSanitizer $sanitizer)
     {
     }
@@ -107,5 +111,27 @@ final class FieldCleaner
         }
 
         return [$settings, $props];
+    }
+
+    /**
+     * Cleans what a section or a block says in each language, the ones the channel no longer has
+     * included: a block that moves takes them along.
+     *
+     * @param array<string, Field> $fields
+     *
+     * @return array<string, array<string, mixed>> by locale and field, without the languages that say nothing
+     */
+    public function translations(array $fields, mixed $translations): array
+    {
+        $fields = array_filter($fields, SectionCatalog::isTranslatable(...));
+        $result = [];
+        foreach (array_slice(is_array($translations) ? $translations : [], 0, self::MAX_LOCALES, true) as $locale => $values) {
+            if (is_string($locale) && 1 === preg_match(self::LOCALE_PATTERN, $locale) && is_array($values)) {
+                [$settings, $props] = $this->split($fields, $values);
+                $result[$locale] = $settings + $props;
+            }
+        }
+
+        return array_filter($result);
     }
 }

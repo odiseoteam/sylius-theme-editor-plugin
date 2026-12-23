@@ -9,6 +9,7 @@ use Odiseo\SyliusThemeEditorPlugin\Catalog\SectionCatalogProviderInterface;
 use Odiseo\SyliusThemeEditorPlugin\Content\MediaLibrary;
 use Odiseo\SyliusThemeEditorPlugin\Editor\DraftNormalizer;
 use Odiseo\SyliusThemeEditorPlugin\Editor\EditorChannelProvider;
+use Odiseo\SyliusThemeEditorPlugin\Editor\EditorLocaleProvider;
 use Odiseo\SyliusThemeEditorPlugin\Editor\EditorStateBuilder;
 use Odiseo\SyliusThemeEditorPlugin\Layout\DocumentRevision;
 use Odiseo\SyliusThemeEditorPlugin\Layout\LayoutConflictException;
@@ -44,7 +45,7 @@ final class EditorController
         'tabler:x', 'tabler:search', 'tabler:section', 'tabler:square', 'tabler:external-link', 'tabler:keyboard',
         'tabler:pointer', 'tabler:rotate', 'tabler:file', 'tabler:pencil', 'tabler:clipboard', 'tabler:clipboard-plus',
         'tabler:bold', 'tabler:italic', 'tabler:underline', 'tabler:link', 'tabler:list', 'tabler:list-numbers', 'tabler:h-2',
-        'tabler:database', 'tabler:upload', 'tabler:photo', 'tabler:home', 'tabler:tag', 'tabler:category', 'tabler:file-text',
+        'tabler:database', 'tabler:language', 'tabler:upload', 'tabler:photo', 'tabler:home', 'tabler:tag', 'tabler:category', 'tabler:file-text',
         'tabler:chevron-left', 'tabler:check', 'tabler:clear-formatting',
     ];
 
@@ -55,6 +56,7 @@ final class EditorController
         private readonly SectionCatalogProviderInterface $catalogs,
         private readonly LayoutScopeResolverInterface $scopes,
         private readonly EditorChannelProvider $channels,
+        private readonly EditorLocaleProvider $locales,
         private readonly EditorStateBuilder $stateBuilder,
         private readonly DraftNormalizer $draftNormalizer,
         private readonly LayoutStorageInterface $storage,
@@ -84,6 +86,7 @@ final class EditorController
             'pages' => [],
             'channel' => $channel->getCode(),
             'channels' => [],
+            'locales' => [],
             'mediaMaxSize' => $this->mediaLibrary->maxSize(),
             'translations' => $this->uiTranslations(),
             'login' => $this->urlGenerator->generate('sylius_admin_login'),
@@ -102,6 +105,10 @@ final class EditorController
                 'url' => $this->url('edit', $channel, ['page' => $code]),
             ];
         }
+        foreach ($this->locales->all($channel) as $code => $name) {
+            $config['locales'][] = ['code' => $code, 'name' => $name];
+        }
+        $config['defaultLocale'] = $config['locales'][0]['code'] ?? null;
         foreach ($this->channels->all() as $other) {
             $config['channels'][] = [
                 'code' => $other->getCode(),
@@ -124,8 +131,9 @@ final class EditorController
 
         return new JsonResponse([
             'csrf' => $this->csrf->token(),
+            'locale' => $this->locale($request, $channel),
             'page' => ['code' => $page, 'label' => $this->translator->trans($definition['label']), 'resource' => $definition['resource']],
-        ] + $preview + $this->stateBuilder->build($this->scopes->forChannel($channel), $page));
+        ] + $preview + $this->stateBuilder->build($this->scopes->forChannel($channel), $page, $this->locale($request, $channel)));
     }
 
     /** Saves the zones that were sent. Nothing is saved, and the answer is a 409, when someone changed one of them meanwhile. */
@@ -137,7 +145,7 @@ final class EditorController
         $this->csrf->check($request);
 
         $scope = $this->scopes->forChannel($channel);
-        $draft = $this->draftNormalizer->normalize($catalog, $page, $this->payload($request), $this->storage->working($scope));
+        $draft = $this->draftNormalizer->normalize($catalog, $page, $this->payload($request), $this->storage->working($scope), array_keys($this->locales->all($channel)));
 
         try {
             $this->storage->saveDraft($scope, $draft->documents, $draft->revisions);
@@ -207,6 +215,12 @@ final class EditorController
         return $this->channels->get($request->query->getString('channel')) ?? throw new NotFoundHttpException('There is no such channel to edit.');
     }
 
+    /** The language on screen; null when the channel has none. */
+    private function locale(Request $request, ChannelInterface $channel): ?string
+    {
+        return $this->locales->pick($channel, $request->query->getString('locale'));
+    }
+
     private function catalog(ChannelInterface $channel): SectionCatalog
     {
         return $this->catalogs->forScope($this->scopes->forChannel($channel));
@@ -227,7 +241,7 @@ final class EditorController
     {
         $resource = $request->query->getString('resource');
 
-        return $this->previewUrlGenerator->generate($channel, $definition, '' === $resource ? null : $resource);
+        return $this->previewUrlGenerator->generate($channel, $definition, '' === $resource ? null : $resource, $this->locale($request, $channel));
     }
 
     /** @return array<string, string> the editor's texts in the current locale, by short key */

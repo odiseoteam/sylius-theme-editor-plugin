@@ -28,15 +28,20 @@ export class Api {
     constructor(config) {
         this.config = config;
         this.csrf = config.csrf;
+        this.view = {};
     }
 
-    state(resource = null) {
-        return this.#get(this.config.state, { resource });
+    /** @param view what the page is previewed with, and in which language */
+    async state({ resource = null, locale = null } = {}) {
+        const state = await this.#get(this.config.state, { resource, locale });
+        this.view = { resource, locale };
+
+        return state;
     }
 
-    /** @param resource what the page is previewed with: the answer brings its address, signed again */
-    saveDraft(body, resource = null) {
-        return this.#write('PUT', withQuery(this.config.draft, { resource }), body);
+    /** @param view the one of state(): the answer brings its address, signed again */
+    saveDraft(body, { resource = null, locale = null } = {}) {
+        return this.#write('PUT', withQuery(this.config.draft, { resource, locale }), body);
     }
 
     /** @param revisions the one of each zone on screen: publishing something else is a conflict */
@@ -48,14 +53,14 @@ export class Api {
         return this.#write('POST', this.config.discard);
     }
 
-    /** The resources of a type that match a text. */
-    async links(type, query) {
-        return (await this.#get(this.config.links, { type, q: query })).items;
+    /** The resources of a type that match a text in a language. */
+    async links(type, query, locale) {
+        return (await this.#get(this.config.links, { type, q: query, locale })).items;
     }
 
     /** The name of what a stored link points to; null when it is gone. */
-    async linkLabel(value) {
-        return (await this.#get(this.config.links, { value })).label;
+    async linkLabel(value, locale) {
+        return (await this.#get(this.config.links, { value, locale })).label;
     }
 
     async media() {
@@ -83,7 +88,8 @@ export class Api {
                 throw error;
             }
             // Signing in again, in another tab, changes the token this page was rendered with.
-            this.csrf = (await this.state()).csrf;
+            // Asked for what is on screen: another view may have nothing to preview, and no answer.
+            this.csrf = (await this.state(this.view)).csrf;
 
             return this.#request(url, options);
         }

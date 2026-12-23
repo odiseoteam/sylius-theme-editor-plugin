@@ -18,6 +18,17 @@ Each document holds only what differs from the code.
 }
 ```
 
+What a language changes goes next to the settings, in sections and blocks, by locale and field:
+
+```json
+{ "id": "title", "type": "heading", "settings": { "text": "New season", "size": "display" }, "translations": { "es_ES": { "text": "Nueva temporada" } } }
+```
+
+`settings` holds the common value, the one a language without its own shows. The editor writes the
+default language of the channel there, unless `translations` already has that language: it happens when
+the default one changed, and then that version is edited, because it is what the shop shows. Which
+language `settings` was written in is not stored.
+
 They are in `odiseo_theme_editor_layout`, by scope (`channel:WEB`), zone and stage (`live` or
 `draft`). The draft holds only the zones that changed. Publishing copies them over the live ones.
 
@@ -34,7 +45,7 @@ revisions of everything on screen and follows the same rule.
 - `LayoutAwareHookablesRegistry` replaces the registry of Twig Hooks and applies the stored layout to
   the `sylius_shop.*` hooks. With nothing stored it returns what is configured in code.
 - `LayoutApplier` hides, sorts, changes the configuration and the props, and creates the added
-  sections with their blocks.
+  sections with their blocks, with the texts of the language of the visitor over the common ones.
 - `SectionOrder` merges the stored order with the one in code. A section that a plugin installed
   later stays where its author put it, next to the one that precedes it in code.
 - A problem reading the layout is logged, and the shop renders as configured in code.
@@ -67,8 +78,8 @@ zones of the page, the known sections and blocks and the declared fields, each v
 `FieldCleaner`. Rich text goes through `RichTextSanitizer`. Everything that writes requires an
 administrator and a CSRF token.
 
-What is stored but nothing defines anymore, because a plugin or a piece of configuration is gone, is
-not shown in the editor and is not rendered. `UnavailableContent` keeps it in its place when the zone
+What is stored but nothing defines anymore, because a plugin or a piece of configuration is gone, or
+because the channel no longer has that language, is not shown in the editor and is not rendered. `UnavailableContent` keeps it in its place when the zone
 is saved, so it is back when they are.
 
 ## The code

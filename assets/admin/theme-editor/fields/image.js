@@ -32,8 +32,18 @@ export function image(context) {
         paint();
     };
     const pick = () => openLibrary(editor, context.value, change);
+    const inheritedImage = (src) => [
+        h('button', { type: 'button', class: 'te-image-thumb is-inherited', title: t('change'), onclick: pick }, h('img', { src, alt: '' })),
+        h('div', { class: 'te-hint' }, context.inherited),
+        h('div', { class: 'te-image-actions' }, h('button', { type: 'button', class: 'btn btn-sm', onclick: pick }, t('change'))),
+    ];
     const paint = () => {
         const { value } = context;
+        if (!value && context.inherited && context.placeholder) {
+            box.replaceChildren(...inheritedImage(context.placeholder));
+
+            return;
+        }
         box.replaceChildren(...(value
             ? [
                 h('button', { type: 'button', class: 'te-image-thumb', title: t('change'), onclick: pick }, h('img', { src: value, alt: '' })),

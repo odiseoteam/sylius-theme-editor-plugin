@@ -15,7 +15,7 @@ final class ZoneLayoutTest extends TestCase
         $document = [
             'order' => ['hero_1', 'banner', 'deals'],
             'sections' => [
-                'deals' => ['settings' => ['title' => 'Deals'], 'props' => ['limit' => 2]],
+                'deals' => ['settings' => ['title' => 'Deals'], 'props' => ['limit' => 2], 'translations' => ['es_ES' => ['title' => 'Ofertas']]],
                 'banner' => ['disabled' => true],
                 'hero_1' => ['type' => 'hero', 'settings' => ['full_width' => false], 'label' => 'Summer', 'blocks' => [['id' => 'h', 'type' => 'heading']]],
             ],

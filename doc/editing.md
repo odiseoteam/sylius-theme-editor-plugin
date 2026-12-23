@@ -62,6 +62,27 @@ it.
 Links point to a product, a category or a page, and keep working when its address changes. Any other
 address can be typed in.
 
+## Languages
+
+With more than one language in the channel, the menu next to the page chooses the one you write in.
+The shop in the middle changes with it, and so does what the tree says of each section.
+
+![Writing in another language](images/editor-languages.jpg)
+
+- **What changes per language:** texts, images and links.
+- **What does not:** colors, sizes, alignment, the order of the sections and what is hidden. Adding,
+  moving or removing a section does it in every language.
+
+In a language other than the default one of the channel, the column on the right shows only what can
+be translated. An empty field shows, faded, what the visitors of that language see meanwhile: the text
+of the default language. Write in it to give the language its own; empty it to go back.
+
+A text connected to a piece of data is not there: a product already has its name in each language.
+
+If the page has nothing in that language, a content page nobody translated for example, the editor
+says so and stays where it was. A product or a category without that language is replaced by another
+one that has it.
+
 ## Images
 
 Images are uploaded from the field itself and stay in a library to be used again. JPG, PNG, WebP, GIF,
@@ -128,7 +149,13 @@ On a Mac, <kbd>⌘</kbd> instead of <kbd>Ctrl</kbd>.
 
 ## What it does not do yet
 
-- The text of sections and blocks is the same in every language of the shop.
+- A text cannot be left blank in one language only: empty, it shows the one of the default language.
+- The logo and the theme settings are the same in every language.
+- The texts of the default language are also the ones a language without its own shows. If the default
+  language of the channel changes, write the texts of the previous one in its place first: until then,
+  a text that was never translated is shared by both, and changing it changes it for both.
+- In a shop that keeps the language in the session and not in the address
+  (`sylius_shop.locale_switcher: storage`), the preview is always in the same language.
 - There is no history of published versions.
 - All the products share one design, and so do the categories and the content pages.
 - The editor itself needs a computer screen. The shop it edits does not.

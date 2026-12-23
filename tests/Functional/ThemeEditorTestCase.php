@@ -55,9 +55,10 @@ abstract class ThemeEditorTestCase extends WebTestCase
     }
 
     /** @return array<string, mixed> */
-    protected function state(string $page): array
+    protected function state(string $page, string $query = ''): array
     {
-        $this->client->request('GET', $this->editorUrl($page . '/state'));
+        $url = $this->editorUrl($page . '/state');
+        $this->client->request('GET', '' === $query ? $url : $url . (str_contains($url, '?') ? '&' : '?') . $query);
         self::assertResponseIsSuccessful();
 
         return self::decode((string) $this->client->getResponse()->getContent());

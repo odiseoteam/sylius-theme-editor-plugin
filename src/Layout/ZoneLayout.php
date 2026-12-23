@@ -5,8 +5,9 @@ declare(strict_types=1);
 namespace Odiseo\SyliusThemeEditorPlugin\Layout;
 
 /**
- * The stored layout of a hook: only what differs from the code. The key "translations" is reserved
- * next to "settings", in sections and blocks, for texts per locale.
+ * The stored layout of a hook: only what differs from the code. Next to "settings", in sections and
+ * blocks, "translations" holds what changes per locale; a locale without a value uses the one in
+ * "settings".
  */
 final class ZoneLayout
 {

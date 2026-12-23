@@ -7,22 +7,24 @@ export const LINK_ICONS = { home: 'tabler:home', product: 'tabler:tag', taxon: '
 const TYPES = ['product', 'taxon', 'page'];
 const REFERENCE_PATTERN = /^(home|(product|taxon|page):[\w.-]+)$/;
 
-// The names of what stored links point to, asked once.
+// The names of what stored links point to, asked once per language.
 const labels = new Map();
+const keyOf = (editor, value) => `${editor.language.locale}|${value}`;
 
 function labelOf(editor, value, onReady) {
     if ('home' === value) {
         return editor.t('link_home');
     }
-    if (!labels.has(value)) {
-        labels.set(value, '…');
-        editor.api.linkLabel(value).then((label) => {
-            labels.set(value, label ?? value);
-            onReady(labels.get(value));
-        }, () => labels.delete(value));
+    const key = keyOf(editor, value);
+    if (!labels.has(key)) {
+        labels.set(key, '…');
+        editor.api.linkLabel(value, editor.language.locale).then((label) => {
+            labels.set(key, label ?? value);
+            onReady(labels.get(key));
+        }, () => labels.delete(key));
     }
 
-    return labels.get(value);
+    return labels.get(key);
 }
 
 /** A URL typed by hand, or a product, category or page picked from a search. */
@@ -32,7 +34,7 @@ export function link(context) {
     const box = h('div', { class: 'te-link' });
 
     const choose = (value, label) => {
-        labels.set(value, label);
+        labels.set(keyOf(editor, value), label);
         editor.popover.close();
         context.set(value);
         paint();
@@ -53,7 +55,7 @@ export function link(context) {
                 return;
             }
             const kinds = null === type ? TYPES : [type];
-            const found = await Promise.all(kinds.map((kind) => editor.api.links(kind, query))).catch((error) => editor.report(error) ?? []);
+            const found = await Promise.all(kinds.map((kind) => editor.api.links(kind, query, editor.language.locale))).catch((error) => editor.report(error) ?? []);
             if (current !== last) {
                 return;
             }
@@ -97,7 +99,12 @@ export function link(context) {
 
             return;
         }
-        const input = h('input', { id, class: 'form-control', type: 'text', placeholder: t('link_placeholder'), autocomplete: 'off', 'data-te-opener': '' });
+        const input = h('input', { id, class: 'form-control', type: 'text', placeholder: context.placeholder ?? t('link_placeholder'), autocomplete: 'off', 'data-te-opener': '' });
+        if (REFERENCE_PATTERN.test(context.placeholder ?? '')) {
+            input.placeholder = labelOf(editor, context.placeholder, (name) => {
+                input.placeholder = name;
+            });
+        }
         input.value = value ?? '';
         input.addEventListener('focus', () => openMenu(input));
         input.addEventListener('keydown', (event) => 'Enter' === event.key && editor.popover.close());

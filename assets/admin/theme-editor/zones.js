@@ -1,15 +1,18 @@
+import { writtenTranslations } from './locales.js';
+
 const serializeBlock = (node) => ({
     id: node.id,
     type: node.type,
     visible: node.visible,
     values: node.values,
+    translations: writtenTranslations(node.translations),
     label: node.name,
     bindings: node.bindings,
     blocks: node.children.map(serializeBlock),
 });
 
 function serializeSection(node) {
-    const section = { id: node.id, type: node.type, visible: node.visible, values: node.values, label: node.name };
+    const section = { id: node.id, type: node.type, visible: node.visible, values: node.values, translations: writtenTranslations(node.translations), label: node.name };
 
     return 'custom' === node.kind ? { ...section, blocks: node.children.map(serializeBlock) } : section;
 }

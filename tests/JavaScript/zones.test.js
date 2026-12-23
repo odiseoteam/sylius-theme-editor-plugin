@@ -8,13 +8,13 @@ describe('zones', () => {
 
         expect(Object.keys(zones)).toEqual(['header', 'page', 'page.info']);
         expect(zones['page.info'].map((section) => section.id)).toEqual(['price']);
-        expect(zones.page[0]).toEqual({ id: 'info', type: null, visible: true, values: {}, label: null });
+        expect(zones.page[0]).toEqual({ id: 'info', type: null, visible: true, values: {}, translations: {}, label: null });
     });
 
     it('sends the whole tree of blocks of an added section', () => {
         const [, hero] = serializeZones(createState()).page;
 
-        expect(hero.blocks[0].blocks[0]).toEqual({ id: 'heading1', type: 'heading', visible: true, values: { text: 'Deep' }, label: null, bindings: {}, blocks: [] });
+        expect(hero.blocks[0].blocks[0]).toEqual({ id: 'heading1', type: 'heading', visible: true, values: { text: 'Deep' }, translations: {}, label: null, bindings: {}, blocks: [] });
     });
 });
 
@@ -46,6 +46,19 @@ describe('zone tracker', () => {
         expect(zones['page.info'].revision).toBe('');
         expect(zones['page.info'].sections[0].visible).toBe(false);
         expect(theme).toBeUndefined();
+    });
+
+    it('looking at a language is not a change, writing in it is', () => {
+        const { state, tracker } = create();
+        const heading = state.groups[1].nodes[1].children[0].children[0];
+
+        heading.translations.es_ES = {};
+        expect(tracker.changes()).toBeNull();
+
+        heading.translations.es_ES.text = 'Profundo';
+        const { zones } = tracker.changes();
+        expect(Object.keys(zones)).toEqual(['page']);
+        expect(zones.page.sections[1].blocks[0].blocks[0].translations).toEqual({ es_ES: { text: 'Profundo' } });
     });
 
     it('what was saved is not sent again, and the next change starts from its revision', () => {

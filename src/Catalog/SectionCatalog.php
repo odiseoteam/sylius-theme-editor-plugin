@@ -8,7 +8,7 @@ namespace Odiseo\SyliusThemeEditorPlugin\Catalog;
  * What the editor knows about pages, groups, sections, blocks and theme settings, from the bundle configuration.
  * Labels are returned as configured: translation keys or plain text.
  *
- * @phpstan-type Field array{label: string, type: string, default?: mixed, target?: string, min?: int, max?: int, step?: int, unit?: string, options?: array<string, string>}
+ * @phpstan-type Field array{label: string, type: string, default?: mixed, target?: string, min?: int, max?: int, step?: int, unit?: string, options?: array<string, string>, translatable?: bool}
  * @phpstan-type Page array{label: string, icon: string, hook: string, route: string, resource: string|null}
  * @phpstan-type BlockType array{label: string, category: string, icon: string, template: string, fields: array<string, Field>, blocks: list<string>, child_only: bool, preset_blocks: array<mixed>}
  * @phpstan-type SectionType array{label: string, category: string, icon: string, template: string|null, component: string|null, props: array<string, mixed>, root: bool, nested: bool, fields: array<string, Field>, blocks: list<string>, preset_blocks: array<mixed>}
@@ -37,6 +37,9 @@ final class SectionCatalog
     public const MAX_BLOCK_DEPTH = 4;
 
     private const ANY_BLOCK = '*';
+
+    /** Content. The other types are design, the same in every language unless the field says otherwise. */
+    private const TRANSLATABLE_TYPES = ['text', 'textarea', 'richtext', 'image', 'link', 'url'];
 
     /**
      * @param array<string, array{label: string, hook: string}> $groups
@@ -291,6 +294,16 @@ final class SectionCatalog
     public function getFonts(): array
     {
         return $this->fonts;
+    }
+
+    /**
+     * Whether a field can have a value per language.
+     *
+     * @param Field $field
+     */
+    public static function isTranslatable(array $field): bool
+    {
+        return 'header' !== $field['type'] && ($field['translatable'] ?? in_array($field['type'], self::TRANSLATABLE_TYPES, true));
     }
 
     /** The theme setting that holds one color of a scheme. */

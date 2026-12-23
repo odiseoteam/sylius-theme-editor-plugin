@@ -83,9 +83,12 @@ final class LinkCatalog
         return $resource instanceof ProductInterface || $resource instanceof TaxonInterface || $resource instanceof PageInterface ? $resource : null;
     }
 
+    /** Null when it is not translated: the shop looks slugs up by language, and the one of another would not be found. */
     public function slug(ProductInterface|TaxonInterface|PageInterface $resource, string $locale): ?string
     {
-        return $resource->getTranslation($locale)->getSlug();
+        $translation = $resource->getTranslation($locale);
+
+        return $locale === $translation->getLocale() ? $translation->getSlug() : null;
     }
 
     private function name(ProductInterface|TaxonInterface|PageInterface $resource, string $locale): ?string

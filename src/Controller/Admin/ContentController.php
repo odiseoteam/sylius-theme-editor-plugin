@@ -9,6 +9,7 @@ use Odiseo\SyliusThemeEditorPlugin\Content\InvalidImageException;
 use Odiseo\SyliusThemeEditorPlugin\Content\LinkCatalog;
 use Odiseo\SyliusThemeEditorPlugin\Content\MediaLibrary;
 use Odiseo\SyliusThemeEditorPlugin\Editor\EditorChannelProvider;
+use Odiseo\SyliusThemeEditorPlugin\Editor\EditorLocaleProvider;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -25,13 +26,15 @@ final class ContentController
         private readonly MediaLibrary $mediaLibrary,
         private readonly EditorCsrf $csrf,
         private readonly EditorChannelProvider $channels,
+        private readonly EditorLocaleProvider $locales,
     ) {
     }
 
     /** With "value", the name of what a reference points to; otherwise the resources of a type that match "q". */
     public function links(Request $request): JsonResponse
     {
-        $locale = $this->channels->get($request->query->getString('channel'))?->getDefaultLocale()?->getCode()
+        $channel = $this->channels->get($request->query->getString('channel'));
+        $locale = (null === $channel ? null : $this->locales->pick($channel, $request->query->getString('locale')))
             ?? throw new NotFoundHttpException('There is no such channel to edit.');
 
         if ($request->query->has('value')) {
