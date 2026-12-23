@@ -1,0 +1,29 @@
+services:
+    odiseo_theme_editor.assistant.theme_provider:
+        class: Odiseo\SyliusThemeEditorPlugin\Assistant\EditedThemeProvider
+        arguments:
+            - '@odiseo_theme_editor.editor.channel_provider'
+            - '@odiseo_theme_editor.editor.locale_provider'
+            - '@odiseo_theme_editor.scope.resolver'
+            - '@odiseo_theme_editor.catalog.provider'
+
+    odiseo_theme_editor.assistant.theme_options:
+        class: Odiseo\SyliusThemeEditorPlugin\Assistant\ThemeOptions
+        public: true
+        arguments:
+            - '@odiseo_theme_editor.assistant.theme_provider'
+            - '@odiseo_theme_editor.editor.presets'
+            - '@translator'
+
+    odiseo_theme_editor.assistant.theme_reader:
+        class: Odiseo\SyliusThemeEditorPlugin\Assistant\ThemeReader
+        public: true
+        arguments:
+            - '@odiseo_theme_editor.assistant.theme_provider'
+            - '@odiseo_theme_editor.editor.state_builder'
+            - '@odiseo_theme_editor.assistant.theme_options'
+            - '@odiseo_theme_editor.layout.storage'
+            - '@odiseo_theme_editor.preview.url_generator'
+            - '@router'
+            - '@url_helper'
+            - '@translator'

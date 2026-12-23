@@ -20,6 +20,11 @@ deptrac:
               - type: directory
                 value: src/(Controller|DependencyInjection|Editor|EventListener|Fixture|Form|Hook|Menu|Migrations|Twig)/.*
 
+        - name: Assistant
+          collectors:
+              - type: directory
+                value: src/Assistant/.*
+
     ruleset:
         Engine:
             - Content
@@ -28,3 +33,7 @@ deptrac:
         Edges:
             - Engine
             - Content
+        Assistant:
+            - Engine
+            - Content
+            - Edges
