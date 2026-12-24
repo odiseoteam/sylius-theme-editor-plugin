@@ -71,7 +71,7 @@ address can be typed in.
 With more than one language in the channel, the menu next to the page chooses the one you write in.
 The shop in the middle changes with it, and so do the texts in the tree.
 
-![Writing in another language](images/editor-languages.jpg)
+![Choosing the language to write in](images/editor-languages.jpg)
 
 - **What changes per language:** texts, images and links.
 - **What does not:** colors, sizes, alignment, the order of the sections and what is hidden. Adding,

@@ -41,21 +41,21 @@ It works on Sylius's default shop theme, or on any other built on Twig Hooks. Th
 <table>
     <tr>
         <td width="50%" align="center">
-            <a href="doc/theme-settings.md"><img src="doc/images/editor-theme.jpg" alt="Styles and color schemes" /></a>
+            <img src="doc/images/editor-theme.jpg" alt="Styles and color schemes" />
             <br /><sub><b>Theme settings:</b> Styles, color schemes, logo and fonts</sub>
         </td>
         <td width="50%" align="center">
-            <a href="doc/editing.md#sections"><img src="doc/images/editor-product.jpg" alt="Editing the product page" /></a>
+            <img src="doc/images/editor-product.jpg" alt="Editing the product page" />
             <br /><sub><b>Product page:</b> Its own sections, and yours among them</sub>
         </td>
     </tr>
     <tr>
         <td width="50%" align="center">
-            <a href="doc/editing.md#languages"><img src="doc/images/editor-languages.jpg" alt="Writing the shop in Spanish" /></a>
+            <img src="doc/images/editor-languages.jpg" alt="Choosing the language to write in" />
             <br /><sub><b>Languages:</b> The same design, with the texts of each one</sub>
         </td>
         <td width="50%" align="center">
-            <a href="doc/editing.md#version-history"><img src="doc/images/editor-versions.jpg" alt="Version history" /></a>
+            <img src="doc/images/editor-versions.jpg" alt="Version history" />
             <br /><sub><b>Version history:</b> Who published, when and what changed</sub>
         </td>
     </tr>
