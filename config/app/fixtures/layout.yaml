@@ -22,9 +22,9 @@ sylius_fixtures:
                                 sections: &home_sections
                                     demo_hero:
                                         type: hero
-                                        settings: &hero_settings { image_url: 'media:beach', height: large, alignment: right, full_width: true, scheme: soft }
+                                        settings: &hero_settings { image_url: 'media:beach', height: large, alignment: left, full_width: true, scheme: soft }
                                         blocks:
-                                            - { id: heading, type: heading, settings: { text: 'New season, made to last', size: display }, translations: { es_ES: { text: 'Nueva temporada, hecha para durar' } } }
+                                            - { id: heading, type: heading, settings: { text: 'Made to last', size: display }, translations: { es_ES: { text: 'Hecha para durar' } } }
                                             - &hero_text { id: text, type: text, settings: { text: '<p>Organic cotton, honest prices.</p>', size: large }, translations: { es_ES: { text: '<p>Algodón orgánico, precios honestos.</p>' } } }
                                             - &hero_button { id: button, type: button, settings: { label: 'Shop T-shirts', link: 'taxon:t_shirts', size: large }, translations: { es_ES: { label: 'Ver camisetas' } } }
                                     banner: { disabled: true }
@@ -102,6 +102,6 @@ sylius_fixtures:
                                         type: hero
                                         settings: *hero_settings
                                         blocks:
-                                            - { id: heading, type: heading, settings: { text: 'Summer sale: up to 40% off', size: display }, translations: { es_ES: { text: 'Rebajas de verano: hasta un 40 % menos' } } }
+                                            - { id: heading, type: heading, settings: { text: 'Up to 40% off', size: display }, translations: { es_ES: { text: 'Hasta un 40 % menos' } } }
                                             - *hero_text
                                             - *hero_button
