@@ -5,7 +5,7 @@ All notable changes to this project are documented here. The format is based on
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html). While it is in 0.x, a minor version can
 break compatibility.
 
-## [Unreleased]
+## [0.1.0] - Unreleased
 
 ### Added
 

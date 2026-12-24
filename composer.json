@@ -5,10 +5,19 @@
         "sylius",
         "sylius-plugin",
         "theme-editor",
-        "page-builder"
+        "page-builder",
+        "visual-editor",
+        "design",
+        "ecommerce"
     ],
     "description": "Visual theme editor for Sylius: sections, blocks and theme settings with live preview, draft and publish",
+    "homepage": "https://github.com/odiseoteam/sylius-theme-editor-plugin",
     "license": "MIT",
+    "support": {
+        "issues": "https://github.com/odiseoteam/sylius-theme-editor-plugin/issues",
+        "source": "https://github.com/odiseoteam/sylius-theme-editor-plugin",
+        "docs": "https://github.com/odiseoteam/sylius-theme-editor-plugin/blob/master/doc/README.md"
+    },
     "require": {
         "php": "^8.2",
         "sylius/sylius": "^2.0"

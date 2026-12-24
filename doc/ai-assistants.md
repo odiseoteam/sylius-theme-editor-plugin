@@ -1,4 +1,4 @@
-[← Content pages](content-pages.md) · [Docs index](README.md) · [Configuration reference →](configuration.md)
+[← Content pages](content-pages.md) · [Docs index](README.md) · [Extending →](extending.md)
 
 # AI assistants
 
@@ -40,7 +40,7 @@ there was none. What it does in a row is undone together. If you edited after it
 first, because those edits go too. The offer ends when the draft is published or discarded.
 
 If the assistant and you change the same part at once, nobody is overwritten: it is told to read the
-page again, and the editor [asks you which version stays](editing.md).
+page again, and the editor [asks you which version stays](editing.md#saving-and-publishing).
 
 ## Setting it up
 
@@ -53,7 +53,8 @@ once; there is nothing to configure in the theme editor.
 composer require sylius/admin-mcp-server-plugin
 ```
 
-Symfony Flex registers it. Without Flex, follow its [manual
+Read the notes of [its instructions](https://github.com/Sylius/AdminMcpServerPlugin#installation) first: some
+versions need a patch or one more file. Symfony Flex registers it. Without Flex, follow its [manual
 installation](https://github.com/Sylius/AdminMcpServerPlugin/blob/main/docs/manual-installation.md).
 
 ### 2. Create its keys
@@ -179,4 +180,4 @@ odiseo_sylius_theme_editor:
 
 ---
 
-[← Content pages](content-pages.md) · [Docs index](README.md) · [Configuration reference →](configuration.md)
+[← Content pages](content-pages.md) · [Docs index](README.md) · [Extending →](extending.md)

@@ -1,6 +1,8 @@
-[← Configuration reference](configuration.md) · [Docs index](README.md) · [How it works →](how-it-works.md)
+[← AI assistants](ai-assistants.md) · [Docs index](README.md) · [Configuration reference →](configuration.md)
 
 # Extending
+
+For developers: what the editor offers, extended from your application or from a plugin.
 
 Sections and blocks are a Twig template and a few lines of configuration. The examples go in your
 application; a plugin does the same with its own namespace.
@@ -47,7 +49,7 @@ mind:
 
 - A setting the merchant emptied is **not defined**. Use `|default()`.
 - `default` is the value a new section starts with, not what the template receives when it is empty.
-- The template receives the texts in the language of the visitor and has nothing to do about it. Say
+- The template receives the texts in the language of the visitor and does not have to handle them. Say
   `translatable: false` in a field whose value is the same in all of them, such as a code.
 
 A section can also be a Twig component: set `component` instead of `template`, and give its fields
@@ -161,4 +163,4 @@ channel. Decorate `odiseo_theme_editor.scope.resolver` to store them in another 
 
 ---
 
-[← Configuration reference](configuration.md) · [Docs index](README.md) · [How it works →](how-it-works.md)
+[← AI assistants](ai-assistants.md) · [Docs index](README.md) · [Configuration reference →](configuration.md)

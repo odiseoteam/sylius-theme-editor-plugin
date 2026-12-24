@@ -61,7 +61,7 @@ jobs:
 
         steps:
             -
-                uses: actions/checkout@v4
+                uses: actions/checkout@v5
 
             -
                 name: Build Sylius Test Application
@@ -98,7 +98,8 @@ jobs:
                 name: Validate the mapping against the migrated schema
                 run: |
                     if vendor/bin/console doctrine:schema:validate --skip-sync 2>&1 | grep -i odiseo; then exit 1; fi
-                    if vendor/bin/console doctrine:schema:update --dump-sql | grep -i odiseo_theme_editor; then exit 1; fi
+                    vendor/bin/console doctrine:schema:update --dump-sql > schema.sql
+                    if grep -i odiseo_theme_editor schema.sql; then exit 1; fi
 
             -
                 name: Run PHPStan
@@ -130,7 +131,7 @@ jobs:
 
         steps:
             -
-                uses: actions/checkout@v4
+                uses: actions/checkout@v5
 
             -
                 name: Set up PHP
@@ -152,3 +153,49 @@ jobs:
             -
                 name: Check that the server offers the tools
                 run: test "$(vendor/bin/console debug:mcp --server=sylius_admin | grep -c 'Odiseo.SyliusThemeEditorPlugin.Mcp')" = 6
+
+    fresh-install:
+        runs-on: ubuntu-latest
+
+        name: "On a clean Sylius-Standard"
+
+        services:
+            mysql:
+                image: mysql:8.4
+                env:
+                    MYSQL_ALLOW_EMPTY_PASSWORD: "yes"
+                ports:
+                    - 3306:3306
+                options: >-
+                    --health-cmd="mysqladmin ping"
+                    --health-interval=10s
+                    --health-timeout=5s
+                    --health-retries=10
+
+        env:
+            APP_ENV: dev
+            SYLIUS_TELEMETRY_ENABLED: 0
+            DATABASE_URL: "mysql://root@127.0.0.1:3306/theme_editor_install?serverVersion=8.4"
+
+        steps:
+            -
+                uses: actions/checkout@v5
+
+            -
+                name: Set up PHP
+                uses: shivammathur/setup-php@v2
+                with:
+                    php-version: "8.3"
+                    extensions: intl, gd, exif, pdo_mysql
+                    tools: composer:v2
+                    coverage: none
+
+            -
+                uses: actions/setup-node@v5
+                with:
+                    node-version: "22"
+
+            -
+                # The recipe of this checkout and the assets of the guide, until the editor answers.
+                name: Install the plugin as the guide says
+                run: .github/scripts/fresh-install.sh "${{ runner.temp }}/fresh-install"

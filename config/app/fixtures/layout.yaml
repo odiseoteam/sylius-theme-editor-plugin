@@ -12,26 +12,68 @@ sylius_fixtures:
 
                         images:
                             beach: '@SyliusShopBundle/Resources/assets/images/homepage-banner.webp'
+                            knitwear: '@SyliusShopBundle/Resources/assets/images/homepage-new-collection-photo-2.webp'
                             logo: '@OdiseoSyliusThemeEditorPlugin/config/app/fixtures/images/logo.svg'
 
-                        theme: { logo: 'media:logo', logo_width: 176, primary: '#0f766e', scheme_soft_background: '#f0fdfa', heading_weight: bold, radius: 24 }
+                        theme:
+                            logo: 'media:logo'
+                            logo_width: 176
+                            text: '#1d2b2a'
+                            primary: '#0f5e57'
+                            scheme_soft_background: '#f6f0e7'
+                            scheme_soft_text: '#1d2b2a'
+                            scheme_soft_primary: '#0f5e57'
+                            scheme_dark_background: '#17302d'
+                            scheme_dark_text: '#f8f3ea'
+                            scheme_dark_primary: '#ecc9a0'
+                            scheme_brand_background: '#0f5e57'
+                            font_heading: fraunces
+                            font_body: dm_sans
+                            heading_weight: normal
+                            radius: 24
 
                         zones:
                             sylius_shop.homepage.index:
-                                order: &home_order [demo_hero, banner, latest_deals, demo_benefits, demo_space, new_collection, latest_products, demo_faq]
+                                order: &home_order [demo_hero, demo_hero_space, banner, latest_deals, demo_benefits, demo_space, new_collection, latest_products, demo_faq]
                                 sections: &home_sections
                                     demo_hero:
-                                        type: hero
-                                        settings: &hero_settings { image_url: 'media:beach', height: large, alignment: right, full_width: true, scheme: soft }
+                                        type: custom
+                                        label: Hero
+                                        settings: &hero_settings { direction: horizontal, gap: 64, vertical_alignment: center, width: page, padding: 72, scheme: soft }
                                         blocks:
-                                            - { id: heading, type: heading, settings: { text: 'New season, made to last', size: display }, translations: { es_ES: { text: 'Nueva temporada, hecha para durar' } } }
-                                            - &hero_text { id: text, type: text, settings: { text: '<p>Organic cotton, honest prices.</p>', size: large }, translations: { es_ES: { text: '<p>Algodón orgánico, precios honestos.</p>' } } }
-                                            - &hero_button { id: button, type: button, settings: { label: 'Shop T-shirts', link: 'taxon:t_shirts', size: large }, translations: { es_ES: { label: 'Ver camisetas' } } }
+                                            - id: words
+                                              type: group
+                                              label: Words
+                                              settings: &hero_words { gap: 24 }
+                                              blocks:
+                                                  - &hero_kicker { id: kicker, type: text, settings: { text: '<p>New collection</p>' }, translations: { es_ES: { text: '<p>Nueva colección</p>' } } }
+                                                  - { id: heading, type: heading, settings: { text: 'Clothes made to last', size: display }, translations: { es_ES: { text: 'Ropa hecha para durar' } } }
+                                                  - &hero_text { id: text, type: text, settings: { text: '<p>Organic cotton and wool, cut to be worn for years. Honest prices, small batches.</p>', size: large }, translations: { es_ES: { text: '<p>Algodón orgánico y lana, para usar durante años. Precios honestos, tiradas pequeñas.</p>' } } }
+                                                  - &hero_buttons
+                                                      id: buttons
+                                                      type: group
+                                                      settings: { direction: horizontal, distribution: auto, gap: 24, vertical_alignment: center }
+                                                      blocks:
+                                                          - { id: button, type: button, settings: { label: 'Shop T-shirts', link: 'taxon:t_shirts', size: large }, translations: { es_ES: { label: 'Ver camisetas' } } }
+                                                          - { id: story, type: button, settings: { label: 'Our story', link: 'page:about-us', style: link, size: large }, translations: { es_ES: { label: 'Nuestra historia' } } }
+                                            - &hero_photos
+                                                id: photos
+                                                type: group
+                                                label: Photos
+                                                settings: { direction: horizontal, gap: 20 }
+                                                blocks:
+                                                    - { id: beach, type: image, settings: { image: 'media:beach', ratio: portrait, radius: 20, alt: 'A woman in a pale green T-shirt walks to the sea with a surfboard' }, translations: { es_ES: { alt: 'Una mujer con una camiseta verde claro camina hacia el mar con una tabla de surf' } } }
+                                                    - id: lower
+                                                      type: group
+                                                      settings: { gap: 0 }
+                                                      blocks:
+                                                          - { id: step, type: spacer, settings: { height: 64 } }
+                                                          - { id: knitwear, type: image, settings: { image: 'media:knitwear', ratio: portrait, radius: 20, alt: 'Folded knitwear in cream, camel and brown' }, translations: { es_ES: { alt: 'Prendas de punto dobladas en crema, camel y marrón' } } }
                                     banner: { disabled: true }
                                     latest_deals: { settings: { title: "This week's picks" }, translations: { es_ES: { title: 'Lo que elegimos esta semana' } } }
                                     demo_benefits:
                                         type: columns
-                                        settings: { scheme: soft }
+                                        settings: { gap: 32, width: page, padding: 48, scheme: soft }
                                         label: 'Why shop with us'
                                         blocks:
                                             - id: columns
@@ -42,23 +84,24 @@ sylius_fixtures:
                                                     type: group
                                                     settings: { alignment: center }
                                                     blocks:
-                                                        - { id: shipping_icon, type: icon, settings: { icon: truck, color: '#0f766e' } }
+                                                        - { id: shipping_icon, type: icon, settings: { icon: truck, color: '#0f5e57' } }
                                                         - { id: shipping_title, type: heading, settings: { text: 'Free shipping', size: h3 }, translations: { es_ES: { text: 'Envío gratis' } } }
                                                         - { id: shipping_text, type: text, settings: { text: '<p>On every order over $50.</p>' }, translations: { es_ES: { text: '<p>En todos los pedidos de más de $50.</p>' } } }
                                                   - id: materials
                                                     type: group
                                                     settings: { alignment: center }
                                                     blocks:
-                                                        - { id: materials_icon, type: icon, settings: { icon: leaf, color: '#0f766e' } }
+                                                        - { id: materials_icon, type: icon, settings: { icon: leaf, color: '#0f5e57' } }
                                                         - { id: materials_title, type: heading, settings: { text: 'Better materials', size: h3 }, translations: { es_ES: { text: 'Mejores materiales' } } }
                                                         - { id: materials_text, type: text, settings: { text: '<p>Organic cotton and recycled denim.</p>' }, translations: { es_ES: { text: '<p>Algodón orgánico y tela vaquera reciclada.</p>' } } }
                                                   - id: returns
                                                     type: group
                                                     settings: { alignment: center }
                                                     blocks:
-                                                        - { id: returns_icon, type: icon, settings: { icon: refresh, color: '#0f766e' } }
+                                                        - { id: returns_icon, type: icon, settings: { icon: refresh, color: '#0f5e57' } }
                                                         - { id: returns_title, type: heading, settings: { text: '30 days to return', size: h3 }, translations: { es_ES: { text: '30 días para devolver' } } }
                                                         - { id: returns_text, type: text, settings: { text: '<p>Changed your mind? No questions asked.</p>' }, translations: { es_ES: { text: '<p>¿Has cambiado de idea? Sin preguntas.</p>' } } }
+                                    demo_hero_space: { type: spacer, settings: { height: 72 } }
                                     demo_space: { type: spacer, settings: { height: 64 } }
                                     new_collection: { disabled: true }
                                     demo_faq:
@@ -99,9 +142,17 @@ sylius_fixtures:
                                 sections:
                                     <<: *home_sections
                                     demo_hero:
-                                        type: hero
+                                        type: custom
+                                        label: Hero
                                         settings: *hero_settings
                                         blocks:
-                                            - { id: heading, type: heading, settings: { text: 'Summer sale: up to 40% off', size: display }, translations: { es_ES: { text: 'Rebajas de verano: hasta un 40 % menos' } } }
-                                            - *hero_text
-                                            - *hero_button
+                                            - id: words
+                                              type: group
+                                              label: Words
+                                              settings: *hero_words
+                                              blocks:
+                                                  - *hero_kicker
+                                                  - { id: heading, type: heading, settings: { text: 'Now up to 40% off', size: display }, translations: { es_ES: { text: 'Ahora, hasta un 40 % menos' } } }
+                                                  - *hero_text
+                                                  - *hero_buttons
+                                            - *hero_photos

@@ -1,8 +1,11 @@
-[← AI assistants](ai-assistants.md) · [Docs index](README.md) · [Extending →](extending.md)
+[← Extending](extending.md) · [Docs index](README.md) · [How it works →](how-it-works.md)
 
 # Configuration reference
 
-Everything the editor offers is configuration, under `odiseo_sylius_theme_editor`. What the plugin
+For developers: every key under `odiseo_sylius_theme_editor`. To add something of your own, start with
+[Extending](extending.md), which has complete examples.
+
+Everything the editor offers is configuration. What the plugin
 ships is in [`config/app/`](../config/app), and yours is merged with it by key: declare only what you
 add or change.
 
@@ -132,7 +135,7 @@ The fonts of the text and the headings, by code.
 |---|---|---|
 | `label` | required | |
 | `family` | `null` | The CSS `font-family`. `null` keeps the one of the shop |
-| `weights` | `null` | The weights the files have: `400`, or a range such as `100 900` |
+| `weights` | `null` | The weights the files have, in quotes: `'400'`, or a range such as `'100 900'` |
 | `files` | `[]` | woff2 files by subset, `latin` and `latin-ext`: asset paths or addresses |
 
 A font with files declares the first family of `family`, which has to be quoted, with single or double
@@ -199,4 +202,4 @@ The server checks every value against its field. What does not fit is not stored
 
 ---
 
-[← AI assistants](ai-assistants.md) · [Docs index](README.md) · [Extending →](extending.md)
+[← Extending](extending.md) · [Docs index](README.md) · [How it works →](how-it-works.md)
