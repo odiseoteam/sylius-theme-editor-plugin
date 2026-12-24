@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Odiseo\SyliusThemeEditorPlugin\Functional;
 
+use Odiseo\SyliusThemeEditorPlugin\Layout\AssistantRun;
 use Odiseo\SyliusThemeEditorPlugin\Layout\LayoutStorageInterface;
 use Odiseo\SyliusThemeEditorPlugin\Scope\LayoutScope;
 use Twig\Environment;
@@ -92,6 +93,19 @@ final class BrandTest extends ThemeEditorTestCase
             }
 
             public function restore(LayoutScope $scope, array $documents, bool $replaceDraft): void
+            {
+            }
+
+            public function saveAssistantDraft(LayoutScope $scope, array $documents, array $baseRevisions): void
+            {
+            }
+
+            public function assistantRun(LayoutScope $scope): ?AssistantRun
+            {
+                return null;
+            }
+
+            public function undoAssistantRun(LayoutScope $scope, string $revision): void
             {
             }
         });

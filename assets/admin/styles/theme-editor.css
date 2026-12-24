@@ -11,7 +11,12 @@ html:has(.te-body), .te-body { overflow: hidden; }
 .te-topbar-side--end { justify-content: flex-end; }
 .te-topbar-center { display: flex; align-items: center; gap: 8px; }
 .te-theme-name { font-weight: 600; white-space: nowrap; }
-@media (max-width: 1279px) { .te-theme-name { display: none; } }
+/* With little room the status goes over the preview: in the bar it would push the buttons out. High enough for the toolbar of Symfony. */
+@media (max-width: 1279px) {
+    .te-theme-name { display: none; }
+    .te-topbar .te-status { position: absolute; right: 24px; bottom: 88px; z-index: 5; max-width: calc(100% - 48px); margin: 0; padding: 8px 12px; background: var(--te-surface); border: 1px solid var(--te-line); border-radius: 8px; box-shadow: 0 4px 16px rgb(0 0 0 / 15%); }
+    .te-topbar .te-status:empty { display: none; }
+}
 .te-tabs { display: flex; gap: 2px; margin-left: 8px; }
 .te-divider { width: 1px; height: 20px; margin: 0 4px; background: var(--te-line); }
 .te-status { margin-right: 8px; color: var(--te-muted); white-space: nowrap; }
@@ -153,8 +158,10 @@ html:has(.te-body), .te-body { overflow: hidden; }
 .te-media-item img { width: 100%; height: 100%; object-fit: cover; }
 
 /* Stage */
-.te-stage { display: flex; justify-content: center; min-width: 0; padding: 8px; overflow: hidden; }
-.te-frame-wrap { width: 100%; height: 100%; overflow: hidden; background: #fff; border: 1px solid var(--te-line); border-radius: 12px; transition: width .2s; }
+.te-stage { display: flex; flex-direction: column; align-items: center; gap: 8px; min-width: 0; padding: 8px; overflow: hidden; }
+.te-notice { display: flex; flex: none; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; width: 100%; padding: 8px 12px; background: var(--te-surface); border: 1px solid var(--te-accent); border-radius: 12px; }
+.te-notice[hidden] { display: none; }
+.te-frame-wrap { flex: 1; width: 100%; min-height: 0; overflow: hidden; background: #fff; border: 1px solid var(--te-line); border-radius: 12px; transition: width .2s; }
 .te-frame-wrap.is-mobile { width: 390px; }
 .te-frame-wrap iframe { display: block; width: 100%; height: 100%; border: 0; transform-origin: 0 0; }
 

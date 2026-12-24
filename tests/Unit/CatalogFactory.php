@@ -32,6 +32,7 @@ final class CatalogFactory
                 'text' => self::blockType('text.html.twig', ['text' => ['label' => 'Text', 'type' => 'richtext'], 'link' => ['label' => 'Link', 'type' => 'link']]),
                 'group' => self::blockType('group.html.twig', [], ['*']),
                 'accordion' => self::blockType('accordion.html.twig', [], ['item']),
+                'spacer' => self::blockType('spacer.html.twig', ['height' => ['label' => 'Height', 'type' => 'range', 'min' => 4, 'max' => 120]]),
                 'item' => self::blockType('item.html.twig', ['title' => ['label' => 'Title', 'type' => 'text']], [], true),
             ],
             [
@@ -55,6 +56,11 @@ final class CatalogFactory
                         'limit' => ['label' => 'Limit', 'type' => 'range', 'target' => 'props', 'min' => 1, 'max' => 12],
                         'scheme' => self::SCHEME_FIELD,
                     ],
+                ],
+                'spacer' => [
+                    'label' => 'Spacer', 'category' => 'Layout', 'icon' => 'tabler:separator-horizontal', 'template' => 'spacer.html.twig', 'component' => null, 'props' => [],
+                    'root' => true, 'nested' => false, 'blocks' => [], 'preset_blocks' => [],
+                    'fields' => ['height' => ['label' => 'Height', 'type' => 'range', 'min' => 8, 'max' => 160]],
                 ],
                 'note' => [
                     'label' => 'Note', 'category' => 'Text', 'icon' => 'tabler:align-left', 'template' => 'note.html.twig', 'component' => null, 'props' => [],

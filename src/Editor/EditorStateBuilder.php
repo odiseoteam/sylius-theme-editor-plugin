@@ -47,26 +47,17 @@ final class EditorStateBuilder
         $catalog = $this->catalogs->forScope($scope);
         $documents = $this->storage->working($scope);
 
-        $zones = [LayoutStorageInterface::THEME_ZONE];
         $groups = [];
         foreach ($catalog->getRoots($pageCode) as $code => $root) {
             $groups[] = [
                 'code' => $code,
                 'label' => $this->translator->trans($root['label']),
                 'hook' => $root['hook'],
-                'nodes' => $this->nodes($catalog, $documents, $root['hook'], 1, $zones, $locale),
+                'nodes' => $this->nodes($catalog, $documents, $root['hook'], 1, $locale),
             ];
         }
 
-        $revisions = [];
-        foreach ($zones as $zone) {
-            $revisions[$zone] = DocumentRevision::of($documents[$zone] ?? []);
-        }
-
-        return [
-            // The draft belongs to the whole theme: other pages may hold unpublished changes too.
-            'hasDraft' => $this->storage->hasDraft($scope),
-            'revisions' => $revisions,
+        return $this->status($scope, $pageCode, $documents) + [
             'groups' => $groups,
             'sectionTypes' => (object) $this->sectionTypes($catalog),
             'blockTypes' => (object) $this->blockTypes($catalog),
@@ -76,20 +67,73 @@ final class EditorStateBuilder
     }
 
     /**
+     * What tells an open editor that something changed.
+     *
+     * @return array{hasDraft: bool, revisions: array<string, string>, assistant: array{changedAt: string, editedSince: bool, revision: string}|null}
+     */
+    public function revisions(LayoutScope $scope, string $pageCode): array
+    {
+        return $this->status($scope, $pageCode, $this->storage->working($scope));
+    }
+
+    /**
+     * @param array<string, Document> $documents the ones on screen: read again, their revisions could be of something newer
+     *
+     * @return array{hasDraft: bool, revisions: array<string, string>, assistant: array{changedAt: string, editedSince: bool, revision: string}|null}
+     */
+    private function status(LayoutScope $scope, string $pageCode, array $documents): array
+    {
+        $zones = [LayoutStorageInterface::THEME_ZONE];
+        foreach ($this->catalogs->forScope($scope)->getRoots($pageCode) as $root) {
+            $zones = [...$zones, ...$this->hooks($root['hook'], 1)];
+        }
+        $revisions = [];
+        foreach ($zones as $zone) {
+            $revisions[$zone] = DocumentRevision::of($documents[$zone] ?? []);
+        }
+
+        return [
+            // The draft belongs to the whole theme: other pages may hold unpublished changes too.
+            'hasDraft' => $this->storage->hasDraft($scope),
+            'revisions' => $revisions,
+            'assistant' => $this->assistant($scope),
+        ];
+    }
+
+    /** @return array{changedAt: string, editedSince: bool, revision: string}|null what an assistant did to the draft, when it can be undone */
+    public function assistant(LayoutScope $scope): ?array
+    {
+        $run = $this->storage->assistantRun($scope);
+
+        return null === $run ? null : ['changedAt' => $run->changedAt->format(\DATE_ATOM), 'editedSince' => $run->editedSince, 'revision' => $run->revision];
+    }
+
+    /** @return list<string> a hook and the ones of its sections, as deep as the editor goes */
+    private function hooks(string $hook, int $depth): array
+    {
+        $hooks = [$hook];
+        foreach ($depth < SectionCatalog::MAX_DEPTH ? $this->codeLayout->names($hook) : [] as $name) {
+            if ([] !== $this->codeLayout->hookables($hook . '.' . $name)) {
+                $hooks = [...$hooks, ...$this->hooks($hook . '.' . $name, $depth + 1)];
+            }
+        }
+
+        return $hooks;
+    }
+
+    /**
      * @param array<string, Document> $documents
-     * @param list<string> $zones the hooks of the page, completed on the way
      *
      * @return list<array<string, mixed>>
      */
-    private function nodes(SectionCatalog $catalog, array $documents, string $hook, int $depth, array &$zones, ?string $locale): array
+    private function nodes(SectionCatalog $catalog, array $documents, string $hook, int $depth, ?string $locale): array
     {
-        $zones[] = $hook;
         $layout = ZoneLayout::fromDocument($documents[$hook] ?? []);
 
         $code = $nodes = [];
         foreach ($this->codeLayout->hookables($hook) as $hookable) {
             $code[] = $hookable->name;
-            $nodes[$hookable->name] = $this->coreNode($catalog, $documents, $hook, $hookable, $layout->sections[$hookable->name] ?? null, $depth, $zones, $locale);
+            $nodes[$hookable->name] = $this->coreNode($catalog, $documents, $hook, $hookable, $layout->sections[$hookable->name] ?? null, $depth, $locale);
         }
         foreach ($layout->added() as $name) {
             $node = isset($nodes[$name]) ? null : $this->addedNode($catalog, $hook, $layout->sections[$name]);
@@ -105,11 +149,10 @@ final class EditorStateBuilder
 
     /**
      * @param array<string, Document> $documents
-     * @param list<string> $zones
      *
      * @return array<string, mixed>
      */
-    private function coreNode(SectionCatalog $catalog, array $documents, string $hook, AbstractHookable $hookable, ?SectionOverride $override, int $depth, array &$zones, ?string $locale): array
+    private function coreNode(SectionCatalog $catalog, array $documents, string $hook, AbstractHookable $hookable, ?SectionOverride $override, int $depth, ?string $locale): array
     {
         $name = $hookable->name;
         $fields = $catalog->getFields($hook, $name, null);
@@ -133,7 +176,7 @@ final class EditorStateBuilder
             'defaults' => (object) $this->codeDefaults($fields, $hookable, $locale),
             'childHook' => $hasChildren ? $childHook : null,
             'accepts' => $hasChildren && $catalog->acceptsSections($hook, $name),
-            'children' => $hasChildren ? $this->nodes($catalog, $documents, $childHook, $depth + 1, $zones, $locale) : [],
+            'children' => $hasChildren ? $this->nodes($catalog, $documents, $childHook, $depth + 1, $locale) : [],
         ];
     }
 

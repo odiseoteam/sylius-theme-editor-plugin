@@ -22,6 +22,7 @@ This plugin lets a merchant change how a Sylius 2 shop looks from the admin: its
 - ✅ **Sections and blocks** - Hero, columns, FAQ, rich text and more, built with blocks that nest
 - ✅ **Every language of the shop** - Texts, images and links per language, over one design
 - ✅ **Pages ready to be found** - Titles, descriptions, `hreflang` and structured data in your content pages, filled in even when nobody writes them
+- ✅ **Ready for AI assistants** - Ask the one you already use to change or translate a page. It works on the draft, and its changes are undone with one click
 - ✅ **A design per channel** - Each with its own draft and its own styles
 - ✅ **Two people at once** - If somebody else changed the same part, the editor asks instead of overwriting it
 - ✅ **Nothing to undo** - Only the differences with your code are stored. Uninstall it and the shop renders as before
@@ -92,6 +93,7 @@ odiseo_sylius_theme_editor:
 - 📦 **[Installation](doc/installation.md)** - Composer, configuration, assets, and demo content
 - 🎨 **[Editing a shop](doc/editing.md)** - Sections, blocks, theme settings, drafts and publishing
 - 📄 **[Content pages](doc/content-pages.md)** - Pages of your own, such as "About us"
+- 🤖 **[AI assistants](doc/ai-assistants.md)** - Asking Claude, ChatGPT or another one to change the draft
 - ⚙️ **[Configuration reference](doc/configuration.md)** - Every key under `odiseo_sylius_theme_editor`
 - 🧩 **[Extending](doc/extending.md)** - Your own pages, sections, blocks and dynamic sources
 - 🔍 **[How it works](doc/how-it-works.md)** - How a layout is stored, applied and previewed
@@ -104,7 +106,7 @@ odiseo_sylius_theme_editor:
 | ------ | --------- | --------------- | --------- | ---------------------------- |
 | `0.x`  | 2.2 · 2.3 | 8.2 · 8.3 · 8.4 | 6.4 · 7.4 | MySQL · MariaDB · PostgreSQL |
 
-Sylius 2.0 and 2.1 can install it, but are not tested.
+Sylius 2.0 and 2.1 can install it, but are not tested. The tools for AI assistants need Symfony 7.4.
 
 ## Professional Support
 

@@ -1,4 +1,5 @@
 import { Api, ConflictError, SessionExpiredError } from './api.js';
+import { renderAssistantNotice } from './assistant-notice.js';
 import { openDialog } from './dialog.js';
 import { h, storage } from './dom.js';
 import { DraftSaver } from './draft-saver.js';
@@ -13,10 +14,13 @@ import { rememberResource, Sidebar } from './sidebar.js';
 import { applyPreset } from './theme.js';
 import { createBlock, createSection, displayName, find, isCore, pasteTarget, recreate, sectionKeyOf, transferNode, walk } from './tree.js';
 import { openVersions } from './versions.js';
+import { DraftWatcher } from './watcher.js';
 import { ZoneTracker } from './zones.js';
 
 const CLIPBOARD_KEY = 'odiseo-theme-editor:clipboard';
 const NAME_LENGTH = 64;
+/** How long after a key somebody is still writing. */
+const WRITING_MS = 5000;
 const TYPING = 'input, textarea, select, [contenteditable="true"]';
 
 /**
@@ -26,6 +30,8 @@ const TYPING = 'input, textarea, select, [contenteditable="true"]';
 export class Editor {
     #scrollAfterRefresh = null;
     #locks = 0;
+    #loads = 0;
+    #wroteAt = 0;
 
     constructor(root, config) {
         this.root = root;
@@ -39,7 +45,7 @@ export class Editor {
         // Texts come translated from the server; an unknown key shows as written.
         this.t = (key) => config.translations[key] ?? key;
         this.icon = (name) => root.querySelector(`template[data-te-icon="${name}"]`)?.innerHTML ?? '';
-        this.els = Object.fromEntries(['sidebar', 'inspector', 'layer', 'frame', 'frame-wrap', 'status', 'badge', 'save', 'undo', 'redo', 'more', 'inspect', 'page-btn', 'page-label', 'page-icon', 'locale-btn', 'locale-label']
+        this.els = Object.fromEntries(['sidebar', 'inspector', 'layer', 'frame', 'frame-wrap', 'status', 'badge', 'save', 'undo', 'redo', 'more', 'inspect', 'page-btn', 'page-label', 'page-icon', 'locale-btn', 'locale-label', 'notice']
             .map((name) => [name.replace(/-(\w)/g, (match, letter) => letter.toUpperCase()), root.querySelector(`[data-te-${name}]`)]));
 
         this.api = new Api(config);
@@ -56,7 +62,7 @@ export class Editor {
             send: () => this.#save(),
             onStatus: (status) => this.setStatus(this.t(status)),
             onSaved: (answer, hooks) => {
-                Object.assign(this.state, { hasDraft: answer.hasDraft }, answer.preview);
+                Object.assign(this.state, { hasDraft: answer.hasDraft, assistant: answer.assistant ?? null }, answer.preview);
                 this.#renderChrome();
                 if (!this.saver.dirty) {
                     this.setStatus('');
@@ -64,6 +70,14 @@ export class Editor {
                 this.preview.refresh(hooks, this.state.previewUrl);
             },
             onError: (error) => this.#reportSave(error),
+        });
+        this.watcher = new DraftWatcher({
+            ask: () => this.api.revisions(),
+            moment: () => this.#moment(),
+            onAnswer: (answer) => this.#follow(answer),
+            onSessionExpired: (error) => this.report(error),
+            onSessionBack: () => this.setStatus(''),
+            signal: this.lifetime.signal,
         });
         this.sidebar = new Sidebar(this);
         this.inspector = new Inspector(this);
@@ -155,6 +169,7 @@ export class Editor {
             return error;
         }
         this.state = state;
+        this.#loads += 1;
         // Another one when the channel lost that language while the editor was open.
         this.ui.locale = state.locale ?? this.ui.locale;
         this.#renderLocale();
@@ -172,7 +187,7 @@ export class Editor {
         const { tracker } = this;
         const changes = tracker.changes();
         if (!changes) {
-            return { hasDraft: this.state.hasDraft };
+            return { hasDraft: this.state.hasDraft, assistant: this.state.assistant };
         }
         const answer = await this.api.saveDraft(changes, this.view);
         tracker.saved(changes, answer.revisions);
@@ -232,6 +247,9 @@ export class Editor {
             await this.saver.flush(async () => {
                 this.setStatus(this.t('publishing'));
                 this.state.hasDraft = (await this.api.publish(this.tracker.revisions)).hasDraft;
+                this.state.assistant = null;
+                // An answer from before is about another draft.
+                this.#loads += 1;
                 this.#renderChrome();
                 this.setStatus(this.t('saved_published'));
             });
@@ -256,6 +274,64 @@ export class Editor {
             }
             await this.load();
         });
+    }
+
+    /** What is on screen, for the watcher; null while it is not the moment to replace it. */
+    #moment() {
+        const { saver, state, root } = this;
+        const isBusy = !state || root.inert || saver.dirty || saver.sending || Date.now() - this.#wroteAt < WRITING_MS || this.popover.isOpen || null !== root.querySelector('.te-backdrop, .is-dragging');
+
+        return isBusy ? null : `${this.#loads}:${saver.sent}`;
+    }
+
+    /** Loads the draft when it is not the one on screen anymore. */
+    async #follow({ hasDraft, revisions, assistant }) {
+        const mine = this.tracker.revisions;
+        if (Object.entries(revisions).some(([zone, revision]) => (mine[zone] ?? '') !== revision)) {
+            if (await this.load()) {
+                this.setStatus(this.t('draft_updated'));
+            }
+
+            return;
+        }
+        // The draft is one for every page: the change may be in another.
+        Object.assign(this.state, { hasDraft, assistant });
+        this.#renderChrome();
+    }
+
+    undoAssistant() {
+        return this.#locked(async () => {
+            if (!await this.saver.flush()) {
+                return;
+            }
+            try {
+                await this.api.undoAssistant(this.state.assistant?.revision ?? '');
+            } catch (error) {
+                await this.#undoRefused(error);
+
+                return;
+            }
+            if (await this.load()) {
+                this.setStatus(this.t('assistant_undone'));
+            }
+        });
+    }
+
+    /** Somebody changed the draft since: they have to see it before deciding. */
+    async #undoRefused(error) {
+        if (error instanceof ConflictError) {
+            try {
+                await this.#follow(await this.api.revisions());
+                this.setStatus(this.t('draft_updated'));
+
+                return;
+            } catch (failure) {
+                this.report(failure, 'assistant_undo_failed');
+
+                return;
+            }
+        }
+        this.report(error, 'assistant_undo_failed');
     }
 
     /** Null when they could not be read. */
@@ -567,6 +643,7 @@ export class Editor {
         els.save.disabled = !state.hasDraft;
         els.badge.textContent = this.t(state.hasDraft ? 'unpublished' : 'published');
         els.badge.className = `badge ${state.hasDraft ? 'bg-yellow-lt' : 'bg-green-lt'}`;
+        renderAssistantNotice(this);
     }
 
     #openPagePicker() {
@@ -732,9 +809,10 @@ export class Editor {
                 event.preventDefault();
             }
         }), { signal });
+        root.addEventListener('input', () => { this.#wroteAt = Date.now(); }, { signal });
         window.addEventListener('blur', () => this.popover.close(), { signal });
         // Back from signing in again in another tab, or from being offline.
-        window.addEventListener('focus', () => this.saver.dirty && this.saver.flush(), { signal });
+        window.addEventListener('focus', () => (this.saver.dirty ? this.saver.flush() : this.watcher.check()), { signal });
         window.addEventListener('beforeunload', (event) => this.saver.dirty && event.preventDefault(), { signal });
     }
 }

@@ -53,6 +53,20 @@ export class Api {
         return this.#write('POST', this.config.discard);
     }
 
+    /** What says whether the draft is still the one on screen. */
+    revisions() {
+        return this.#get(this.config.revisions);
+    }
+
+    /**
+     * Brings back the draft there was before an assistant changed it.
+     *
+     * @param revision the one of its changes on screen: undoing something else is a conflict
+     */
+    undoAssistant(revision) {
+        return this.#write('POST', this.config.undo_assistant, { revision });
+    }
+
     /** What was published, the newest first. */
     async versions() {
         return (await this.#get(this.config.versions)).versions;

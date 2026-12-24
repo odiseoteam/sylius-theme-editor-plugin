@@ -1,0 +1,50 @@
+services:
+    odiseo_theme_editor.assistant.theme_provider:
+        class: Odiseo\SyliusThemeEditorPlugin\Assistant\EditedThemeProvider
+        arguments:
+            - '@odiseo_theme_editor.editor.channel_provider'
+            - '@odiseo_theme_editor.editor.locale_provider'
+            - '@odiseo_theme_editor.scope.resolver'
+            - '@odiseo_theme_editor.catalog.provider'
+
+    odiseo_theme_editor.assistant.theme_options:
+        class: Odiseo\SyliusThemeEditorPlugin\Assistant\ThemeOptions
+        public: true
+        arguments:
+            - '@odiseo_theme_editor.assistant.theme_provider'
+            - '@odiseo_theme_editor.editor.presets'
+            - '@translator'
+
+    odiseo_theme_editor.assistant.theme_reader:
+        class: Odiseo\SyliusThemeEditorPlugin\Assistant\ThemeReader
+        public: true
+        arguments:
+            - '@odiseo_theme_editor.assistant.theme_provider'
+            - '@odiseo_theme_editor.editor.state_builder'
+            - '@odiseo_theme_editor.assistant.theme_options'
+            - '@odiseo_theme_editor.layout.storage'
+            - '@odiseo_theme_editor.preview.url_generator'
+            - '@router'
+            - '@url_helper'
+            - '@translator'
+
+    odiseo_theme_editor.assistant.theme_writer:
+        class: Odiseo\SyliusThemeEditorPlugin\Assistant\ThemeWriter
+        public: true
+        arguments:
+            - '@odiseo_theme_editor.assistant.theme_provider'
+            - '@odiseo_theme_editor.assistant.theme_reader'
+            - '@odiseo_theme_editor.editor.draft_normalizer'
+            - '@odiseo_theme_editor.layout.storage'
+            - '@odiseo_theme_editor.editor.presets'
+            - '@odiseo_theme_editor.editor.unavailable_content'
+            - '@odiseo_theme_editor.editor.field_cleaner'
+            - '@odiseo_theme_editor.content.link_catalog'
+
+    odiseo_theme_editor.assistant.content_finder:
+        class: Odiseo\SyliusThemeEditorPlugin\Assistant\ContentFinder
+        public: true
+        arguments:
+            - '@odiseo_theme_editor.assistant.theme_provider'
+            - '@odiseo_theme_editor.content.link_catalog'
+            - '@odiseo_theme_editor.content.media_library'

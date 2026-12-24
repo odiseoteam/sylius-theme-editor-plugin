@@ -1,4 +1,4 @@
-[← Content pages](content-pages.md) · [Docs index](README.md) · [Extending →](extending.md)
+[← AI assistants](ai-assistants.md) · [Docs index](README.md) · [Extending →](extending.md)
 
 # Configuration reference
 
@@ -160,6 +160,14 @@ Applying one sets every field of the groups with `styled: true` and every color 
 what it leaves out goes back to the shop's own. `schemes` can only name the ones in
 [`color_schemes`](#color_schemes), and `null` takes a color out of a style that ships.
 
+## `mcp`
+
+The tools for [AI assistants](ai-assistants.md), which need `sylius/admin-mcp-server-plugin`.
+
+| Key | Default | |
+|---|---|---|
+| `enabled` | `true` | Whether they are added to the MCP server of the admin. It cannot be an environment variable |
+
 ## Fields
 
 A field has a name, a `label`, a `type` and, if it makes sense for it, a `default`.
@@ -191,4 +199,4 @@ The server checks every value against its field. What does not fit is not stored
 
 ---
 
-[← Content pages](content-pages.md) · [Docs index](README.md) · [Extending →](extending.md)
+[← AI assistants](ai-assistants.md) · [Docs index](README.md) · [Extending →](extending.md)

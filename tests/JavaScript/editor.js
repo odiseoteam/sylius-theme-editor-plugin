@@ -2,7 +2,7 @@ import { vi } from 'vitest';
 import { Editor } from '../../assets/admin/theme-editor/editor.js';
 import { createState } from './state.js';
 
-const PARTS = ['sidebar', 'inspector', 'layer', 'frame-wrap', 'status', 'badge', 'page-label', 'page-icon', 'locale-label'];
+const PARTS = ['sidebar', 'inspector', 'layer', 'frame-wrap', 'status', 'badge', 'page-label', 'page-icon', 'locale-label', 'notice'];
 const BUTTONS = ['save', 'undo', 'redo', 'more', 'inspect', 'page-btn'];
 
 const json = (body, status = 200) => ({ ok: status < 400, status, redirected: false, headers: new Headers({ 'Content-Type': 'application/json' }), json: async () => body });
@@ -10,8 +10,8 @@ const json = (body, status = 200) => ({ ok: status < 400, status, redirected: fa
 /**
  * An editor over a server that answers states.
  *
- * @param answers what each language answers: a state, or the status of an error. Also "draft", "versions" and
- *                "restore"; a function gets the body of the request
+ * @param answers what each language answers: a state, or the status of an error. Also "draft", "versions",
+ *                "restore", "revisions", "publish" and "undo-assistant"; a function gets the body of the request
  */
 export function createEditor({ locales = ['en_US', 'es_ES'], answers = {} } = {}) {
     vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} });
@@ -25,14 +25,14 @@ export function createEditor({ locales = ['en_US', 'es_ES'], answers = {} } = {}
     vi.stubGlobal('fetch', vi.fn(async (url, { method, body }) => {
         const locale = new URL(url, 'http://localhost').searchParams.get('locale');
         requests.push({ method, url, locale, body: body ? JSON.parse(body) : null });
-        const name = 'PUT' === method ? 'draft' : /^\/(versions|restore)/.exec(url)?.[1];
+        const name = 'PUT' === method ? 'draft' : /^\/(versions|restore|revisions|publish|undo-assistant)/.exec(url)?.[1];
         const configured = answers[name ?? locale] ?? {};
-        const answer = 'function' === typeof configured ? configured(JSON.parse(body)) : configured;
+        const answer = 'function' === typeof configured ? configured(JSON.parse(body ?? null)) : configured;
         if ('number' === typeof answer) {
             return json({}, answer);
         }
 
-        if ('versions' === name || 'restore' === name) {
+        if (name && 'draft' !== name) {
             return json(answer);
         }
 
@@ -42,7 +42,7 @@ export function createEditor({ locales = ['en_US', 'es_ES'], answers = {} } = {}
     }));
     const names = { en_US: 'English', es_ES: 'Spanish' };
     const editor = new Editor(document.getElementById('root'), {
-        csrf: 'token', page: 'home', channel: 'WEB', channels: [], state: '/state', draft: '/draft', links: '/links', versions: '/versions',
+        csrf: 'token', page: 'home', channel: 'WEB', channels: [], state: '/state', draft: '/draft', links: '/links', versions: '/versions', revisions: '/revisions', publish: '/publish', undo_assistant: '/undo-assistant',
         pages: [{ code: 'home', label: 'Home', icon: 'tabler:home', url: '/home' }],
         locales: locales.map((code) => ({ code, name: names[code] })),
         defaultLocale: locales[0] ?? null,

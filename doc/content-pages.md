@@ -1,4 +1,4 @@
-[← Editing a shop](editing.md) · [Docs index](README.md) · [Configuration reference →](configuration.md)
+[← Editing a shop](editing.md) · [Docs index](README.md) · [AI assistants →](ai-assistants.md)
 
 # Content pages
 
@@ -57,4 +57,4 @@ page changes.
 
 ---
 
-[← Editing a shop](editing.md) · [Docs index](README.md) · [Configuration reference →](configuration.md)
+[← Editing a shop](editing.md) · [Docs index](README.md) · [AI assistants →](ai-assistants.md)

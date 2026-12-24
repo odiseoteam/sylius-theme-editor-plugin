@@ -9,6 +9,7 @@ use Odiseo\SyliusThemeEditorPlugin\Layout\Block;
 use Odiseo\SyliusThemeEditorPlugin\Layout\SectionOrder;
 use Odiseo\SyliusThemeEditorPlugin\Layout\SectionOverride;
 use Odiseo\SyliusThemeEditorPlugin\Layout\ZoneLayout;
+use Odiseo\SyliusThemeEditorPlugin\Preview\Marker;
 
 /**
  * What is stored but the editor cannot show, because the plugin or the configuration that defined it
@@ -44,6 +45,72 @@ final class UnavailableContent
         $unavailable = array_filter(array_diff($stored->order, $shown), $isUnavailable);
 
         return new ZoneLayout([] === $unavailable ? $layout->order : $this->order($stored->order, $shown, $unavailable), $sections);
+    }
+
+    /**
+     * The sections and blocks of a zone that hold something of what keepIn() keeps. It is found by
+     * its zone and its section, so it is lost when they leave them.
+     *
+     * @return list<string> the key of each one
+     */
+    public function holders(ZoneLayout $stored, SectionCatalog $catalog, string $hook): array
+    {
+        $holders = [];
+        foreach ($stored->sections as $section) {
+            if (null === $section->type || null === $catalog->getSectionType($section->type)) {
+                continue;
+            }
+            $key = Marker::nodeKey($hook, $section->name);
+            $allowed = $catalog->getSectionBlocks($section->type);
+            if ($this->hasMore([$section->settings, $section->props, ...array_values($section->translations)], $catalog->getFields($hook, $section->name, $section->type)) || $this->hasUnknown($section->blocks, $allowed)) {
+                $holders[] = $key;
+            }
+            $holders = [...$holders, ...$this->blockHolders($section->blocks, $allowed, $catalog, $key)];
+        }
+
+        return $holders;
+    }
+
+    /**
+     * @param list<Block> $blocks
+     * @param list<string> $allowed
+     *
+     * @return list<string>
+     */
+    private function blockHolders(array $blocks, array $allowed, SectionCatalog $catalog, string $sectionKey): array
+    {
+        $holders = [];
+        foreach ($blocks as $block) {
+            $type = in_array($block->type, $allowed, true) ? $catalog->getBlockType($block->type) : null;
+            if (null === $type) {
+                continue;
+            }
+            $accepts = $catalog->getBlockChildren($block->type);
+            if ($this->hasMore([$block->settings, ...array_values($block->translations)], $type['fields']) || $this->hasUnknown($block->children, $accepts)) {
+                $holders[] = $sectionKey . '|' . $block->id;
+            }
+            $holders = [...$holders, ...$this->blockHolders($block->children, $accepts, $catalog, $sectionKey)];
+        }
+
+        return $holders;
+    }
+
+    /**
+     * @param list<array<string, mixed>> $values
+     * @param array<string, mixed> $fields the ones there are
+     */
+    private function hasMore(array $values, array $fields): bool
+    {
+        return [] !== array_filter($values, static fn (array $set): bool => [] !== array_diff_key($set, $fields));
+    }
+
+    /**
+     * @param list<Block> $blocks
+     * @param list<string> $allowed
+     */
+    private function hasUnknown(array $blocks, array $allowed): bool
+    {
+        return [] !== array_filter($blocks, static fn (Block $block): bool => !in_array($block->type, $allowed, true));
     }
 
     /** @param list<string> $locales */

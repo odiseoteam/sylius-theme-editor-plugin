@@ -119,3 +119,36 @@ jobs:
             -
                 name: Run functional and integration PHPUnit tests
                 run: vendor/bin/phpunit --colors=always --testsuite=functional,integration
+
+    mcp:
+        runs-on: ubuntu-latest
+
+        name: "With the MCP server of the admin"
+
+        env:
+            APP_ENV: test
+
+        steps:
+            -
+                uses: actions/checkout@v4
+
+            -
+                name: Set up PHP
+                uses: shivammathur/setup-php@v2
+                with:
+                    php-version: "8.3"
+                    extensions: intl
+                    coverage: none
+
+            -
+                # Optional for shops, so the other jobs run without it. It needs Symfony 7.4.
+                name: Install the plugin next to the MCP server
+                run: composer require --dev --no-interaction --no-scripts "sylius/admin-mcp-server-plugin:^0.2.2" -W
+
+            -
+                name: Validate container
+                run: vendor/bin/console lint:container
+
+            -
+                name: Check that the server offers the tools
+                run: test "$(vendor/bin/console debug:mcp --server=sylius_admin | grep -c 'Odiseo.SyliusThemeEditorPlugin.Mcp')" = 6

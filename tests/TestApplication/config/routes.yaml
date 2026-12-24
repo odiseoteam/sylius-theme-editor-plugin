@@ -7,3 +7,6 @@ odiseo_theme_editor_shop:
 odiseo_theme_editor_admin:
     resource: "@OdiseoSyliusThemeEditorPlugin/config/routes/admin.yaml"
     prefix: '/%sylius_admin.path_name%'
+
+odiseo_theme_editor_test_mcp:
+    resource: "mcp_routes.php"

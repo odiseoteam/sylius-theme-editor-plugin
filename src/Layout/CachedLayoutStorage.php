@@ -63,6 +63,21 @@ final class CachedLayoutStorage implements LayoutStorageInterface
         $this->inner->restore($scope, $documents, $replaceDraft);
     }
 
+    public function saveAssistantDraft(LayoutScope $scope, array $documents, array $baseRevisions): void
+    {
+        $this->inner->saveAssistantDraft($scope, $documents, $baseRevisions);
+    }
+
+    public function assistantRun(LayoutScope $scope): ?AssistantRun
+    {
+        return $this->inner->assistantRun($scope);
+    }
+
+    public function undoAssistantRun(LayoutScope $scope, string $revision): void
+    {
+        $this->inner->undoAssistantRun($scope, $revision);
+    }
+
     /** Hashed: a scope holds characters a cache key does not admit. */
     private function key(LayoutScope $scope): string
     {
