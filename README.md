@@ -1,35 +1,37 @@
-# Sylius Theme Editor
-
-<p>
+<p align="center">
+    <a href="https://odiseo.io/en/products/sylius-plugins?utm_source=github&utm_medium=readme&utm_campaign=sylius-theme-editor-plugin" target="_blank">
+        <img src="doc/images/theme-editor-og.png" alt="Odiseo Sylius Theme Editor Plugin" width="1280" />
+    </a>
+</p>
+<p align="center">
+    <a href="https://packagist.org/packages/odiseoteam/sylius-theme-editor-plugin"><img src="https://img.shields.io/packagist/v/odiseoteam/sylius-theme-editor-plugin.svg?style=flat-square" alt="Version" /></a>
+    <a href="https://packagist.org/packages/odiseoteam/sylius-theme-editor-plugin"><img src="https://img.shields.io/packagist/dt/odiseoteam/sylius-theme-editor-plugin.svg?style=flat-square" alt="Downloads" /></a>
     <a href="https://github.com/odiseoteam/sylius-theme-editor-plugin/actions/workflows/build.yaml"><img src="https://img.shields.io/github/actions/workflow/status/odiseoteam/sylius-theme-editor-plugin/build.yaml?branch=master&style=flat-square" alt="Build status" /></a>
     <img src="https://img.shields.io/badge/sylius-2.2%20%7C%202.3-1abb9c?style=flat-square" alt="Sylius versions" />
-    <img src="https://img.shields.io/badge/php-%5E8.2-777bb4?style=flat-square" alt="PHP version" />
+    <img src="https://img.shields.io/packagist/dependency-v/odiseoteam/sylius-theme-editor-plugin/php?style=flat-square" alt="PHP version" />
+    <a href="LICENSE"><img src="https://img.shields.io/packagist/l/odiseoteam/sylius-theme-editor-plugin.svg?style=flat-square" alt="License" /></a>
 </p>
 
 ## Introduction
 
-This plugin lets a merchant change how a Sylius 2 shop looks from the admin: its logo, colors and fonts, and what each page shows and in which order. It edits the pages Sylius already renders, so there is no new theme to adopt and no template to rewrite.
+Change how a Sylius shop looks, and what each of its pages shows, from the admin: the logo, the colors, the fonts, and the sections of every page. You see the real shop while you do it, and your visitors see it when you publish.
 
-![The theme editor](doc/images/editor-home.jpg)
+It works on the theme you already have. There is no new theme to adopt and no template to rewrite.
+
+<p align="center">
+    <img src="doc/images/editor.gif" alt="Changing the title of a banner, choosing a style for the whole shop and publishing it" width="820" />
+</p>
 
 ### What makes this plugin different?
 
 - ✅ **The whole shop, not only new pages** - Home, product, category, cart, login, registration, contact, the header and the footer. Move or hide the price, the buy button or the related products
-- ✅ **Global styles** - Logo, color schemes that sections pick from, self-hosted fonts and one-click styles, applied to the shop theme you already have
-- ✅ **Works with your plugins** - What other plugins add to those pages through Twig Hooks shows up in the editor on its own
-- ✅ **Draft and publish** - Visitors see nothing until you publish, and the preview is the real shop
-- ✅ **Version history** - The last 50 published versions are kept, and any of them comes back as a draft
-- ✅ **Sections and blocks** - Hero, columns, FAQ, rich text and more, built with blocks that nest
-- ✅ **Every language of the shop** - Texts, images and links per language, over one design
-- ✅ **Pages ready to be found** - Titles, descriptions, `hreflang` and structured data in your content pages, filled in even when nobody writes them
-- ✅ **Ready for AI assistants** - Ask the one you already use to change or translate a page. It works on the draft, and its changes are undone with one click
-- ✅ **A design per channel** - Each with its own draft and its own styles
-- ✅ **Two people at once** - If somebody else changed the same part, the editor asks instead of overwriting it
-- ✅ **Nothing to undo** - Only the differences with your code are stored. Uninstall it and the shop renders as before
+- ✅ **Works with your plugins** - What they add to those pages through Twig Hooks shows up in the editor on its own
+- ✅ **One look for everything** - Logo, color schemes, ten fonts served by your shop and one-click styles
+- ✅ **Draft, publish, go back** - Nobody sees a change until you publish it, and the last 50 versions come back with one click
+- ✅ **Every language and every channel** - Texts, images and links per language, and a design of its own for each channel
+- ✅ **Ready for AI assistants** - Ask Claude or ChatGPT to change or translate a page. They work on the draft, and a person publishes
 - ✅ **Yours to extend** - A new section is a Twig template and a few lines of YAML
-
-> [!NOTE]
-> This is a 0.x version: the configuration and the classes can still change between minor versions. They are listed in the [changelog](CHANGELOG.md).
+- ✅ **Nothing to undo** - Only the differences with your code are stored. Uninstall it and the shop renders as before
 
 <details open>
 <summary>
@@ -39,7 +41,7 @@ This plugin lets a merchant change how a Sylius 2 shop looks from the admin: its
 <table>
     <tr>
         <td width="50%" align="center">
-            <a href="doc/editing.md#theme-settings"><img src="doc/images/editor-theme.jpg" alt="Theme settings" /></a>
+            <a href="doc/theme-settings.md"><img src="doc/images/editor-theme.jpg" alt="Styles and color schemes" /></a>
             <br /><sub><b>Theme settings:</b> Styles, color schemes, logo and fonts</sub>
         </td>
         <td width="50%" align="center">
@@ -49,32 +51,37 @@ This plugin lets a merchant change how a Sylius 2 shop looks from the admin: its
     </tr>
     <tr>
         <td width="50%" align="center">
-            <a href="doc/editing.md#seeing-it-on-a-phone"><img src="doc/images/editor-mobile.jpg" alt="Mobile preview" /></a>
-            <br /><sub><b>Mobile:</b> The same page, as a phone shows it</sub>
+            <a href="doc/editing.md#languages"><img src="doc/images/editor-languages.jpg" alt="Writing the shop in Spanish" /></a>
+            <br /><sub><b>Languages:</b> The same design, with the texts of each one</sub>
         </td>
         <td width="50%" align="center">
-            <a href="doc/installation.md#demo-content"><img src="doc/images/shop-home.jpg" alt="The demo shop" height="280" /></a>
-            <br /><sub><b>The result:</b> The default Sylius theme, edited</sub>
+            <a href="doc/editing.md#version-history"><img src="doc/images/editor-versions.jpg" alt="Version history" /></a>
+            <br /><sub><b>Version history:</b> Who published, when and what changed</sub>
         </td>
     </tr>
 </table>
 
 </details>
 
+> [!NOTE]
+> This is a 0.x version: the configuration and the classes can still change between minor versions. The [changelog](CHANGELOG.md) says what changed.
+
 ## Getting Started
 
+### Install it in 4 steps ⚡
+
 1. ✅ Require the plugin
-2. ✅ Import the configuration and the routes
-3. ✅ Update the database
-4. ✅ Wire the assets
+2. ✅ Update the database
+3. ✅ Add the assets
+4. ✅ Open the editor
 
 **[👉 Follow the installation guide](doc/installation.md)**
 
-Then open **Store design › Theme editor** in the admin.
+Already installed? **[Make your first change in five minutes →](doc/first-steps.md)**
 
 ### Quick Example
 
-A section of your own:
+A section of your own is a template and a few lines of configuration, and the merchant finds it in **Add section**:
 
 ```yaml
 odiseo_sylius_theme_editor:
@@ -86,17 +93,24 @@ odiseo_sylius_theme_editor:
                 author: { label: 'Author', type: text, default: 'Jane Doe' }
 ```
 
-**[Learn more about extending it →](doc/extending.md)**
+**[See it complete, template included →](doc/extending.md#a-section)**
 
 ## Documentation
 
-- 📦 **[Installation](doc/installation.md)** - Composer, configuration, assets, and demo content
-- 🎨 **[Editing a shop](doc/editing.md)** - Sections, blocks, theme settings, drafts and publishing
+For whoever takes care of the shop:
+
+- 👋 **[First steps](doc/first-steps.md)** - A new look and a banner on the home page, in five minutes
+- 🎨 **[Editing a shop](doc/editing.md)** - Sections, blocks, languages, drafts and version history
+- 🖌️ **[Theme settings](doc/theme-settings.md)** - Styles, color schemes, logo and fonts
 - 📄 **[Content pages](doc/content-pages.md)** - Pages of your own, such as "About us"
 - 🤖 **[AI assistants](doc/ai-assistants.md)** - Asking Claude, ChatGPT or another one to change the draft
+
+For whoever develops it:
+
+- 📦 **[Installation](doc/installation.md)** - Four steps, updating, demo content and uninstalling
+- 🧩 **[Extending](doc/extending.md)** - Your own sections, blocks, pages, styles and dynamic sources
 - ⚙️ **[Configuration reference](doc/configuration.md)** - Every key under `odiseo_sylius_theme_editor`
-- 🧩 **[Extending](doc/extending.md)** - Your own pages, sections, blocks and dynamic sources
-- 🔍 **[How it works](doc/how-it-works.md)** - How a layout is stored, applied and previewed
+- 🔍 **[How it works](doc/how-it-works.md)** - How a design is stored, applied and previewed
 - 🚑 **[Troubleshooting](doc/troubleshooting.md)** - The editor does not load, changes do not show, uploads fail
 - 🤝 **[Contributing](CONTRIBUTING.md)** - Running the test application and the suites
 
@@ -114,3 +128,7 @@ This plugin is maintained by [Odiseo](https://odiseo.io/en?utm_source=github&utm
 
 - 🛠️ **[Sylius development](https://odiseo.io/en/contact-us?utm_source=github&utm_medium=readme&utm_campaign=sylius-theme-editor-plugin)** - Help with this plugin or any Sylius project
 - 🔌 **[More Sylius plugins](https://odiseo.io/en/products/sylius-plugins?utm_source=github&utm_medium=readme&utm_campaign=sylius-theme-editor-plugin)** - Browse all our Sylius plugins
+
+## License
+
+[MIT](LICENSE). The fonts in [`Resources/public/fonts`](Resources/public/fonts) are under the SIL Open Font License, with its text next to each one.
