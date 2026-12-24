@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+    - name: 📖 Documentation
+      url: https://github.com/odiseoteam/sylius-theme-editor-plugin/blob/master/doc/README.md
+      about: Installation, editing, extending, troubleshooting
+    - name: 💼 Professional support
+      url: https://odiseo.io/en/contact-us?utm_source=github&utm_medium=issues&utm_campaign=sylius-theme-editor-plugin
+      about: Help with this plugin or with your Sylius project
