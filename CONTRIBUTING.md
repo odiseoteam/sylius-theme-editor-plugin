@@ -51,12 +51,12 @@ rolled back.
 
 ## What CI enforces
 
-Every pull request runs all of the above on Sylius 2.2 and 2.3, PHP 8.2 to 8.4, Symfony 6.4 and 7.4,
-with MySQL, and once with PostgreSQL. It also builds the assets and checks that the migrations leave
-the database as the entities say.
+Every pull request runs all of the above on Sylius 2.2 and 2.3, PHP 8.2 to 8.4 and Symfony 6.4 and 7.4,
+in the combinations of `build.yaml`, with MySQL, and once with PostgreSQL. It also builds the assets and
+checks that the migrations leave the database as the entities say.
 
 Two more jobs run once each: one with the MCP server of the admin, and one that installs the plugin on a
-clean Sylius-Standard and opens the editor.
+clean Sylius-Standard and checks that the editor answers.
 
 ### The installation
 
@@ -68,7 +68,8 @@ change the guide and, when it is a file of the configuration, the recipe too.
 DATABASE_URL=mysql://root@127.0.0.1/theme_editor_install .github/scripts/fresh-install.sh /tmp/fresh-install
 ```
 
-It needs PHP, Composer, Node, Yarn and a database it can empty.
+It needs PHP, Composer, Node, Yarn, an empty folder and a database it can empty. It is faster from a clean
+clone, because it copies everything there is in this folder.
 
 ## Conventions
 

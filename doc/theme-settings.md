@@ -2,7 +2,7 @@
 
 # Theme settings
 
-For whoever takes care of the shop: its logo, colors and fonts, in one place and for every page.
+For merchants: the logo, colors and fonts of the shop, in one place and for every page.
 
 The palette button at the top of the editor opens them.
 
@@ -10,14 +10,15 @@ The palette button at the top of the editor opens them.
 
 - **Styles:** a whole look in one click: colors, fonts and the shape of the buttons. It changes
   neither the logo nor the scheme each section picked. One undo takes it back, and nothing is
-  published until you save. **Original look** goes back to the shop's own.
+  published until you click **Save**. **Original look** goes back to the shop's own.
 - **Color schemes:** four sets of colors, each with a background, a text color and a color for
   buttons and links. **Shop** is the page itself; **Soft**, **Dark** and **Brand** are for the
   sections that pick them. Change a scheme and every section that uses it follows.
 - **Logo and icon:** the logo of the header, the footer, the checkout and the error pages, its width,
-  and the icon of the browser tab. Without a logo the shop shows its own.
-- **Typography:** a font for the text and another one for the headings, among ten that the shop
-  serves itself, and their size and weight.
+  and the icon of the browser tab. If you do not choose one, the shop keeps the logo it had.
+- **Typography:** a font for the text and another for the headings: the one of your shop, a generic one, or
+  one of the ten the shop serves itself, for languages with the Latin alphabet. Also the base size, and the
+  weight of the headings.
 - **Buttons** and **Page:** the corners of the buttons and the width of the content.
 
 A setting left empty uses what the theme of the shop brings. As everything in the editor, a change is a draft

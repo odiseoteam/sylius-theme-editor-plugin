@@ -98,7 +98,8 @@ jobs:
                 name: Validate the mapping against the migrated schema
                 run: |
                     if vendor/bin/console doctrine:schema:validate --skip-sync 2>&1 | grep -i odiseo; then exit 1; fi
-                    if vendor/bin/console doctrine:schema:update --dump-sql | grep -i odiseo_theme_editor; then exit 1; fi
+                    vendor/bin/console doctrine:schema:update --dump-sql > schema.sql
+                    if grep -i odiseo_theme_editor schema.sql; then exit 1; fi
 
             -
                 name: Run PHPStan
@@ -195,6 +196,6 @@ jobs:
                     node-version: "22"
 
             -
-                # The recipe of this checkout and the assets of the guide, until the editor opens.
+                # The recipe of this checkout and the assets of the guide, until the editor answers.
                 name: Install the plugin as the guide says
                 run: .github/scripts/fresh-install.sh "${{ runner.temp }}/fresh-install"

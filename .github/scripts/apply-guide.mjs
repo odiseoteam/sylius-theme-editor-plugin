@@ -3,7 +3,8 @@
  *
  *     node .github/scripts/apply-guide.mjs <app dir>
  *
- * Reading it from the guide proves the guide, and not a copy of it.
+ * Reading it from the guide proves the guide, and not a copy of it. The YAML there is checked against
+ * the recipe, since whoever does not use Flex copies it from the guide.
  */
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -21,7 +22,14 @@ const merge = (target, source) => Object.entries(source).reduce(
     target,
 );
 
-const guide = readFileSync(fileURLToPath(new URL('../../doc/installation.md', import.meta.url)), 'utf8');
+const read = (path) => readFileSync(fileURLToPath(new URL(`../../${path}`, import.meta.url)), 'utf8');
+const guide = read('doc/installation.md');
+const yaml = [...guide.matchAll(/```yaml\n# (config\/(?:packages|routes)\/odiseo_\S+)\n([\s\S]*?)```/g)];
+if (2 !== yaml.length || yaml.some(([, file, content]) => content !== read(`recipe/0.1/${file}`))) {
+    console.error('The configuration in the guide is not the one of the recipe.');
+    process.exit(1);
+}
+
 const blocks = [...guide.matchAll(/```json\n\/\/ (\S+)\n([\s\S]*?)```/g)];
 if (3 !== blocks.length) {
     console.error(`Expected 3 JSON files in the guide, found ${blocks.length}.`);

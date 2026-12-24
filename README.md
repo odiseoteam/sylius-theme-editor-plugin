@@ -16,7 +16,7 @@
 
 Change how a Sylius shop looks, and what each of its pages shows, from the admin: the logo, the colors, the fonts, and the sections of every page. You see the real shop while you do it, and your visitors see it when you publish.
 
-It works on the theme you already have. There is no new theme to adopt and no template to rewrite.
+It works on Sylius's default shop theme, or on any other built on Twig Hooks. There is no new theme to adopt.
 
 <p align="center">
     <img src="doc/images/editor.gif" alt="Changing the title of a banner, choosing a style for the whole shop and publishing it" width="820" />
@@ -24,10 +24,10 @@ It works on the theme you already have. There is no new theme to adopt and no te
 
 ### What makes this plugin different?
 
-- ✅ **The whole shop, not only new pages** - Home, product, category, cart, login, registration, contact, the header and the footer. Move or hide the price, the buy button or the related products
+- ✅ **The pages you already have, not only new ones** - Home, product, category, cart, login, registration, contact, the header and the footer. Move or hide the price, the buy button or the related products
 - ✅ **Works with your plugins** - What they add to those pages through Twig Hooks shows up in the editor on its own
 - ✅ **One look for everything** - Logo, color schemes, ten fonts served by your shop and one-click styles
-- ✅ **Draft, publish, go back** - Nobody sees a change until you publish it, and the last 50 versions come back with one click
+- ✅ **Draft, publish, go back** - Nobody sees a change to the design until you publish it, and you can restore any of the last 50 versions
 - ✅ **Every language and every channel** - Texts, images and links per language, and a design of its own for each channel
 - ✅ **Ready for AI assistants** - Ask Claude or ChatGPT to change or translate a page. They work on the draft, and a person publishes
 - ✅ **Yours to extend** - A new section is a Twig template and a few lines of YAML
@@ -97,7 +97,7 @@ odiseo_sylius_theme_editor:
 
 ## Documentation
 
-For whoever takes care of the shop:
+For merchants:
 
 - 👋 **[First steps](doc/first-steps.md)** - A new look and a banner on the home page, in five minutes
 - 🎨 **[Editing a shop](doc/editing.md)** - Sections, blocks, languages, drafts and version history
@@ -105,7 +105,7 @@ For whoever takes care of the shop:
 - 📄 **[Content pages](doc/content-pages.md)** - Pages of your own, such as "About us"
 - 🤖 **[AI assistants](doc/ai-assistants.md)** - Asking Claude, ChatGPT or another one to change the draft
 
-For whoever develops it:
+For developers:
 
 - 📦 **[Installation](doc/installation.md)** - Four steps, updating, demo content and uninstalling
 - 🧩 **[Extending](doc/extending.md)** - Your own sections, blocks, pages, styles and dynamic sources
@@ -120,7 +120,9 @@ For whoever develops it:
 | ------ | --------- | --------------- | --------- | ---------------------------- |
 | `0.x`  | 2.2 · 2.3 | 8.2 · 8.3 · 8.4 | 6.4 · 7.4 | MySQL · MariaDB · PostgreSQL |
 
-Sylius 2.0 and 2.1 can install it, but are not tested. The tools for AI assistants need Symfony 7.4.
+PHP 8.2 is for Sylius 2.2: Sylius 2.3 needs 8.3. The tests run on MySQL and PostgreSQL. Sylius 2.0 and 2.1 can install it, but are not tested.
+
+The tools for AI assistants need Symfony 7.4 and the MCP server of the Sylius admin.
 
 ## Professional Support
 

@@ -2,20 +2,24 @@
 
 # Content pages
 
-For whoever takes care of the shop: pages of your own, such as "About us" or "Shipping and returns". They
+For merchants: pages of your own, such as "About us" or "Shipping and returns". They
 are in **Store design › Pages**.
 
 Each one has a code, can be enabled or disabled, and has a title, a slug and a body in every language
 of the shop. An enabled page is published at `/{locale}/pages/{slug}`, for example
 `/en_US/pages/about-us`. A disabled one answers 404.
 
+Pages have no draft: what you save here is online at once. To prepare one without showing it, uncheck
+**Enabled** until it is ready.
+
 What surrounds the text is designed in the theme editor, choosing **Content page** in the menu at the
 top. All of them share that design: a section added there shows in every page.
 
 To link to a page from a button or a text, search for it in the link field. The link goes to the page
-in the language of whoever visits.
+in the language of the visitor.
 
-The body accepts bold, italics, underline, links, lists and headings. Any other tag is removed.
+The body is written as plain text or as basic HTML: `<strong>`, `<em>`, `<u>`, `<a>`, lists, and headings from
+`<h2>` to `<h4>`. In plain text, an empty line starts a new paragraph. Other tags are removed.
 
 ## Search engines and sharing
 

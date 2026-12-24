@@ -49,7 +49,7 @@ mind:
 
 - A setting the merchant emptied is **not defined**. Use `|default()`.
 - `default` is the value a new section starts with, not what the template receives when it is empty.
-- The template receives the texts in the language of the visitor and has nothing to do about it. Say
+- The template receives the texts in the language of the visitor and does not have to handle them. Say
   `translatable: false` in a field whose value is the same in all of them, such as a code.
 
 A section can also be a Twig component: set `component` instead of `template`, and give its fields

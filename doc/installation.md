@@ -13,15 +13,15 @@ You need Sylius 2 with its default shop theme, or another one built on Twig Hook
 composer require odiseoteam/sylius-theme-editor-plugin --no-scripts
 ```
 
-Symfony Flex registers the bundle and imports the configuration and the routes. Look for
-`config/packages/odiseo_sylius_theme_editor_plugin.yaml`: if it is not there, open this and do it by hand.
+With Symfony Flex, the recipe registers the bundle and imports the configuration and the routes. Check that
+`config/packages/odiseo_sylius_theme_editor_plugin.yaml` exists. If it does not, the recipe was not applied:
+open this and add the files by hand.
 
 <details>
 <summary>Without Flex, or when the recipe was not applied</summary>
 <br />
 
-Recipes of the community need `extra.symfony.allow-contrib` in `composer.json`. By hand, register the
-bundle if it is not there yet:
+Register the bundle, if it is not there yet:
 
 ```php
 <?php
@@ -33,7 +33,8 @@ return [
 ];
 ```
 
-And import the configuration and the routes:
+And import the configuration and the routes, with the same `prefix` and `requirements` as in your
+`config/routes/sylius_shop.yaml`:
 
 ```yaml
 # config/packages/odiseo_sylius_theme_editor_plugin.yaml
@@ -61,18 +62,18 @@ odiseo_sylius_theme_editor_admin:
 ## 2. Update the database
 
 ```bash
-bin/console doctrine:migrations:migrate
 bin/console cache:clear
+bin/console doctrine:migrations:migrate
 ```
 
-It adds four tables, `odiseo_theme_editor_*`, and touches none of the ones there are. The migrations are
+It adds four tables, `odiseo_theme_editor_*`, and leaves the existing ones as they are. The migrations are
 for MySQL, MariaDB and PostgreSQL.
 
 ## 3. Add the assets
 
-The editor is a Stimulus controller of the admin, and its live preview another one of the shop. Each is
-an npm package inside the plugin, as the ones of Sylius and `symfony/ux-*`. Add these keys to the
-files you already have:
+The editor is a Stimulus controller for the admin, and its live preview is another one for the shop. Each
+is an npm package inside the plugin, like those of Sylius and `symfony/ux-*`. Add these keys to the files
+you already have, without the first line, which is the name of the file:
 
 ```json
 // package.json
@@ -126,8 +127,9 @@ yarn build
 bin/console assets:install
 ```
 
-Both load only when they are needed: administrators download the editor when they open it, and visitors
-of the shop never download anything. The last command publishes the fonts of the editor.
+For production, `yarn build:prod`. Both controllers load only when they are needed: administrators download
+the editor when they open it, and visitors never download either of them. The last command publishes the
+fonts that visitors see.
 
 ## 4. Open the editor
 
@@ -185,9 +187,10 @@ sylius_fixtures:
 
 ## Uninstalling
 
-Remove what the steps above added and run `composer remove`. The shop renders again as configured in
-code. The tables `odiseo_theme_editor_*` and the images in `public/media/theme-editor` stay until you
-delete them.
+Remove what the steps above added, run `composer remove`, and then `yarn install` and `yarn build`. The
+shop renders again as configured in code. The content pages stop answering, so remove the links to them.
+The tables `odiseo_theme_editor_*` and the images in `public/media/theme-editor` stay until you delete
+them.
 
 ---
 

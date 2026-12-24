@@ -3,7 +3,7 @@
 Change how a Sylius shop looks, and what each of its pages shows, from the admin.
 Back to the [project README](../README.md).
 
-## I take care of the shop
+## For merchants
 
 | | |
 |---|---|
@@ -13,7 +13,7 @@ Back to the [project README](../README.md).
 | [Content pages](content-pages.md) | Pages of your own, such as "About us" |
 | [AI assistants](ai-assistants.md) | Asking Claude, ChatGPT or another one to change the draft |
 
-## I develop the shop
+## For developers
 
 | | |
 |---|---|

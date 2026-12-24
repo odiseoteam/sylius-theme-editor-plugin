@@ -135,7 +135,7 @@ The fonts of the text and the headings, by code.
 |---|---|---|
 | `label` | required | |
 | `family` | `null` | The CSS `font-family`. `null` keeps the one of the shop |
-| `weights` | `null` | The weights the files have: `400`, or a range such as `100 900` |
+| `weights` | `null` | The weights the files have, in quotes: `'400'`, or a range such as `'100 900'` |
 | `files` | `[]` | woff2 files by subset, `latin` and `latin-ext`: asset paths or addresses |
 
 A font with files declares the first family of `family`, which has to be quoted, with single or double

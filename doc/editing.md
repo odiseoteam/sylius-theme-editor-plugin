@@ -2,14 +2,14 @@
 
 # Editing a shop
 
-For whoever takes care of the shop: everything that can be done to a page. If you have never opened the
+For merchants: everything that can be done to a page. If you have never opened the
 editor, start with the [first steps](first-steps.md).
 
 It is in the admin, under **Store design › Theme editor**.
 
 ![The editor](images/editor-home.jpg)
 
-- **Left:** the sections of the page, from top to bottom.
+- **Left:** the sections of the page, from top to bottom. This guide calls it the tree.
 - **Middle:** your shop, with the changes you have not published yet.
 - **Right:** the settings of what is selected.
 
@@ -47,10 +47,11 @@ the **⋯** menu you can:
 | Columns | Three columns with icons, ready to be edited |
 | FAQ | Questions that open and close |
 | Product list | The latest products |
-| Custom section | Empty: build it with blocks |
+| Custom section | A heading and a text to start with: build the rest with blocks |
 | Spacer | Empty space |
 
-These can also be renamed, duplicated, copied, pasted and removed.
+These can also be duplicated, copied, pasted and removed. Any section can be renamed, Sylius's too, from the
+**⋯** of the right column.
 
 ## Blocks
 
@@ -68,7 +69,7 @@ address can be typed in.
 ## Languages
 
 With more than one language in the channel, the menu next to the page chooses the one you write in.
-The shop in the middle changes with it, and so does what the tree says of each section.
+The shop in the middle changes with it, and so do the texts in the tree.
 
 ![Writing in another language](images/editor-languages.jpg)
 
@@ -145,9 +146,9 @@ On a Mac, <kbd>⌘</kbd> instead of <kbd>Ctrl</kbd>.
 
 - A text cannot be left blank in one language only: empty, it shows the one of the default language.
 - The logo and the theme settings are the same in every language.
-- The texts of the default language are also the ones a language without its own shows. If the default
-  language of the channel changes, write the texts of the previous one in its place first: until then,
-  a text that was never translated is shared by both, and changing it changes it for both.
+- A language without a text of its own shows the one of the default language. Before you change the default
+  language of the channel, write its texts first: a text that was never translated is shared by both, and
+  changing it changes both.
 - In a shop that keeps the language in the session and not in the address
   (`sylius_shop.locale_switcher: storage`), the preview is always in the same language.
 - A version is restored whole: not one page of it, nor one language.
@@ -155,6 +156,8 @@ On a Mac, <kbd>⌘</kbd> instead of <kbd>Ctrl</kbd>.
   it is today, and an image deleted from the server does not come back.
 - All the products share one design, and so do the categories and the content pages.
 - The editor itself needs a computer screen. The shop it edits does not.
+- The checkout and the account of the customer cannot be edited. They do take the logo, the colors and the
+  fonts.
 - There is one logo: a scheme with a dark background shows the same one.
 
 ---

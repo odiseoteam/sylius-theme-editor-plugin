@@ -47,7 +47,7 @@ Publishing a draft also writes a **version** in `odiseo_theme_editor_version`, i
 transaction: a complete copy of what is live, with the date, the name of the administrator and the
 zones that changed. It is complete so the old ones, from the 51st on, can be deleted. The first time,
 what was live before is written too, without a date, and that one is never deleted. Restoring turns
-one into the draft, and does nothing, with a 409, when there is another draft and it was not told to
+one into the draft. If there is already a draft, it answers 409 and changes nothing, unless it was told to
 replace it. The shop never reads that table.
 
 When an [AI assistant](ai-assistants.md) changes the draft, the one there was before is kept next to
