@@ -1,6 +1,9 @@
-[Docs index](README.md) · [Editing a shop →](editing.md)
+[Docs index](README.md) · [First steps →](first-steps.md)
 
 # Installation
+
+For the developer of the shop: four steps, and nothing changes for the visitors until somebody publishes
+a design.
 
 You need Sylius 2 with its default shop theme, or another one built on Twig Hooks.
 
@@ -10,10 +13,15 @@ You need Sylius 2 with its default shop theme, or another one built on Twig Hook
 composer require odiseoteam/sylius-theme-editor-plugin --no-scripts
 ```
 
-`--no-scripts` because the container does not build until the configuration of the next step is
-there.
+Symfony Flex registers the bundle and imports the configuration and the routes. Look for
+`config/packages/odiseo_sylius_theme_editor_plugin.yaml`: if it is not there, open this and do it by hand.
 
-Symfony Flex registers the bundle. Without Flex, do it yourself:
+<details>
+<summary>Without Flex, or when the recipe was not applied</summary>
+<br />
+
+Recipes of the community need `extra.symfony.allow-contrib` in `composer.json`. By hand, register the
+bundle if it is not there yet:
 
 ```php
 <?php
@@ -25,7 +33,7 @@ return [
 ];
 ```
 
-## 2. Import the configuration and the routes
+And import the configuration and the routes:
 
 ```yaml
 # config/packages/odiseo_sylius_theme_editor_plugin.yaml
@@ -46,18 +54,25 @@ odiseo_sylius_theme_editor_admin:
     prefix: '/%sylius_admin.path_name%'
 ```
 
-## 3. Update the database
+</details>
+
+> `--no-scripts` because the application does not start until that configuration is there.
+
+## 2. Update the database
 
 ```bash
 bin/console doctrine:migrations:migrate
 bin/console cache:clear
 ```
 
-## 4. Wire the assets
+It adds four tables, `odiseo_theme_editor_*`, and touches none of the ones there are. The migrations are
+for MySQL, MariaDB and PostgreSQL.
 
-The editor is a Stimulus controller of the admin, and the preview is another one of the shop. Like
-Sylius' own controllers and the `symfony/ux-*` packages, each ships as an npm package your
-application depends on locally. Add them to the ones you already have:
+## 3. Add the assets
+
+The editor is a Stimulus controller of the admin, and its live preview another one of the shop. Each is
+an npm package inside the plugin, as the ones of Sylius and `symfony/ux-*`. Add these keys to the
+files you already have:
 
 ```json
 // package.json
@@ -103,28 +118,29 @@ application depends on locally. Add them to the ones you already have:
 }
 ```
 
+Then build them:
+
 ```bash
 yarn install --force
 yarn build
-```
-
-Both are lazy: administrators download the editor when they open it, and visitors of the shop never
-download anything.
-
-Skip the admin one and the editor says that it did not load. Skip the shop one and it opens, but
-the preview does not answer: nothing can be selected by clicking on it.
-
-The fonts are served from `public/bundles`. Sylius copies them there when Composer installs the
-plugin; if your project does not run that step, run it yourself:
-
-```bash
 bin/console assets:install
 ```
 
-## 5. Open the editor
+Both load only when they are needed: administrators download the editor when they open it, and visitors
+of the shop never download anything. The last command publishes the fonts of the editor.
 
-It is in the admin, under **Store design › Theme editor**. The shop has not changed: it will when
-you publish something.
+## 4. Open the editor
+
+It is in the admin, under **Store design › Theme editor**. You should see your home page in the middle, and
+its sections on the left.
+
+| If | Then |
+|---|---|
+| It says that it did not load | The admin asset is missing: check `assets/admin/controllers.json` |
+| It opens, but clicking on the shop selects nothing | The shop asset is missing: check `assets/shop/controllers.json` |
+| Something else | See [Troubleshooting](troubleshooting.md) |
+
+**[Make your first change →](first-steps.md)**
 
 ## Updating
 
@@ -143,6 +159,8 @@ yarn build
 The plugin adds a demo to the `default` fixtures suite: a logo, a home page with a hero, a highlighted note
 on the product page, sections in color schemes, two content pages and one change waiting to be
 published. Its texts are in English and in Spanish, which is added to the demo channel.
+
+![The shop of the demo](images/shop-home.jpg)
 
 ```bash
 bin/console sylius:fixtures:load
@@ -173,4 +191,4 @@ delete them.
 
 ---
 
-[Docs index](README.md) · [Editing a shop →](editing.md)
+[Docs index](README.md) · [First steps →](first-steps.md)
