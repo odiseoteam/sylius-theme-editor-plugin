@@ -1,6 +1,9 @@
-[← Extending](extending.md) · [Docs index](README.md) · [Troubleshooting →](troubleshooting.md)
+[← Configuration reference](configuration.md) · [Docs index](README.md) · [Troubleshooting →](troubleshooting.md)
 
 # How it works
+
+For developers who want to know what happens inside: how a design is stored, applied to the shop and
+previewed. Nothing here is needed to use the plugin.
 
 ## Storing
 
@@ -117,4 +120,4 @@ The engine (`Scope`, `Layout`, `Catalog`) knows nothing about the editor, and De
 
 ---
 
-[← Extending](extending.md) · [Docs index](README.md) · [Troubleshooting →](troubleshooting.md)
+[← Configuration reference](configuration.md) · [Docs index](README.md) · [Troubleshooting →](troubleshooting.md)

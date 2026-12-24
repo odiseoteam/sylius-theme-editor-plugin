@@ -2,11 +2,13 @@
 
 # Troubleshooting
 
+For developers: what goes wrong most often, by what you see.
+
 ## "The editor did not load. Check that the admin assets of the plugin are built."
 
 The admin controller is not in the build. Check the package in `package.json` and its entry in
 `assets/admin/controllers.json`, then run `yarn install --force` and `yarn build`. See
-[Installation](installation.md#4-wire-the-assets).
+[Installation](installation.md#3-add-the-assets).
 
 After an update, `yarn install` without `--force` keeps the previous version.
 

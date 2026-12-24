@@ -1,4 +1,4 @@
-[← Content pages](content-pages.md) · [Docs index](README.md) · [Configuration reference →](configuration.md)
+[← Content pages](content-pages.md) · [Docs index](README.md) · [Extending →](extending.md)
 
 # AI assistants
 
@@ -179,4 +179,4 @@ odiseo_sylius_theme_editor:
 
 ---
 
-[← Content pages](content-pages.md) · [Docs index](README.md) · [Configuration reference →](configuration.md)
+[← Content pages](content-pages.md) · [Docs index](README.md) · [Extending →](extending.md)

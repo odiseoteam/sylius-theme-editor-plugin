@@ -1,8 +1,11 @@
-[← AI assistants](ai-assistants.md) · [Docs index](README.md) · [Extending →](extending.md)
+[← Extending](extending.md) · [Docs index](README.md) · [How it works →](how-it-works.md)
 
 # Configuration reference
 
-Everything the editor offers is configuration, under `odiseo_sylius_theme_editor`. What the plugin
+For developers: every key under `odiseo_sylius_theme_editor`. To add something of your own, start with
+[Extending](extending.md), which has complete examples.
+
+Everything the editor offers is configuration. What the plugin
 ships is in [`config/app/`](../config/app), and yours is merged with it by key: declare only what you
 add or change.
 
@@ -199,4 +202,4 @@ The server checks every value against its field. What does not fit is not stored
 
 ---
 
-[← AI assistants](ai-assistants.md) · [Docs index](README.md) · [Extending →](extending.md)
+[← Extending](extending.md) · [Docs index](README.md) · [How it works →](how-it-works.md)

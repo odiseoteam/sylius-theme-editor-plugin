@@ -1,30 +1,27 @@
 # Documentation
 
-Edit the colors, the typography and every page of a Sylius shop from the admin.
+Change how a Sylius shop looks, and what each of its pages shows, from the admin.
 Back to the [project README](../README.md).
 
-## Getting it running
+## I take care of the shop
 
 | | |
 |---|---|
-| [Installation](installation.md) | Composer, configuration, assets and database |
-| [Troubleshooting](troubleshooting.md) | The editor does not load, changes do not show, uploads fail |
-
-## Using it
-
-| | |
-|---|---|
-| [Editing a shop](editing.md) | Sections, blocks, theme settings, drafts and publishing |
+| [First steps](first-steps.md) | A new look and a banner on the home page, in five minutes |
+| [Editing a shop](editing.md) | Pages, sections, blocks, languages, publishing and version history |
+| [Theme settings](theme-settings.md) | Styles, color schemes, logo and fonts |
 | [Content pages](content-pages.md) | Pages of your own, such as "About us" |
 | [AI assistants](ai-assistants.md) | Asking Claude, ChatGPT or another one to change the draft |
 
-## Adapting it
+## I develop the shop
 
 | | |
 |---|---|
+| [Installation](installation.md) | Four steps, updating, demo content and uninstalling |
+| [Extending](extending.md) | Your own sections, blocks, pages, styles and dynamic sources |
 | [Configuration reference](configuration.md) | Every key under `odiseo_sylius_theme_editor` |
-| [Extending](extending.md) | Your own pages, sections, blocks and dynamic sources |
-| [How it works](how-it-works.md) | How a layout is stored, applied and previewed |
+| [How it works](how-it-works.md) | How a design is stored, applied and previewed |
+| [Troubleshooting](troubleshooting.md) | The editor does not load, changes do not show, uploads fail |
 | [Contributing](../CONTRIBUTING.md) | Test application, test suites, coding standard |
 
 ## In one minute

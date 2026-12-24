@@ -1,8 +1,9 @@
-[← Editing a shop](editing.md) · [Docs index](README.md) · [AI assistants →](ai-assistants.md)
+[← Theme settings](theme-settings.md) · [Docs index](README.md) · [AI assistants →](ai-assistants.md)
 
 # Content pages
 
-Pages of your own, such as "About us" or "Shipping and returns". They are in **Store design › Pages**.
+For whoever takes care of the shop: pages of your own, such as "About us" or "Shipping and returns". They
+are in **Store design › Pages**.
 
 Each one has a code, can be enabled or disabled, and has a title, a slug and a body in every language
 of the shop. An enabled page is published at `/{locale}/pages/{slug}`, for example
@@ -57,4 +58,4 @@ page changes.
 
 ---
 
-[← Editing a shop](editing.md) · [Docs index](README.md) · [AI assistants →](ai-assistants.md)
+[← Theme settings](theme-settings.md) · [Docs index](README.md) · [AI assistants →](ai-assistants.md)

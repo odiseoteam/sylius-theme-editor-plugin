@@ -1,6 +1,8 @@
-[← Configuration reference](configuration.md) · [Docs index](README.md) · [How it works →](how-it-works.md)
+[← AI assistants](ai-assistants.md) · [Docs index](README.md) · [Configuration reference →](configuration.md)
 
 # Extending
+
+For developers: what the editor offers, extended from your application or from a plugin.
 
 Sections and blocks are a Twig template and a few lines of configuration. The examples go in your
 application; a plugin does the same with its own namespace.
@@ -161,4 +163,4 @@ channel. Decorate `odiseo_theme_editor.scope.resolver` to store them in another 
 
 ---
 
-[← Configuration reference](configuration.md) · [Docs index](README.md) · [How it works →](how-it-works.md)
+[← AI assistants](ai-assistants.md) · [Docs index](README.md) · [Configuration reference →](configuration.md)
