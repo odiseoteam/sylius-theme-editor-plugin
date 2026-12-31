@@ -1,4 +1,6 @@
-[← Theme settings](theme-settings.md) · [Docs index](README.md) · [AI assistants →](ai-assistants.md)
+---
+description: 'Pages of your own, such as "About us", with their texts per language and their data for search engines.'
+---
 
 # Content pages
 
@@ -23,7 +25,7 @@ The body is written as plain text or as basic HTML: `<strong>`, `<em>`, `<u>`, `
 
 ## Search engines and sharing
 
-![A content page](images/page-form.jpg)
+![A content page](/images/page-form.jpg)
 
 In every language a page can have a **title** and a **description** of its own for search engines and
 for whoever shares its link. Both can be left empty:
@@ -59,7 +61,3 @@ title written for search engines is still the one of the browser tab.
 
 What it does not do yet: an image for the shared link, a sitemap, and a redirect when the slug of a
 page changes.
-
----
-
-[← Theme settings](theme-settings.md) · [Docs index](README.md) · [AI assistants →](ai-assistants.md)

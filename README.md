@@ -1,6 +1,6 @@
 <p align="center">
     <a href="https://odiseo.io/en/products/sylius-plugins?utm_source=github&utm_medium=readme&utm_campaign=sylius-theme-editor-plugin" target="_blank">
-        <img src="doc/images/theme-editor-og.png" alt="Odiseo Sylius Theme Editor Plugin" width="1280" />
+        <img src="docs/public/theme-editor-og.png" alt="Odiseo Sylius Theme Editor Plugin" width="1280" />
     </a>
 </p>
 <p align="center">
@@ -19,7 +19,14 @@ Change how a Sylius shop looks, and what each of its pages shows, from the admin
 It works on Sylius's default shop theme, or on any other built on Twig Hooks. There is no new theme to adopt.
 
 <p align="center">
-    <img src="doc/images/editor.gif" alt="Changing the title of a banner, choosing a style for the whole shop and publishing it" width="820" />
+    <a href="https://demo.theme-editor.odiseo.io" target="_blank">
+        <img src="docs/public/images/editor.gif" alt="Changing the title of a banner, choosing a style for the whole shop and publishing it" width="820" />
+    </a>
+</p>
+<p align="center">
+    <b><a href="https://demo.theme-editor.odiseo.io">Try the live demo →</a></b>
+    &nbsp;·&nbsp;
+    <a href="https://docs.theme-editor.odiseo.io">Documentation</a>
 </p>
 
 ### What makes this plugin different?
@@ -41,21 +48,21 @@ It works on Sylius's default shop theme, or on any other built on Twig Hooks. Th
 <table>
     <tr>
         <td width="50%" align="center">
-            <img src="doc/images/editor-theme.jpg" alt="Styles and color schemes" />
+            <img src="docs/public/images/editor-theme.jpg" alt="Styles and color schemes" />
             <br /><sub><b>Theme settings:</b> Styles, color schemes, logo and fonts</sub>
         </td>
         <td width="50%" align="center">
-            <img src="doc/images/editor-product.jpg" alt="Editing the product page" />
+            <img src="docs/public/images/editor-product.jpg" alt="Editing the product page" />
             <br /><sub><b>Product page:</b> Its own sections, and yours among them</sub>
         </td>
     </tr>
     <tr>
         <td width="50%" align="center">
-            <img src="doc/images/editor-languages.jpg" alt="Choosing the language to write in" />
+            <img src="docs/public/images/editor-languages.jpg" alt="Choosing the language to write in" />
             <br /><sub><b>Languages:</b> The same design, with the texts of each one</sub>
         </td>
         <td width="50%" align="center">
-            <img src="doc/images/editor-versions.jpg" alt="Version history" />
+            <img src="docs/public/images/editor-versions.jpg" alt="Version history" />
             <br /><sub><b>Version history:</b> Who published, when and what changed</sub>
         </td>
     </tr>
@@ -75,9 +82,9 @@ It works on Sylius's default shop theme, or on any other built on Twig Hooks. Th
 3. ✅ Add the assets
 4. ✅ Open the editor
 
-**[👉 Follow the installation guide](doc/installation.md)**
+**[👉 Follow the installation guide](https://docs.theme-editor.odiseo.io/installation)**
 
-Already installed? **[Make your first change in five minutes →](doc/first-steps.md)**
+Already installed? **[Make your first change in five minutes →](https://docs.theme-editor.odiseo.io/first-steps)**
 
 ### Quick Example
 
@@ -93,25 +100,25 @@ odiseo_sylius_theme_editor:
                 author: { label: 'Author', type: text, default: 'Jane Doe' }
 ```
 
-**[See it complete, template included →](doc/extending.md#a-section)**
+**[See it complete, template included →](https://docs.theme-editor.odiseo.io/extending#a-section)**
 
 ## Documentation
 
 For merchants:
 
-- 👋 **[First steps](doc/first-steps.md)** - A new look and a banner on the home page, in five minutes
-- 🎨 **[Editing a shop](doc/editing.md)** - Sections, blocks, languages, drafts and version history
-- 🖌️ **[Theme settings](doc/theme-settings.md)** - Styles, color schemes, logo and fonts
-- 📄 **[Content pages](doc/content-pages.md)** - Pages of your own, such as "About us"
-- 🤖 **[AI assistants](doc/ai-assistants.md)** - Asking Claude, ChatGPT or another one to change the draft
+- 👋 **[First steps](https://docs.theme-editor.odiseo.io/first-steps)** - A new look and a banner on the home page, in five minutes
+- 🎨 **[Editing a shop](https://docs.theme-editor.odiseo.io/editing)** - Sections, blocks, languages, drafts and version history
+- 🖌️ **[Theme settings](https://docs.theme-editor.odiseo.io/theme-settings)** - Styles, color schemes, logo and fonts
+- 📄 **[Content pages](https://docs.theme-editor.odiseo.io/content-pages)** - Pages of your own, such as "About us"
+- 🤖 **[AI assistants](https://docs.theme-editor.odiseo.io/ai-assistants)** - Asking Claude, ChatGPT or another one to change the draft
 
 For developers:
 
-- 📦 **[Installation](doc/installation.md)** - Four steps, updating, demo content and uninstalling
-- 🧩 **[Extending](doc/extending.md)** - Your own sections, blocks, pages, styles and dynamic sources
-- ⚙️ **[Configuration reference](doc/configuration.md)** - Every key under `odiseo_sylius_theme_editor`
-- 🔍 **[How it works](doc/how-it-works.md)** - How a design is stored, applied and previewed
-- 🚑 **[Troubleshooting](doc/troubleshooting.md)** - The editor does not load, changes do not show, uploads fail
+- 📦 **[Installation](https://docs.theme-editor.odiseo.io/installation)** - Four steps, updating, demo content and uninstalling
+- 🧩 **[Extending](https://docs.theme-editor.odiseo.io/extending)** - Your own sections, blocks, pages, styles and dynamic sources
+- ⚙️ **[Configuration reference](https://docs.theme-editor.odiseo.io/configuration)** - Every key under `odiseo_sylius_theme_editor`
+- 🔍 **[How it works](https://docs.theme-editor.odiseo.io/how-it-works)** - How a design is stored, applied and previewed
+- 🚑 **[Troubleshooting](https://docs.theme-editor.odiseo.io/troubleshooting)** - The editor does not load, changes do not show, uploads fail
 - 🤝 **[Contributing](CONTRIBUTING.md)** - Running the test application and the suites
 
 ## Compatibility

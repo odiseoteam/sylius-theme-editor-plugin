@@ -3,6 +3,7 @@
 # What a shop does not need: left out of the package Composer downloads
 /.github export-ignore
 /doc export-ignore
+/docs export-ignore
 /etc export-ignore
 /recipe export-ignore
 /tests export-ignore

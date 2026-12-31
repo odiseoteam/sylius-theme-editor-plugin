@@ -1,7 +1,7 @@
 #!/usr/bin/env sh
 #
 # Installs this checkout on a clean Sylius-Standard, with Flex applying recipe/ and the assets of
-# doc/installation.md, and asks for the editor.
+# docs/installation.md, and asks for the editor.
 #
 #     DATABASE_URL=mysql://root@127.0.0.1/theme_editor_install .github/scripts/fresh-install.sh <work dir> [Sylius-Standard version]
 #

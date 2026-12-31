@@ -23,7 +23,7 @@ const merge = (target, source) => Object.entries(source).reduce(
 );
 
 const read = (path) => readFileSync(fileURLToPath(new URL(`../../${path}`, import.meta.url)), 'utf8');
-const guide = read('doc/installation.md');
+const guide = read('docs/installation.md');
 const yaml = [...guide.matchAll(/```yaml\n# (config\/(?:packages|routes)\/odiseo_\S+)\n([\s\S]*?)```/g)];
 if (2 !== yaml.length || yaml.some(([, file, content]) => content !== read(`recipe/0.1/${file}`))) {
     console.error('The configuration in the guide is not the one of the recipe.');

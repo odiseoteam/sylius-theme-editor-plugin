@@ -18,5 +18,5 @@ Describe your changes. If they show in the editor or in the shop, add a screensh
 
 - [ ] A test that fails without the change
 - [ ] `make ci` passes
-- [ ] Docs (`doc/`) and `CHANGELOG.md` updated
+- [ ] Docs (`docs/`) and `CHANGELOG.md` updated
 - [ ] Texts added in every language (if translations changed)

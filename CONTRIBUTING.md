@@ -60,7 +60,7 @@ clean Sylius-Standard and checks that the editor answers.
 
 ### The installation
 
-`.github/scripts/fresh-install.sh` does what [the guide](doc/installation.md) says: Flex applies the recipe
+`.github/scripts/fresh-install.sh` does what [the guide](docs/installation.md) says: Flex applies the recipe
 of `recipe/`, and the JSON files are read from the guide itself. If a step of the installation changes,
 change the guide and, when it is a file of the configuration, the recipe too.
 
@@ -70,6 +70,19 @@ DATABASE_URL=mysql://root@127.0.0.1/theme_editor_install .github/scripts/fresh-i
 
 It needs PHP, Composer, Node, Yarn, an empty folder and a database it can empty. It is faster from a clean
 clone, because it copies everything there is in this folder.
+
+## The documentation
+
+`docs/` is a VitePress site, published at [docs.theme-editor.odiseo.io](https://docs.theme-editor.odiseo.io):
+
+```bash
+cd docs
+npm install
+npm run docs:dev     # preview
+npm run docs:build   # fails on a dead link
+```
+
+Give each page a `description`: it is what `llms.txt` shows an AI agent to choose it.
 
 ## Conventions
 

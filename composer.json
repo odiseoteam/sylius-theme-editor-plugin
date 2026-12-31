@@ -16,7 +16,7 @@
     "support": {
         "issues": "https://github.com/odiseoteam/sylius-theme-editor-plugin/issues",
         "source": "https://github.com/odiseoteam/sylius-theme-editor-plugin",
-        "docs": "https://github.com/odiseoteam/sylius-theme-editor-plugin/blob/master/doc/README.md"
+        "docs": "https://docs.theme-editor.odiseo.io"
     },
     "require": {
         "php": "^8.2",
