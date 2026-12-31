@@ -1,0 +1,33 @@
+/* The logo's blue as the brand color. */
+:root {
+  --vp-c-brand-1: #1c5573;
+  --vp-c-brand-2: #246a8f;
+  --vp-c-brand-3: #1c5573;
+  --vp-c-brand-soft: rgba(28, 85, 115, 0.12);
+}
+
+.dark {
+  --vp-c-brand-1: #86c5e6;
+  --vp-c-brand-2: #5aa3c7;
+  --vp-c-brand-3: #2a759c;
+  --vp-c-brand-soft: rgba(90, 163, 199, 0.18);
+}
+
+.vp-doc img {
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 8px;
+}
+
+.VPHero .image-src {
+  max-width: 220px;
+}
+
+.vp-doc .home-demo {
+  margin: 48px 0 0;
+}
+
+.home-demo img {
+  display: block;
+  width: 100%;
+  height: auto;
+}

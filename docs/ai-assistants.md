@@ -1,11 +1,13 @@
-[← Content pages](content-pages.md) · [Docs index](README.md) · [Extending →](extending.md)
+---
+description: 'Connect Claude, ChatGPT or another agent over MCP so it changes the draft of the theme, and what it can do.'
+---
 
 # AI assistants
 
 Ask the assistant you already use, such as Claude or ChatGPT, to change the design of the shop. It
 works on the draft: you review the result in the editor, and you publish it.
 
-![A change of an assistant, in the editor](images/editor-assistant.jpg)
+![A change of an assistant, in the editor](/images/editor-assistant.jpg)
 
 ## What to ask
 
@@ -41,6 +43,22 @@ first, because those edits go too. The offer ends when the draft is published or
 
 If the assistant and you change the same part at once, nobody is overwritten: it is told to read the
 page again, and the editor [asks you which version stays](editing.md#saving-and-publishing).
+
+## Try it on the demo
+
+The [live demo](https://demo.theme-editor.odiseo.io) accepts assistants, so you can try this without
+installing anything in a shop. With Claude Code:
+
+```bash
+claude mcp add --transport http sylius-theme-demo https://demo.theme-editor.odiseo.io/mcp/admin
+claude mcp login sylius-theme-demo
+```
+
+Sign in with `sylius` / `sylius`, allow the access and ask it for one of the changes above. Then look at the
+draft in [its editor](https://demo.theme-editor.odiseo.io/admin/theme-editor), and publish it with **Save**.
+
+The demo only has the tools of the theme, and it goes back to how it was every night: the next day, your
+assistant signs in again.
 
 ## Setting it up
 
@@ -177,7 +195,3 @@ odiseo_sylius_theme_editor:
 | `search_theme_content` | Products, categories, pages and images to link to |
 | `update_theme_page` | Changes a page: `add`, `update`, `move`, `remove` |
 | `update_theme_settings` | Changes the theme settings, or applies a style |
-
----
-
-[← Content pages](content-pages.md) · [Docs index](README.md) · [Extending →](extending.md)

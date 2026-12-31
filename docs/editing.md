@@ -1,4 +1,6 @@
-[← First steps](first-steps.md) · [Docs index](README.md) · [Theme settings →](theme-settings.md)
+---
+description: 'For merchants: pages, sections, blocks, languages, images, publishing and the version history.'
+---
 
 # Editing a shop
 
@@ -7,7 +9,7 @@ editor, start with the [first steps](first-steps.md).
 
 It is in the admin, under **Store design › Theme editor**.
 
-![The editor](images/editor-home.jpg)
+![The editor](/images/editor-home.jpg)
 
 - **Left:** the sections of the page, from top to bottom. This guide calls it the tree.
 - **Middle:** your shop, with the changes you have not published yet.
@@ -71,7 +73,7 @@ address can be typed in.
 With more than one language in the channel, the menu next to the page chooses the one you write in.
 The shop in the middle changes with it, and so do the texts in the tree.
 
-![Choosing the language to write in](images/editor-languages.jpg)
+![Choosing the language to write in](/images/editor-languages.jpg)
 
 - **What changes per language:** texts, images and links.
 - **What does not:** colors, sizes, alignment, the order of the sections and what is hidden. Adding,
@@ -100,7 +102,7 @@ is accepted.
 The phone button at the top shows the page at the width of a phone. It is the same page, with the same
 sections: they arrange themselves for each screen, so there is no separate design to keep.
 
-![The preview at the width of a phone](images/editor-mobile.jpg)
+![The preview at the width of a phone](/images/editor-mobile.jpg)
 
 ## Saving and publishing
 
@@ -118,7 +120,7 @@ Every time you publish, that version of the whole design is kept: all the pages,
 footer, the theme settings and every language. **⋯ › Version history** lists them, with the date, who
 published each one and what changed.
 
-![Version history](images/editor-versions.jpg)
+![Version history](/images/editor-versions.jpg)
 
 **Restore** brings one back as a draft. The shop stays as it is: look at it in the preview and press
 **Save** to publish it, or discard it. If there are unpublished changes, yours or somebody else's, it
@@ -159,7 +161,3 @@ On a Mac, <kbd>⌘</kbd> instead of <kbd>Ctrl</kbd>.
 - The checkout and the account of the customer cannot be edited. They do take the logo, the colors and the
   fonts.
 - There is one logo: a scheme with a dark background shows the same one.
-
----
-
-[← First steps](first-steps.md) · [Docs index](README.md) · [Theme settings →](theme-settings.md)

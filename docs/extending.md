@@ -1,4 +1,6 @@
-[← AI assistants](ai-assistants.md) · [Docs index](README.md) · [Configuration reference →](configuration.md)
+---
+description: 'Add your own sections, blocks, pages, styles, fonts and dynamic sources with Twig and YAML.'
+---
 
 # Extending
 
@@ -157,10 +159,6 @@ odiseo_sylius_theme_editor:
 ## Another design per channel
 
 Layouts are stored by a scope, and the scope of a request comes from
-[`LayoutScopeResolverInterface`](../src/Scope/LayoutScopeResolverInterface.php): today, one per
+[`LayoutScopeResolverInterface`](https://github.com/odiseoteam/sylius-theme-editor-plugin/blob/master/src/Scope/LayoutScopeResolverInterface.php): today, one per
 channel. Decorate `odiseo_theme_editor.scope.resolver` to store them in another way, and
 `odiseo_theme_editor.catalog.provider` to offer other sections in some of them.
-
----
-
-[← AI assistants](ai-assistants.md) · [Docs index](README.md) · [Configuration reference →](configuration.md)

@@ -1,4 +1,6 @@
-[← How it works](how-it-works.md) · [Docs index](README.md)
+---
+description: 'What goes wrong most often, by what you see: the editor does not load, changes do not show, uploads fail.'
+---
 
 # Troubleshooting
 
@@ -92,7 +94,3 @@ of PHP.
 Symfony UX Icons downloads the icons it does not have from Iconify, the first time each one is used.
 In a server without access to the internet, [import
 them](https://symfony.com/bundles/ux-icons/current/index.html) before deploying.
-
----
-
-[← How it works](how-it-works.md) · [Docs index](README.md)

@@ -1,4 +1,6 @@
-[← Editing a shop](editing.md) · [Docs index](README.md) · [Content pages →](content-pages.md)
+---
+description: 'For merchants: one-click styles, color schemes, logo and fonts of the whole shop.'
+---
 
 # Theme settings
 
@@ -6,7 +8,7 @@ For merchants: the logo, colors and fonts of the shop, in one place and for ever
 
 The palette button at the top of the editor opens them.
 
-![Theme settings](images/editor-theme.jpg)
+![Theme settings](/images/editor-theme.jpg)
 
 - **Styles:** a whole look in one click: colors, fonts and the shape of the buttons. It changes
   neither the logo nor the scheme each section picked. One undo takes it back, and nothing is
@@ -30,7 +32,3 @@ Sections and groups have a **Color scheme** field. The ones Sylius ships have it
 announcement bar, the header, the navigation, the footer and the product lists of the home. Text,
 headings, links and buttons take the colors of the scheme; buttons get black or white text,
 whichever reads better. In **Shop** they are the ones of the page.
-
----
-
-[← Editing a shop](editing.md) · [Docs index](README.md) · [Content pages →](content-pages.md)

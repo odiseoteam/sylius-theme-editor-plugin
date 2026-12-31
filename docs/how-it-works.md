@@ -1,4 +1,6 @@
-[← Configuration reference](configuration.md) · [Docs index](README.md) · [Troubleshooting →](troubleshooting.md)
+---
+description: 'How a design is stored, applied to the shop, previewed and checked.'
+---
 
 # How it works
 
@@ -117,7 +119,3 @@ draft when they are not and nothing is waiting to be saved.
 | `Mcp` | The tools, a thin layer over `Assistant` for the MCP server of the admin |
 
 The engine (`Scope`, `Layout`, `Catalog`) knows nothing about the editor, and Deptrac checks it.
-
----
-
-[← Configuration reference](configuration.md) · [Docs index](README.md) · [Troubleshooting →](troubleshooting.md)

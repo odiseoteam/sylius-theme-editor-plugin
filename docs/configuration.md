@@ -1,4 +1,6 @@
-[← Extending](extending.md) · [Docs index](README.md) · [How it works →](how-it-works.md)
+---
+description: 'Every key under odiseo_sylius_theme_editor, with its default.'
+---
 
 # Configuration reference
 
@@ -6,7 +8,7 @@ For developers: every key under `odiseo_sylius_theme_editor`. To add something o
 [Extending](extending.md), which has complete examples.
 
 Everything the editor offers is configuration. What the plugin
-ships is in [`config/app/`](../config/app), and yours is merged with it by key: declare only what you
+ships is in [`config/app/`](https://github.com/odiseoteam/sylius-theme-editor-plugin/tree/master/config/app), and yours is merged with it by key: declare only what you
 add or change.
 
 ```yaml
@@ -143,7 +145,7 @@ quotes: `"'Lora', serif"`. `files` is replaced, not merged: `files: []` takes th
 ships.
 Only the fonts in use are declared in the page, and the browser downloads only the subsets the page
 needs. The ten that ship are under the SIL Open Font License, with its text next to each one in
-[`Resources/public/fonts`](../Resources/public/fonts).
+[`Resources/public/fonts`](https://github.com/odiseoteam/sylius-theme-editor-plugin/tree/master/Resources/public/fonts).
 
 ## `theme_presets`
 
@@ -199,7 +201,3 @@ are the same in all of them. `translatable: true` or `false` changes it for one 
 have no languages.
 
 The server checks every value against its field. What does not fit is not stored.
-
----
-
-[← Extending](extending.md) · [Docs index](README.md) · [How it works →](how-it-works.md)
